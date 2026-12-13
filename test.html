@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教育測驗與多元評量｜完整護眼記憶版</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入清晰易讀的繁體中文字型 Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       護眼色彩與字體變數（預設 18px 適中字體、1.85 寬鬆行距）
+       專為手機與老花眼閱讀設計，與主畫面及其他筆記共用 localStorage 設定
+       ===================================================================== */
+    :root {
+      font-size: 18px;
+      --bg-page: #FAF8F5;        /* 柔和暖白護眼底色 */
+      --bg-card: #FFFFFF;        /* 純白卡片高對比 */
+      --bg-subcard: #F3EFEA;     /* 次要區塊暖灰 */
+      --text-main: #2C3035;      /* 深灰高對比主文字 */
+      --text-muted: #525860;     /* 次要說明文字 */
+      --border-color: #E5E0D8;   /* 柔和邊框 */
+      --accent-primary: #0284C7; /* 沉穩天空藍主色調（對應課程教學與評量考科） */
+      --accent-soft: #E0F2FE;    /* 淺天藍底 */
+      --cloze-bg: #FEF3C7;       /* 關鍵字暖黃高亮底 */
+      --cloze-text: #92400E;     /* 關鍵字深棕文字 */
+      --cloze-border: #F59E0B;   /* 關鍵字底線 */
+      --cloze-mask-bg: #F59E0B;  /* 背誦遮罩黃色底塊 */
+    }
+
+    /* 夜間護眼模式變數 */
+    body.dark-mode {
+      --bg-page: #14171C;
+      --bg-card: #1F242D;
+      --bg-subcard: #282F3B;
+      --text-main: #F1F5F9;
+      --text-muted: #CBD5E1;
+      --border-color: #334155;
+      --accent-primary: #38BDF8;
+      --accent-soft: #0C4A6E;
+      --cloze-bg: #451A03;
+      --cloze-text: #FDE68A;
+      --cloze-border: #D97706;
+      --cloze-mask-bg: #B45309;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.85;
+      letter-spacing: 0.025em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 確保卡片與表格內文不縮小，維持 1rem 適中字體 */
+    .study-card,
+    .study-table {
+      font-size: 1rem;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-subcard {
+      background-color: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+    }
+
+    .theme-text-muted {
+      color: var(--text-muted);
+    }
+
+    .theme-accent {
+      color: var(--accent-primary);
+    }
+
+    /* 關鍵考點標記（一般閱讀狀態） */
+    .cloze {
+      display: inline;
+      background-color: var(--cloze-bg);
+      color: var(--cloze-text);
+      font-weight: 700;
+      padding: 0.06rem 0.35rem;
+      border-radius: 0.35rem;
+      border-bottom: 2px solid var(--cloze-border);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+
+    /* 背誦遮罩模式：將關鍵考點蓋為黃色底塊，輕觸個別翻開 */
+    body.memory-mode .cloze {
+      background-color: var(--cloze-mask-bg);
+      color: transparent;
+      border-bottom-color: transparent;
+      user-select: none;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    body.memory-mode .cloze.revealed {
+      background-color: var(--cloze-bg);
+      color: var(--cloze-text);
+      border-bottom-color: var(--cloze-border);
+      user-select: auto;
+      box-shadow: none;
+    }
+
+    /* 表格樣式：清晰邊框與舒適內距 */
+    .study-table th,
+    .study-table td {
+      border: 1px solid var(--border-color);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .study-table thead th {
+      background-color: var(--accent-soft);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* 公式方塊樣式：隨字體縮放、清晰好讀 */
+    .formula-box {
+      font-family: 'Inter', 'Noto Sans TC', monospace;
+      background-color: var(--accent-soft);
+      border-left: 4px solid var(--accent-primary);
+      padding: 0.6rem 0.9rem;
+      border-radius: 0.6rem;
+      font-weight: 600;
+    }
+
+    /* 隱藏橫向捲軸但保留手機滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 手機友善觸控按鈕（至少 44px 高） */
+    .touch-btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- ==================== 頂部固定導覽與護眼控制列 ==================== -->
+  <header class="sticky top-0 z-40 shadow-sm backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-card) 95%, transparent); border-bottom: 1px solid var(--border-color);">
+    <div class="max-w-3xl mx-auto px-4 py-3">
+      <!-- 第一排：返回主畫面、標題與字體／夜間切換 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <a href="index.html" class="touch-btn px-3 py-1 rounded-xl text-xs font-bold theme-subcard hover:opacity-80 transition" title="回到教檢筆記本主畫面">
+            ← 主畫面
+          </a>
+          <h1 class="text-lg font-bold tracking-tight flex items-center gap-2">
+            <span class="inline-block w-2.5 h-6 rounded-full" style="background-color: var(--accent-primary);"></span>
+            教育測驗與多元評量
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center rounded-xl p-1 theme-subcard" role="group" aria-label="字體大小調整">
+            <button onclick="setFontSize(16)" id="btn-font-16" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="小 (16px)">小</button>
+            <button onclick="setFontSize(18)" id="btn-font-18" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="中 (18px 預設)">中</button>
+            <button onclick="setFontSize(21)" id="btn-font-21" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="大 (21px)">大</button>
+            <button onclick="setFontSize(24)" id="btn-font-24" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="特大 (24px)">特大</button>
+          </div>
+
+          <button onclick="toggleDarkMode()" id="btn-dark" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-bold theme-subcard hover:opacity-80 transition" aria-label="切換夜間模式">
+            🌙 夜間
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二排：即時關鍵字搜尋 + 背誦遮罩開關 -->
+      <div class="mt-2.5 flex items-center gap-2">
+        <div class="relative flex-1">
+          <input
+            type="text"
+            id="search-input"
+            oninput="filterContent()"
+            placeholder="搜尋（如：信度、SEM、聚斂、S-P表、IRT、19項議題...）"
+            class="w-full rounded-xl pl-3.5 pr-9 py-2 text-sm theme-subcard focus:outline-none focus:ring-2 focus:ring-sky-500"
+            style="color: var(--text-main);"
+          />
+          <button onclick="clearSearch()" id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-sm font-bold px-1.5 py-0.5 rounded-full theme-text-muted" aria-label="清除搜尋">✕</button>
+        </div>
+
+        <button onclick="toggleMemoryMode()" id="btn-memory" class="touch-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-sm active:scale-95 transition" style="background-color: var(--accent-primary);">
+          👁️ 背誦遮罩
+        </button>
+      </div>
+
+      <!-- 第三排：六大模組橫向分頁標籤 -->
+      <nav class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" aria-label="模組導覽">
+        <button onclick="selectModule('all')" data-mod="all" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">全部顯示</button>
+        <button onclick="selectModule('mod1')" data-mod="mod1" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">一、概論與分數</button>
+        <button onclick="selectModule('mod2')" data-mod="mod2" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">二、教學與素養</button>
+        <button onclick="selectModule('mod3')" data-mod="mod3" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">三、試題與多元</button>
+        <button onclick="selectModule('mod4')" data-mod="mod4" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">四、信度與效度</button>
+        <button onclick="selectModule('mod5')" data-mod="mod5" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">五、S-P表與IRT</button>
+        <button onclick="selectModule('mod6')" data-mod="mod6" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">六、素養與議題</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 背誦模式提示橫幅 -->
+  <div id="memory-banner" class="hidden max-w-3xl mx-auto px-4 mt-4">
+    <div class="rounded-2xl p-3.5 bg-amber-100 text-amber-900 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
+      <span>🧠 <strong>背誦遮罩已開啟</strong>：點擊黃色底塊即可翻開核對答案，再點一次可蓋回！</span>
+      <button onclick="revealAllTerms()" class="px-3.5 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-bold">全部翻開 / 蓋回</button>
+    </div>
+  </div>
+
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="max-w-3xl mx-auto px-4 mt-5 space-y-8" id="content-root">
+
+    <!-- ==================== 模組一：測驗評量概論、分類與標準分數 ==================== -->
+    <section data-module="mod1" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-sky-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組一</span>
+        <h2 class="text-xl font-bold">測驗評量概論、分類與標準分數</h2>
+      </div>
+
+      <!-- 卡片 1-1：四大核心術語 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold theme-accent">1. 四大核心術語辨析</h3>
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th>概念</th>
+                <th>性質</th>
+                <th>關注焦點與範例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">測驗 (Test)</td>
+                <td><span class="cloze">工具</span> (Instrument)</td>
+                <td>測量學生表現的工具（小考、期末考、標準化紙筆測驗）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold">測量 (Measurement)</td>
+                <td><span class="cloze">行為／過程</span> (Act)</td>
+                <td>將表現「數字化」或「量化」（算出考試分數、作答數據）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold">評定 (Assessment)</td>
+                <td><span class="cloze">系統性歷程</span> (Process)</td>
+                <td>收集訊息並詮釋，用以診斷問題與強化教學（提問、實作、檔案）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold">評量／評鑑 (Evaluation)</td>
+                <td><span class="cloze">價值判斷</span> (Judgment)</td>
+                <td>根據資料判斷與決策，決定其價值（決定是否調整教學方法）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 卡片 1-2：測驗五大分類與題型優缺點 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 測驗五大分類 ＆ 題型優缺點對照</h3>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>依教育目標</strong>：認知（成就）測驗、情意測驗（態度、人格）、動作技能（實作）測驗。</li>
+          <li><strong>依標準化程度</strong>：標準化測驗、教師自編測驗、實驗性測量。</li>
+          <li><strong>依受試者表現本質</strong>：
+            <span class="cloze">最大表現測驗</span>（測能力極限，有標準答案與對錯，如智力、性向、成就測驗）vs.
+            <span class="cloze">典型表現測驗</span>（測日常特質偏好，無對錯之分，如職業興趣、人格、自陳量表）。
+          </li>
+          <li><strong>依試題類型</strong>：
+            <span class="cloze">選擇反應式</span>（是非、選擇、配合題，從選項辨認答案）vs.
+            <span class="cloze">補充／限制反應式</span>（填充、簡答、限制式申論題，學生自寫但受長度或內容限制）。
+          </li>
+          <li><strong>依結果解釋方法</strong>：<span class="cloze">常模參照測驗（NRT）</span>（如學測，重個別差異、相對位置）vs. <span class="cloze">效標參照測驗（CRT／標準參照）</span>（重精熟評量、敘述能做的工作）。</li>
+        </ul>
+
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th class="w-24">題型</th>
+                <th>主要優點</th>
+                <th>主要缺點</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">是非題</td>
+                <td>編製簡易、計分迅速</td>
+                <td><span class="cloze">猜對率高</span>、難測深層理解</td>
+              </tr>
+              <tr>
+                <td class="font-bold">選擇題</td>
+                <td>評分客觀、具診斷功能</td>
+                <td>編製費時、<span class="cloze">誘答選項難設計</span></td>
+              </tr>
+              <tr>
+                <td class="font-bold">配合題</td>
+                <td>節省空間、適合測關聯性</td>
+                <td>易瑣碎記憶、具<span class="cloze">連鎖影響</span></td>
+              </tr>
+              <tr>
+                <td class="font-bold">問答題</td>
+                <td>測高層思考、組織力</td>
+                <td>評分主觀、<span class="cloze">取樣代表性低</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="font-bold">📊 雙向細目表 vs. 教材領域細目表</div>
+          <div class="overflow-x-auto rounded-xl">
+            <table class="study-table w-full border-collapse">
+              <thead>
+                <tr>
+                  <th>比較項目</th>
+                  <th>雙向細目表</th>
+                  <th>教材領域細目表</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-bold">適用測驗</td>
+                  <td><span class="cloze">常模參照測驗 (NRT)</span></td>
+                  <td><span class="cloze">效標參照測驗 (CRT)</span></td>
+                </tr>
+                <tr>
+                  <td class="font-bold">內容涵蓋</td>
+                  <td>涵蓋廣大領域、廣泛取樣</td>
+                  <td>集中有限內容、強調特定深度</td>
+                </tr>
+                <tr>
+                  <td class="font-bold">試題配置</td>
+                  <td>每個學習結果編製題數很少</td>
+                  <td>每個學習結果編製題數很多</td>
+                </tr>
+                <tr>
+                  <td class="font-bold">測量重點</td>
+                  <td>個別差異（團體相對位置）</td>
+                  <td>敘述能做的工作（是否精熟）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 1-3：優良測驗條件與標準分數 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold theme-accent">3. 優良測驗條件、用途與標準分數</h3>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>三大用途</strong>：教學回饋、行政教學品質控管、輔導學生學習。</li>
+          <li><strong>優良測驗四條件</strong>：<span class="cloze">信度</span>（穩不穩，最好 &gt; 0.8）、<span class="cloze">效度</span>（準不準，心理測驗容忍至 0.7，優良測驗 &gt; 0.8）、參照（常模／效標）、客觀性。</li>
+          <li><strong>判斷對象必區分</strong>：單一題目好壞看<span class="cloze">難度、鑑別度、誘答率</span>；整份試卷好壞看<span class="cloze">信度、效度</span>。</li>
+        </ul>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="formula-box">
+            Z 分數 ＝ (實得分數 − 平均分數) ÷ 標準差
+          </div>
+          <div class="formula-box">
+            T 分數 ＝ <span class="cloze">50 + 10Z</span>
+          </div>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4">
+          <div class="font-bold theme-accent">🔔 常態分配標準差人數比例（必背）</div>
+          <p class="mt-1">±1s 涵蓋 <span class="cloze">68.26%</span> ｜ ±2s 涵蓋 <span class="cloze">95.44%</span> ｜ ±3s 涵蓋 <span class="cloze">99.72%</span></p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 模組二：教學評量設計與素養導向評量 ==================== -->
+    <section data-module="mod2" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-sky-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組二</span>
+        <h2 class="text-xl font-bold">教學評量設計與素養導向評量</h2>
+      </div>
+
+      <!-- 卡片 2-1：教學評量架構與形成／總結評鑑 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold theme-accent">1. 教學評量架構、六原則與評鑑類型</h3>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>Glaser 教學模式</strong>：<span class="cloze">教學目標 → 起點行為 → 教學活動 → 教學評量</span>。</li>
+          <li><strong>四大目的</strong>：了解起點行為、規劃教學活動、診斷學習困難、評定學習成就。</li>
+          <li><strong>三大分類</strong>：依歷程目的（<span class="cloze">安置、形成、診斷、總結</span>；<em>補充：學習風格問卷屬安置性評量，口訣「先了解、再設計」</em>）、依結果解釋（常模／效標）、依工具形式（紙筆／實作）。</li>
+          <li><strong>Bloom 雙向細目表</strong>：橫軸為認知六層次（記憶、理解、應用、分析、評鑑、創造）；縱軸為教材內容。</li>
+          <li><strong>高效評量六原則</strong>：依據教學目標、多重目標、多元方法、多次評量、重視學習歷程、善用評量結果。</li>
+        </ul>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold theme-accent">形成性評鑑（過程）</div>
+            <p class="mt-1"><strong>目的</strong>：過程監控、即時回饋、診斷修訂、優化品質。<br><strong>兩具體做法</strong>：① 課堂教學觀察與即時回饋（入班觀課、問卷訪談、議課修正）；② 單元形成性評量與歷程分析（隨堂實作、迷思診斷、補救）。</p>
+          </div>
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold theme-accent">總結性評鑑（結束後）</div>
+            <p class="mt-1"><strong>目的</strong>：整體成效評估、目標達成檢核，作為<span class="cloze">續辦、推廣或廢止</span>之政策決策依據。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 2-2：三大評量導向與 SRL 辨析 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 三大評量導向（AoL / AfL / AaL）與 SRL 辨析</h3>
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th>評量類型</th>
+                <th>主體</th>
+                <th>核心目的與檔案評量做法</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold"><span class="cloze">AoL</span><br>學習結果的評量</td>
+                <td>教師</td>
+                <td>總結性評估、給學期成績（彙整最終檔案依規準打分）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold"><span class="cloze">AfL</span><br>促進學習的評量</td>
+                <td>教師／師生</td>
+                <td>形成性診斷與調整教學（定期審閱檔案給予評語與修訂建議）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold"><span class="cloze">AaL</span><br>評量即學習</td>
+                <td><span class="cloze">學生自己</span></td>
+                <td>激發後設認知與 SRL（自評規準、同儕互評、撰寫省思札記）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+          <div class="font-bold theme-accent">🔍 三者概念層次釐清</div>
+          <div>• <strong>評量即學習 (AaL)</strong>：外部設計的評量與教學模式，用來促進後設認知與 SRL。</div>
+          <div>• <strong>後設認知 (Metacognition)</strong>：內在心理能力（「對認知的認知」），偏重認知覺察與策略監控。</div>
+          <div>• <strong>自我調整學習 (SRL)</strong>：範圍最廣的綜合學習歷程，涵蓋認知、後設認知、<span class="cloze">動機信念、情緒與行為環境調整</span>。</div>
+        </div>
+      </article>
+
+      <!-- 卡片 2-3：素養導向評量優缺點與資安命題範例 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">3. 素養導向評量優缺點 ＆ 命題五大關鍵</h3>
+
+        <div class="rounded-xl p-4 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800">
+          <strong>🎯 評量優缺點申論萬用四維度</strong>：<span class="cloze">信度（主觀度）、效度（內容涵蓋率）、實用性（耗時費力）、公平性（分組合作）</span>。
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold text-emerald-700 dark:text-emerald-400">✅ 優點（3 項）</div>
+            <p class="mt-1">1. 測出<span class="cloze">高層次認知</span>（分析、整合、解決問題）。<br>2. 貼近生活具<span class="cloze">真實性</span>，提升學習動機。<br>3. 培養<span class="cloze">團隊合作與多元智能</span>。</p>
+          </div>
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold text-rose-700 dark:text-rose-400">⚠️ 缺點（3 項＋備選）</div>
+            <p class="mt-1">1. 評分主觀、<span class="cloze">信度低</span>（易生月暈效應，缺 Rubrics 不一致）。<br>2. 師生<span class="cloze">耗時費力</span>、成本高。<br>3. 範圍窄、<span class="cloze">內容效度不足</span>。<br><em>※ 備選：分組易生<span class="cloze">搭便車（Free-rider）效應</span>。</em></p>
+          </div>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-2">
+          <div class="font-bold theme-accent">📱 資訊科技素養題範例（小華收到異常語氣＋縮網址釣魚私訊）</div>
+          <div>• <strong>口訣「<span class="cloze">真、高、整、程、跨</span>」</strong>：真實情境、高層次認知（分析疑點→應用→評鑑停損）、整合三面向（認知×態度×行動）、重歷程思考、跨能力展現。</div>
+          <div>• <strong>教檢萬用句</strong>：多元評量是教師的「<span class="cloze">學習診斷工具</span>」，素養導向命題則是檢驗學生能否在真實情境中做出正確行動的「<span class="cloze">導航系統</span>」。</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 模組三：試題分析、測驗編製與多元評量 ==================== -->
+    <section data-module="mod3" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-sky-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組三</span>
+        <h2 class="text-xl font-bold">試題分析、測驗編製與多元評量</h2>
+      </div>
+
+      <!-- 卡片 3-1：編製步驟與試題三指標 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. 成就測驗編製步驟、試題指標與猜測校正</h3>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+          <div class="font-bold theme-accent">📌 優良成就測驗編製六步驟</div>
+          <div>1. 準備編製計畫（認知六層／情意：接受、反應、評價、重組、內化／動作：感知、準備、模仿、自動化、複雜動作、創作）→ 2. 設計雙向細目表、選題型 → 3. 編擬試題 → 4. 試題審查 → 5. 試題與測驗分析 → 6. 新測驗編輯。</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="formula-box">難度 P ＝ (P<sub>H</sub> + P<sub>L</sub>) ÷ 2<br><span class="text-sm font-normal">以 <span class="cloze">0.4 ~ 0.6</span> 為佳</span></div>
+          <div class="formula-box">鑑別度 D ＝ P<sub>H</sub> − P<sub>L</sub><br><span class="text-sm font-normal"><span class="cloze">0.4 以上</span>為優良</span></div>
+        </div>
+
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>誘答力</strong>：至少有一名低分組選任一錯誤選項，且選錯誤選項的<span class="cloze">低分組人數 &gt; 高分組人數</span>。</li>
+          <li><strong>三大必考觀念</strong>：① 難度適中（約 <span class="cloze">0.5</span>）時鑑別度最高，極難或極易會限制鑑別度；② 鑑別度低不一定降低整體效度（如重要目標檢核題全員答對仍具高效度）；③ 難度與鑑別度具<span class="cloze">樣本依賴性</span>。</li>
+          <li><strong>猜測校正公式</strong>（S 為答對題數算出的分數，非 T 分數；k 為選項數）：
+            <div class="mt-1.5 space-y-1.5">
+              <div class="formula-box">消極校正（倒扣）：S ＝ 答對題數 − 答錯題數 ÷ (k − 1)</div>
+              <div class="formula-box">積極校正（補分）：S ＝ 答對題數 + 未答題數 ÷ k</div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="space-y-1.5">
+          <div class="font-bold">📊 常模參照鑑別度 vs. 效標參照教學敏感度</div>
+          <div class="overflow-x-auto rounded-xl">
+            <table class="study-table w-full border-collapse">
+              <thead>
+                <tr>
+                  <th>比較項目</th>
+                  <th>常模參照 (NRT)</th>
+                  <th>效標參照 (CRT)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-bold">指標名稱</td>
+                  <td><span class="cloze">試題鑑別度</span></td>
+                  <td><span class="cloze">教學敏感度</span>（0.6~1 最佳）</td>
+                </tr>
+                <tr>
+                  <td class="font-bold">比較對象</td>
+                  <td>高分組 vs. 低分組</td>
+                  <td>教學後（精熟）vs. 教學前（非精熟）</td>
+                </tr>
+                <tr>
+                  <td class="font-bold">理想狀況</td>
+                  <td>難倒低分組、高分組答對</td>
+                  <td>教學後全員答對、教學前則否</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 3-2：多元評量與實戰避坑 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 多元評量、新興模式與考場避坑</h3>
+        <p><strong>十二年國教評量二轉向</strong>：<span class="cloze">結果 → 歷程</span>；<span class="cloze">排名 → 適性</span>。</p>
+
+        <div class="space-y-2.5">
+          <div class="theme-subcard rounded-xl p-4"><strong>① 實作評量</strong>（口訣：<span class="cloze">情境做、方式多、標準彈</span>）：真實或模擬情境動手展現（海報、角色扮演、作品集），搭配彈性 Rubrics 轉量化等級；多用於形成性，對應「溝通互動」。</div>
+          <div class="theme-subcard rounded-xl p-4"><strong>② 真實評量</strong>：扣合現實生活複雜疑難情境，解決真實問題。</div>
+          <div class="theme-subcard rounded-xl p-4"><strong>③ 檔案評量／學習歷程檔案</strong>（口訣：<span class="cloze">記錄學、看進步、能診斷</span>）：看個人前後成長不比人，兼顧形成與總結，對應「自主行動」與「社會參與」。</div>
+          <div class="theme-subcard rounded-xl p-4"><strong>④ <span class="cloze">動態評量</span></strong>：奠基於 <strong>Vygotsky 近側發展區 (ZPD)</strong>，採「<span class="cloze">測驗 → 教學介入（鷹架／提示）→ 再測驗</span>」診斷潛在發展潛能。</div>
+          <div class="theme-subcard rounded-xl p-4"><strong>⑤ 軼事紀錄 ＆ Rubrics 四步驟</strong>：軼事紀錄記特定事件具體行為；Rubrics 研製順序：<strong>收集樣本分類寫理由 → 歸納表現面向 → 撰寫等級具體描述 → 現場測試修正</strong>。</div>
+        </div>
+
+        <div class="rounded-xl p-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 space-y-2">
+          <div class="font-bold text-rose-800 dark:text-rose-300">⚠️ 考場三大實戰地雷</div>
+          <div>1. <strong>PBL 探究技能評量</strong>：❌ 切忌寫 CIPP（那是評鑑學校方案），✅ 必寫<span class="cloze">實作評量＋評分規準 (Rubrics)</span>。</div>
+          <div>2. <strong>主觀評分公平性</strong>（寫作／實作）：須採<span class="cloze">盲審機制、客觀 Rubrics、試評校準、雙評與複審</span>以保評分者信度。</div>
+          <div>3. <strong><span class="cloze">測驗偏差 (Test Bias)</span></strong>：同能力的不同性別、文化或社經群體，因題幹涉及無關環境資源差異而產生作答優劣勢。</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 模組四：信度、測量標準誤與效度 ==================== -->
+    <section data-module="mod4" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-sky-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組四</span>
+        <h2 class="text-xl font-bold">信度、測量標準誤與效度</h2>
+      </div>
+
+      <!-- 卡片 4-1：古典測驗理論與信度估計 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. 古典測驗理論、誤差與信度估計</h3>
+
+        <div class="formula-box">
+          X ＝ T + E（實得分數 ＝ 真實分數 ＋ 誤差分數）｜ 信度係數 ＋ 誤差係數 ＝ 1
+        </div>
+
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>兩大誤差</strong>：<span class="cloze">系統誤差（常誤／偏誤）</span>影響<strong>效度</strong>；<span class="cloze">非系統誤差（隨機誤差）</span>影響<strong>信度</strong>（來源：受測者、情境、施測者因素）。</li>
+          <li><strong>NRT 常模參照四大信度</strong>：
+            <div class="mt-1.5 theme-subcard rounded-xl p-3.5 space-y-1.5">
+              <div>• <strong>重測信度（穩定係數）</strong>：同卷、同批人、不同時間測兩次。</div>
+              <div>• <strong>複本信度</strong>：兩份等值複本求相關。</div>
+              <div>• <strong>內部一致性信度</strong>（單次施測即可，<strong>❌ 不適用速度測驗</strong>）：<br>
+                ① <span class="cloze">折半信度</span>（奇偶分半，須用<strong>斯布公式 R＝2r/(1+r)</strong> 校正；只反映內容取樣誤差，不反映時間取樣誤差）。<br>
+                ② <span class="cloze">庫李信度 (KR)</span>（教檢三重點：<strong>二元計分是非／選擇、題目難度低／一致、認知領域非速度測驗</strong>）。<br>
+                ③ <span class="cloze">Cronbach's α</span>（<strong>多重計分</strong>，特別是態度量表）。</div>
+              <div>• <strong>評分者信度（專家信度）</strong>：不同評分者間的一致性。</div>
+            </div>
+          </li>
+          <li><strong>CRT 效標參照兩大信度</strong>：<span class="cloze">百分比一致性</span>＝(A+D)/N（兩次同為精熟或同為非精熟的比例）；<span class="cloze">科恆 Kappa (K) 係數</span>（扣除純粹因機會猜對的一致性）。</li>
+        </ul>
+
+        <div class="rounded-xl p-4 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 space-y-1.5">
+          <div class="font-bold text-sky-800 dark:text-sky-300">📝 申論範例：仁愛國中 7 天暑期英語會話班（第 1 天與第 7 天同卷前後測）</div>
+          <div>• <strong>適當信度</strong>：<span class="cloze">重測信度</span>（同卷、同批人、不同時間）。</div>
+          <div>• <strong>兩項誤差來源</strong>：① <span class="cloze">練習與記憶效應</span>（僅隔七天記得題目）；② <span class="cloze">身心狀態與環境差異</span>（第一天新鮮 vs. 第七天疲乏、天候噪音）。</div>
+          <div>• <strong>兩種效度作法</strong>：① <span class="cloze">內容效度</span>（建雙向細目表＋英語教師專家審查）；② <span class="cloze">效標關聯效度</span>（與外師會話成績或 GEPT 檢定求相關）。</div>
+        </div>
+      </article>
+
+      <!-- 卡片 4-2：測量標準誤 SEM 與信賴區間 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 測量標準誤（SEM）與信賴區間</h3>
+
+        <div class="formula-box">
+          SEM ＝ S<sub>x</sub> × √(1 − r<sub>xx</sub>)
+          <div class="text-sm font-normal mt-1">r<sub>xx</sub>＝1 時 SEM＝0（完全可信）；r<sub>xx</sub>＝0 時 SEM＝S<sub>x</sub>（誤差等於全體變異）</div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th>術語</th>
+                <th>對象</th>
+                <th>目的</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">標準差 (SD)</td>
+                <td>全體受試者</td>
+                <td>衡量一組人分數的分散程度</td>
+              </tr>
+              <tr>
+                <td class="font-bold"><span class="cloze">測量標準誤 (SEM)</span></td>
+                <td><span class="cloze">個人分數</span></td>
+                <td>衡量個人分數精確度、建立真分數區間</td>
+              </tr>
+              <tr>
+                <td class="font-bold">平均數標準誤 (SE)</td>
+                <td>樣本平均數</td>
+                <td>衡量樣本與母體平均值之抽樣誤差</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+          <div class="font-bold theme-accent">🧮 必背信賴水準 Z 值 ＆ 計算範例</div>
+          <div>• <strong>68%</strong>：±<span class="cloze">1.00</span> SEM ｜ <strong>95%（最常用）</strong>：±<span class="cloze">1.96</span> SEM ｜ <strong>99%</strong>：±<span class="cloze">2.58</span> SEM</div>
+          <div>• <strong>範例</strong>：S<sub>x</sub>＝15、r<sub>xx</sub>＝0.91 → 先算 SEM ＝ 15 × √0.09 ＝ <strong>4.5</strong>。小明考 100 分，95% 信賴區間 ＝ 100 ± 1.96 × 4.5 ≈ 100 ± 9，真分數有 95% 機率落在 <span class="cloze">91 ~ 109 分</span>。</div>
+        </div>
+      </article>
+
+      <!-- 卡片 4-3：七大效度總表與影響信效度因素 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">3. 七大效度總表 ＆ 信效度影響口訣</h3>
+
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th>效度名稱</th>
+                <th>核心口訣</th>
+                <th>關鍵字與經典範例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">1. <span class="cloze">內容效度</span></td>
+                <td>有沒有教？</td>
+                <td>雙向細目表、專家效度、素養目標對應性（均勻涵蓋 1–5 章）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold">2. <span class="cloze">表面效度</span></td>
+                <td>像不像樣？</td>
+                <td>受試者第一印象、排版專不專業。</td>
+              </tr>
+              <tr>
+                <td class="font-bold">3. <span class="cloze">預測效度</span></td>
+                <td>準不準（未來）？</td>
+                <td>時間有落差（學測分數與大一 GPA 相關）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold">4. <span class="cloze">同時效度</span></td>
+                <td>準不準（現在）？</td>
+                <td>對照當前權威工具（自編測驗與魏氏智力測驗／醫生當下診斷對照）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold">5. <span class="cloze">建構效度</span></td>
+                <td>是不是它？</td>
+                <td>最高層次效度、因素分析（焦慮問卷真測焦慮非憤怒）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold">6. <span class="cloze">聚斂效度</span></td>
+                <td>該像的要像</td>
+                <td>建構證據、MTMM 矩陣；不同工具測相同特質應高度相關 (r 高)。</td>
+              </tr>
+              <tr>
+                <td class="font-bold">7. <span class="cloze">區別效度</span></td>
+                <td>不該像的不像</td>
+                <td>建構證據；測不同特質應低相關（數學與閱讀測驗 r＝0.1）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold theme-accent">影響信度口訣：<span class="cloze">長、異、適、客</span></div>
+            <p class="mt-1">• <strong>長</strong>：題數越長越好（<em>余老師 80 題刪至 45 題：<span class="cloze">信度降低、效度不會提高</span></em>）。<br>• <strong>異</strong>：團體越異質越好。<br>• <strong>適</strong>：難度適中（P≈0.5）。<br>• <strong>客</strong>：評分越客觀越好。</p>
+          </div>
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold theme-accent">影響效度口訣：<span class="cloze">題、人、程、標</span></div>
+            <p class="mt-1">• <strong>題</strong>：測驗本身品質。<br>• <strong>人</strong>：受試者因素（焦慮、反應心向）。<br>• <strong>程</strong>：施測程序與考場情境。<br>• <strong>標</strong>：效標品質（＋團體異質與男女地區平衡）。</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800">
+          🎯 <strong>信效度關係與射箭譬喻</strong>：<span class="cloze">有效度必有信度</span>（必要條件）、<span class="cloze">有信度未必有效度</span>、先測信度再測效度。高信度＝箭射在同一點（密集）；高效度＝箭箭正中紅心。
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 模組五：S-P 表分析與試題反應理論（IRT） ==================== -->
+    <section data-module="mod5" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-sky-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組五</span>
+        <h2 class="text-xl font-bold">S-P 表分析與試題反應理論（IRT）</h2>
+      </div>
+
+      <!-- 卡片 5-1：S-P 表分析 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. S-P 表分析（差異係數與注意係數）</h3>
+
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>S 曲線</strong>：學生總分由高至低排序，越往右能力越強；<strong>P 曲線</strong>：試題通過率由易至難排序。</li>
+          <li><strong>差異係數 (D)</strong> ＝ (S 與 P 曲線分離面積) ÷ (隨機情況下所圍期望值)：
+            <span class="cloze">D＝0</span> 完美量尺；<span class="cloze">D≈0.5</span> 合理同質性；<span class="cloze">D&gt;0.65</span> 異質太亂；<span class="cloze">D&lt;0.40</span> 須檢討試題或教學；<span class="cloze">D＝1</span> 純隨機無鑑別度。
+          </li>
+        </ul>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold theme-accent">🚦 試題注意係數 (CS<sub>i</sub>)</div>
+            <div>偵測高分答錯、低分答對異常：</div>
+            <div>• 🟢 <strong>&lt; 0.50</strong>：優良</div>
+            <div>• 🟡 <strong>0.50 ~ 0.60</strong>：尚可</div>
+            <div>• 🔴 <strong>&gt; 0.60</strong>：不佳須修改</div>
+            <div class="pt-1"><strong>四分區</strong>：A 優良、A' <span class="cloze">異質</span>、B 高難度、B' <span class="cloze">拙劣</span>。</div>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold theme-accent">👤 學生注意係數 (CP<sub>j</sub>)</div>
+            <div>偵測亂答、粗心、靠運氣：</div>
+            <div>• <strong>0 ~ 0.5</strong>：正常 ｜ <strong>0.5 ~ 0.75</strong>：須注意 ｜ <strong>&gt; 0.75</strong>：非常嚴重</div>
+            <div class="pt-1"><strong>六分區</strong>：A 穩定、A' <span class="cloze">粗心大意</span>、B 努力不足、B' 不充分且粗心、C 基本能力不足、C' <span class="cloze">學習異常</span>。</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 5-2：CTT vs. IRT 與誘答力 vs. 猜測度 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 傳統測驗理論（CTT）vs. 試題反應理論（IRT）</h3>
+
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th>傳統測驗理論 (CTT)</th>
+                <th>試題反應理論 (IRT)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">關注焦點</td>
+                <td>整份測驗總分</td>
+                <td><span class="cloze">每一題本身</span>（難度、鑑別度、猜測度）</td>
+              </tr>
+              <tr>
+                <td class="font-bold">能力估計</td>
+                <td>依賴題目難易</td>
+                <td>不受題目難易影響（校正出真實能力）</td>
+              </tr>
+              <tr>
+                <td class="font-bold">試題參數</td>
+                <td>依賴樣本</td>
+                <td><span class="cloze">試題參數不變性</span>（不受樣本影響）</td>
+              </tr>
+              <tr>
+                <td class="font-bold">誤差假設</td>
+                <td>每人測量誤差相同</td>
+                <td>不同能力者測量誤差不同</td>
+              </tr>
+              <tr>
+                <td class="font-bold">主要應用</td>
+                <td>學校段考、一般紙筆</td>
+                <td><span class="cloze">電腦適性測驗 (CAT)</span>、大型題庫</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4">
+          <strong>🔍 誘答力 vs. 猜測度</strong>：<span class="cloze">誘答力</span>（CTT／S-P 表）看錯誤選項是否吸引低分群，<strong>越強越好</strong>；<span class="cloze">猜測度</span>（IRT）看低能力者猜對機率，<strong>越低越好</strong>。
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 模組六：附錄——十二年國教核心素養與 19 項議題 ==================== -->
+    <section data-module="mod6" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-sky-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組六</span>
+        <h2 class="text-xl font-bold">附錄：十二年國教核心素養與 19 項議題</h2>
+      </div>
+
+      <!-- 卡片 6-1：核心素養三面九項 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold theme-accent">1. 核心素養三面九項（口訣：自溝社，身系規、符科藝、道人多）</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold theme-accent">A. 自主行動（個人）</div>
+            <p class="mt-1">1. <span class="cloze">身</span>心素質與自我精進<br>2. <span class="cloze">系</span>統思考與解決問題<br>3. <span class="cloze">規</span>劃執行與創新應變</p>
+          </div>
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold theme-accent">B. 溝通互動（工具）</div>
+            <p class="mt-1">1. <span class="cloze">符</span>號運用與溝通表達<br>2. <span class="cloze">科</span>技資訊與媒體素養<br>3. <span class="cloze">藝</span>術涵養與美感素養</p>
+          </div>
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold theme-accent">C. 社會參與（社會）</div>
+            <p class="mt-1">1. <span class="cloze">道</span>德實踐與公民意識<br>2. <span class="cloze">人</span>際關係與團隊合作<br>3. <span class="cloze">多</span>元文化與國際理解</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 6-2：19 項重大議題與 SDGs -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 19 項重大議題四大分類與 SDGs 對應</h3>
+
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th class="w-32">分類</th>
+                <th>議題名稱（共 19 項）</th>
+                <th>主要對應 SDGs</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">一、四大重點議題<br>（最優先必融入）</td>
+                <td><span class="cloze">性別平等、人權、環境、海洋</span></td>
+                <td>性平 SDG 5；人權 SDG 10/16；環境 SDG 13/15；海洋 SDG 14</td>
+              </tr>
+              <tr>
+                <td class="font-bold">二、個人發展與價值觀</td>
+                <td>品德、生命、生涯規劃、法治</td>
+                <td>品德/生命 SDG 3/4；生涯 SDG 1/8；法治 SDG 11/16</td>
+              </tr>
+              <tr>
+                <td class="font-bold">三、生活安全與科學素養</td>
+                <td>科技、資訊、能源、安全、防災</td>
+                <td>科技/資訊/能源 SDG 7/9；安全/防災 SDG 11/16</td>
+              </tr>
+              <tr>
+                <td class="font-bold">四、社會包容與全球視野</td>
+                <td>家庭、多元文化、國際、原住民族、閱讀素養、戶外</td>
+                <td>家庭 SDG 1/8；多元/原民 SDG 10；國際 SDG 17；閱讀/戶外 SDG 4</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4">
+          <strong>📌 議題融入教學兩大方式</strong>：<span class="cloze">隨機融入</span>（如教朱自清《背影》順談家庭教育）；<span class="cloze">專案式學習 (PBL)</span>（如「減塑」大議題同步結合環境、海洋與科技教育）。
+        </div>
+      </article>
+    </section>
+
+    <!-- 搜尋無結果提示 -->
+    <div id="empty-state" class="hidden text-center py-12 theme-card rounded-2xl">
+      <p class="text-lg font-bold">🔍 找不到相關重點</p>
+      <p class="text-sm theme-text-muted mt-1">試試看輸入其他關鍵字，或點此清除搜尋。</p>
+      <button onclick="clearSearch()" class="mt-4 px-5 py-2.5 rounded-xl text-white text-sm font-bold" style="background-color: var(--accent-primary);">顯示全部重點</button>
+    </div>
+
+  </main>
+
+  <!-- 懸浮回到頂部按鈕 -->
+  <button
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    id="btn-top"
+    class="hidden fixed bottom-6 right-5 z-40 w-12 h-12 rounded-full text-white shadow-lg flex items-center justify-center text-lg font-bold active:scale-95 transition"
+    style="background-color: var(--accent-primary);"
+    aria-label="回到頂部"
+  >
+    ↑
+  </button>
+
+  <script>
+    // 頁面狀態變數
+    let currentModule = 'all';
+    let isDarkMode = false;
+    let isMemoryMode = false;
+    let allRevealed = false;
+
+    // 1. 動態調整基礎字體大小（預設 18px，與全站共用 localStorage）
+    function setFontSize(sizePx) {
+      document.documentElement.style.fontSize = sizePx + 'px';
+      try {
+        localStorage.setItem('edPsychFontSize', sizePx);
+      } catch (e) {}
+
+      [16, 18, 21, 24].forEach((sz) => {
+        const btn = document.getElementById('btn-font-' + sz);
+        if (!btn) return;
+        if (sz === sizePx) {
+          btn.classList.add('bg-sky-600', 'text-white');
+          btn.classList.remove('theme-text-muted');
+        } else {
+          btn.classList.remove('bg-sky-600', 'text-white');
+          btn.classList.add('theme-text-muted');
+        }
+      });
+    }
+
+    // 2. 切換日／夜間護眼模式（與全站共用 localStorage）
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      document.body.classList.toggle('dark-mode', isDarkMode);
+      const btn = document.getElementById('btn-dark');
+      btn.textContent = isDarkMode ? '☀️ 日間' : '🌙 夜間';
+      try {
+        localStorage.setItem('edPsychDarkMode', isDarkMode ? '1' : '0');
+      } catch (e) {}
+    }
+
+    // 3. 切換背誦遮罩模式（將所有 .cloze 遮蓋為黃色底塊）
+    function toggleMemoryMode() {
+      isMemoryMode = !isMemoryMode;
+      allRevealed = false;
+      document.body.classList.toggle('memory-mode', isMemoryMode);
+      document.getElementById('memory-banner').classList.toggle('hidden', !isMemoryMode);
+
+      const btn = document.getElementById('btn-memory');
+      if (isMemoryMode) {
+        btn.textContent = '📖 關閉遮罩';
+        btn.style.backgroundColor = '#D97706';
+        document.querySelectorAll('.cloze').forEach((el) => el.classList.remove('revealed'));
+      } else {
+        btn.textContent = '👁️ 背誦遮罩';
+        btn.style.backgroundColor = 'var(--accent-primary)';
+      }
+    }
+
+    // 一鍵全部翻開／蓋回
+    function revealAllTerms() {
+      allRevealed = !allRevealed;
+      document.querySelectorAll('.cloze').forEach((el) => {
+        el.classList.toggle('revealed', allRevealed);
+      });
+    }
+
+    // 4. 模組篩選切換
+    function selectModule(modId) {
+      currentModule = modId;
+      updateTabStyles();
+      filterContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTabStyles() {
+      document.querySelectorAll('.mod-tab').forEach((tab) => {
+        if (tab.dataset.mod === currentModule) {
+          tab.classList.add('bg-sky-600', 'text-white');
+          tab.classList.remove('theme-subcard');
+        } else {
+          tab.classList.remove('bg-sky-600', 'text-white');
+          tab.classList.add('theme-subcard');
+        }
+      });
+    }
+
+    // 5. 即時關鍵字搜尋與模組綜合過濾
+    function filterContent() {
+      const input = document.getElementById('search-input');
+      const keyword = input.value.trim().toLowerCase();
+      document.getElementById('btn-clear-search').classList.toggle('hidden', keyword === '');
+
+      let visibleCardCount = 0;
+
+      document.querySelectorAll('.module-section').forEach((section) => {
+        const modMatch = currentModule === 'all' || section.dataset.module === currentModule;
+        let sectionHasVisibleCard = false;
+
+        section.querySelectorAll('.study-card').forEach((card) => {
+          const textMatch = keyword === '' || card.textContent.toLowerCase().includes(keyword);
+          const shouldShow = modMatch && textMatch;
+          card.classList.toggle('hidden', !shouldShow);
+          if (shouldShow) {
+            sectionHasVisibleCard = true;
+            visibleCardCount++;
+          }
+        });
+
+        section.classList.toggle('hidden', !sectionHasVisibleCard);
+      });
+
+      document.getElementById('empty-state').classList.toggle('hidden', visibleCardCount > 0);
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      filterContent();
+    }
+
+    // 6. 頁面初始化與事件綁定
+    window.addEventListener('DOMContentLoaded', () => {
+      let savedSize = 18;
+      try {
+        const storedSize = parseInt(localStorage.getItem('edPsychFontSize'), 10);
+        if ([16, 18, 21, 24].includes(storedSize)) savedSize = storedSize;
+        if (localStorage.getItem('edPsychDarkMode') === '1') toggleDarkMode();
+      } catch (e) {}
+
+      setFontSize(savedSize);
+      updateTabStyles();
+
+      // 點擊黃色遮罩個別翻開／蓋回答案
+      document.getElementById('content-root').addEventListener('click', (e) => {
+        if (!isMemoryMode) return;
+        const term = e.target.closest('.cloze');
+        if (term) {
+          term.classList.toggle('revealed');
+        }
+      });
+
+      // 捲動顯示回到頂部按鈕
+      const btnTop = document.getElementById('btn-top');
+      window.addEventListener('scroll', () => {
+        btnTop.classList.toggle('hidden', window.scrollY < 300);
+      });
+    });
+  </script>
+</body>
+</html>
