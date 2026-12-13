@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教育哲學重點整理｜完整護眼記憶版</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入清晰易讀的繁體中文字型 Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       護眼色彩與字體變數（預設 18px 適中字體、1.85 寬鬆行距）
+       專為手機與老花眼閱讀設計，與主畫面及其他筆記共用 localStorage 設定
+       ===================================================================== */
+    :root {
+      font-size: 18px;
+      --bg-page: #FAF8F5;        /* 柔和暖白護眼底色 */
+      --bg-card: #FFFFFF;        /* 純白卡片高對比 */
+      --bg-subcard: #F3EFEA;     /* 次要區塊暖灰 */
+      --text-main: #2C3035;      /* 深灰高對比主文字 */
+      --text-muted: #525860;     /* 次要說明文字 */
+      --border-color: #E5E0D8;   /* 柔和邊框 */
+      --accent-primary: #047857; /* 沉穩翠綠色（對應教育理念與實務考科） */
+      --accent-soft: #D1FAE5;    /* 淺翠綠底 */
+      --cloze-bg: #FEF3C7;       /* 關鍵字暖黃高亮底 */
+      --cloze-text: #92400E;     /* 關鍵字深棕文字 */
+      --cloze-border: #F59E0B;   /* 關鍵字底線 */
+      --cloze-mask-bg: #F59E0B;  /* 背誦遮罩黃色底塊 */
+    }
+
+    /* 夜間護眼模式變數 */
+    body.dark-mode {
+      --bg-page: #14171C;
+      --bg-card: #1F242D;
+      --bg-subcard: #282F3B;
+      --text-main: #F1F5F9;
+      --text-muted: #CBD5E1;
+      --border-color: #334155;
+      --accent-primary: #34D399;
+      --accent-soft: #064E3B;
+      --cloze-bg: #451A03;
+      --cloze-text: #FDE68A;
+      --cloze-border: #D97706;
+      --cloze-mask-bg: #B45309;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.85;
+      letter-spacing: 0.025em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 確保卡片與表格內文維持 1rem 適中字體，老花眼閱讀不吃力 */
+    .study-card,
+    .study-table {
+      font-size: 1rem;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-subcard {
+      background-color: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+    }
+
+    .theme-text-muted {
+      color: var(--text-muted);
+    }
+
+    .theme-accent {
+      color: var(--accent-primary);
+    }
+
+    /* 關鍵考點標記（一般閱讀狀態） */
+    .cloze {
+      display: inline;
+      background-color: var(--cloze-bg);
+      color: var(--cloze-text);
+      font-weight: 700;
+      padding: 0.06rem 0.35rem;
+      border-radius: 0.35rem;
+      border-bottom: 2px solid var(--cloze-border);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+
+    /* 背誦遮罩模式：將關鍵考點蓋為黃色底塊，輕觸個別翻開 */
+    body.memory-mode .cloze {
+      background-color: var(--cloze-mask-bg);
+      color: transparent;
+      border-bottom-color: transparent;
+      user-select: none;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    body.memory-mode .cloze.revealed {
+      background-color: var(--cloze-bg);
+      color: var(--cloze-text);
+      border-bottom-color: var(--cloze-border);
+      user-select: auto;
+      box-shadow: none;
+    }
+
+    /* 表格樣式：清晰邊框與舒適內距 */
+    .study-table th,
+    .study-table td {
+      border: 1px solid var(--border-color);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .study-table thead th {
+      background-color: var(--accent-soft);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* 隱藏橫向捲軸但保留手機滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 手機友善觸控按鈕（至少 44px 高） */
+    .touch-btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- ==================== 頂部固定導覽與護眼控制列 ==================== -->
+  <header class="sticky top-0 z-40 shadow-sm backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-card) 95%, transparent); border-bottom: 1px solid var(--border-color);">
+    <div class="max-w-3xl mx-auto px-4 py-3">
+      <!-- 第一排：返回主畫面、標題與字體／夜間切換 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <a href="index.html" class="touch-btn px-3 py-1 rounded-xl text-xs font-bold theme-subcard hover:opacity-80 transition" title="回到教檢筆記本主畫面">
+            ← 主畫面
+          </a>
+          <h1 class="text-lg font-bold tracking-tight flex items-center gap-2">
+            <span class="inline-block w-2.5 h-6 rounded-full" style="background-color: var(--accent-primary);"></span>
+            教育哲學重點整理
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center rounded-xl p-1 theme-subcard" role="group" aria-label="字體大小調整">
+            <button onclick="setFontSize(16)" id="btn-font-16" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="小 (16px)">小</button>
+            <button onclick="setFontSize(18)" id="btn-font-18" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="中 (18px 預設)">中</button>
+            <button onclick="setFontSize(21)" id="btn-font-21" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="大 (21px)">大</button>
+            <button onclick="setFontSize(24)" id="btn-font-24" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="特大 (24px)">特大</button>
+          </div>
+
+          <button onclick="toggleDarkMode()" id="btn-dark" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-bold theme-subcard hover:opacity-80 transition" aria-label="切換夜間模式">
+            🌙 夜間
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二排：即時關鍵字搜尋 + 背誦遮罩開關 -->
+      <div class="mt-2.5 flex items-center gap-2">
+        <div class="relative flex-1">
+          <input
+            type="text"
+            id="search-input"
+            oninput="filterContent()"
+            placeholder="搜尋（如：康德、赫爾巴特、斯普朗格、傅柯、葛妮、囤積...）"
+            class="w-full rounded-xl pl-3.5 pr-9 py-2 text-sm theme-subcard focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            style="color: var(--text-main);"
+          />
+          <button onclick="clearSearch()" id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-sm font-bold px-1.5 py-0.5 rounded-full theme-text-muted" aria-label="清除搜尋">✕</button>
+        </div>
+
+        <button onclick="toggleMemoryMode()" id="btn-memory" class="touch-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-sm active:scale-95 transition" style="background-color: var(--accent-primary);">
+          👁️ 背誦遮罩
+        </button>
+      </div>
+
+      <!-- 第三排：六大模組橫向分頁標籤 -->
+      <nav class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" aria-label="模組導覽">
+        <button onclick="selectModule('all')" data-mod="all" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">全部顯示</button>
+        <button onclick="selectModule('mod1')" data-mod="mod1" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">一、知識與價值</button>
+        <button onclick="selectModule('mod2')" data-mod="mod2" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">二、古典與自然</button>
+        <button onclick="selectModule('mod3')" data-mod="mod3" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">三、文化與四大派</button>
+        <button onclick="selectModule('mod4')" data-mod="mod4" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">四、分析與品德</button>
+        <button onclick="selectModule('mod5')" data-mod="mod5" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">五、批判教育學</button>
+        <button onclick="selectModule('mod6')" data-mod="mod6" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">六、存在與後現代</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 背誦模式提示橫幅 -->
+  <div id="memory-banner" class="hidden max-w-3xl mx-auto px-4 mt-4">
+    <div class="rounded-2xl p-3.5 bg-amber-100 text-amber-900 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
+      <span>🧠 <strong>背誦遮罩已開啟</strong>：點擊黃色底塊即可翻開核對答案，再點一次可蓋回！</span>
+      <button onclick="revealAllTerms()" class="px-3.5 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-bold">全部翻開 / 蓋回</button>
+    </div>
+  </div>
+
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="max-w-3xl mx-auto px-4 mt-5 space-y-8" id="content-root">
+
+    <!-- ==================== 模組一：哲學概論、知識論與價值論 ==================== -->
+    <section data-module="mod1" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-emerald-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組一</span>
+        <h2 class="text-xl font-bold">哲學概論、知識論與價值論</h2>
+      </div>
+
+      <!-- 卡片 1-1：哲學四大領域與康德哲學 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. 哲學四大領域與康德（I. Kant）</h3>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>哲學四大領域</strong>：<span class="cloze">形上學、美學、知識論、倫理學</span>。</li>
+          <li><strong>康德批判主義</strong>：調和「理性主義」與「經驗主義」的偏頗，後天經驗與先天理性皆不可或缺；名言：「<span class="cloze">沒有內涵的思想是空的，沒有概念的直覺是盲目的</span>」。</li>
+          <li><strong>康德義務論</strong>：道德絕對、動機比行為重要、強調「定言律令」；核心主張「<span class="cloze">人是目的，而非工具</span>」（鼓勵學生自我探索成為理性自律的人，不為外部功利制約）。</li>
+        </ul>
+
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th>價值類型</th>
+                <th>口訣</th>
+                <th>核心定義與學校實例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold"><span class="cloze">工具性價值</span><br>(外在價值)</td>
+                <td>教育是手段</td>
+                <td>達成外在目的之手段，追求實用功利（讀書為了考高分、進名校、找高薪）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold"><span class="cloze">非工具性價值</span><br>(內在價值)</td>
+                <td>教育是目的</td>
+                <td>事物本身即為目的，追求精神充實與健全人格（享受求知樂趣、道德自律、美感體驗）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 卡片 1-2：知識論三大派與 AI 檢驗（114 教檢實戰） -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 知識論三大派別 ＆ AI 內容檢驗（114 教檢實戰）</h3>
+
+        <div class="grid grid-cols-1 gap-2.5">
+          <div class="theme-subcard rounded-xl p-3.5"><strong>① <span class="cloze">經驗主義</span></strong>：感官經驗、實證觀察、<strong>培根<span class="cloze">歸納法</span></strong>（由下到上，從個別事實歸納一般原則）。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong>② <span class="cloze">理性主義</span></strong>：先驗理性、<strong>笛卡兒／亞里斯多德<span class="cloze">演繹法</span></strong>（由上到下，從普遍公理推導個別結論）、邏輯無矛盾。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong>③ <span class="cloze">實用主義</span></strong>：解決問題、實踐效果、工具價值（真理即有用）。</div>
+        </div>
+
+        <div class="rounded-xl p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
+          <div class="font-bold text-emerald-800 dark:text-emerald-300">📝 114 教檢申論範本：檢驗生成式 AI 教學內容兩大關卡</div>
+          <div><strong>1. <span class="cloze">理性主義檢驗</span>（抓邏輯矛盾）</strong>：運用演繹推理審查 AI 回答的內部結構，檢查前提與結論是否有因果謬誤、自相矛盾或偷換概念，確保概念體系具內部一致性。</div>
+          <div><strong>2. <span class="cloze">經驗主義檢驗</span>（抓事實幻覺 Hallucination）</strong>：透過實證對照與實驗試教驗證——將 AI 教案於課堂試教觀察學生反應；並將數據、法條與文獻與客觀權威資料交叉比對（或實跑程式測試），確認無憑空捏造。</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 模組二：古典哲學、唯實論、自然主義與心靈哲學 ==================== -->
+    <section data-module="mod2" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-emerald-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組二</span>
+        <h2 class="text-xl font-bold">古典哲學、唯實論、自然主義與心靈哲學</h2>
+      </div>
+
+      <!-- 卡片 2-1：古典與唯實論思想家 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. 古典哲學、唯實論與赫爾巴特</h3>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>柏拉圖（Plato）</strong>：<span class="cloze">理型、觀念論、靈魂論、洞穴寓言</span>；《理想國》主張「哲學家皇帝」精英中央集權統治，不認同學生民主自治。</li>
+          <li><strong>唯實論／實在論</strong>（影響精粹與永恆主義）：重視理性、科學方法、紀律習慣養成，反對體罰，教師為權威引導者。
+            <div class="mt-1.5 theme-subcard rounded-xl p-3.5 space-y-1">
+              <div>• <strong>亞里斯多德</strong>：經驗觀察為真理基礎、<span class="cloze">演繹法</span>（由上到下）。</div>
+              <div>• <strong>培根</strong>：<span class="cloze">歸納法</span>（由下到上，發現新知識）。</div>
+              <div>• <strong>洛克</strong>：<span class="cloze">白板論</span>、強調經驗、培養英國紳士。</div>
+              <div>• <strong>笛卡兒</strong>：天賦論、古典理性主義、「<span class="cloze">我思故我在</span>」與懷疑論（非民主社群）。</div>
+              <div>• <strong>誇美紐斯</strong>：《<span class="cloze">世界圖解</span>》，感官唯實與實物教學。（其他：懷德海、休謨）</div>
+            </div>
+          </li>
+          <li><strong>赫爾巴特（Herbart）— <span class="cloze">科學教育學之父</span></strong>：
+            <div class="mt-1.5 theme-subcard rounded-xl p-3.5 space-y-1">
+              <div>• <strong>目的與方法</strong>：教學目的以<span class="cloze">倫理學</span>為主；教學方法以<span class="cloze">心理學</span>為主。</div>
+              <div>• <strong><span class="cloze">心靈狀態說</span></strong>：反對先天官能，主張心靈如白紙，由後天經驗「觀念／表象」流動互動構成狀態流。</div>
+              <div>• <strong>教學法</strong>：<span class="cloze">四段教學法</span>（明瞭、聯合、系統、方法，重類化原則）；弟子<strong>萊因（Rein）</strong>擴充為<strong>五段教學法</strong>（預備、提示、比較、總括、應用）。</div>
+              <div>• <strong>批評</strong>：過於理性主義、視學生為被動容器，遭杜威等進步主義批判。</div>
+            </div>
+          </li>
+        </ul>
+      </article>
+
+      <!-- 卡片 2-2：五大心靈學說對照 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold theme-accent">2. 五大心靈學說對照表</h3>
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th>學說名稱</th>
+                <th>對心靈的看法</th>
+                <th>教育重點</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold"><span class="cloze">心靈實體說</span></td>
+                <td>獨立實體、具先天官能（記憶／意志等）</td>
+                <td><span class="cloze">形式訓練說</span>（苦讀磨意志、背誦練記憶）</td>
+              </tr>
+              <tr>
+                <td class="font-bold"><span class="cloze">心靈狀態說</span><br>(赫爾巴特)</td>
+                <td>白紙受容器，後天表象流動互動成狀態流</td>
+                <td>類化原則、四段／五段教學法</td>
+              </tr>
+              <tr>
+                <td class="font-bold">行為主義心靈論</td>
+                <td>心靈是「黑盒子」，僅為 S-R 連結</td>
+                <td>環境控制、行為訓練</td>
+              </tr>
+              <tr>
+                <td class="font-bold">完形心理學</td>
+                <td>整體知覺的重組與頓悟</td>
+                <td>理解整體結構、發現學習</td>
+              </tr>
+              <tr>
+                <td class="font-bold">實驗主義（杜威）</td>
+                <td>與環境互動、解決問題的工具</td>
+                <td>做中學、經驗改造</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 卡片 2-3：盧梭 vs. 史賓賽 vs. 皮亞傑 ＆ 愛與自由先驅 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">3. 盧梭 vs. 史賓賽 vs. 皮亞傑 ＆ 自由教育先驅</h3>
+
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>盧梭 (Rousseau)</th>
+                <th>史賓賽 (Spencer)</th>
+                <th>皮亞傑 (Piaget)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">理論</td>
+                <td>自然主義、浪漫主義、社會契約論</td>
+                <td><span class="cloze">實用主義、進化論、科學主義</span></td>
+                <td>認知發展論、建構主義</td>
+              </tr>
+              <tr>
+                <td class="font-bold">教育目的</td>
+                <td>培養「自然人」、保存良善本性</td>
+                <td>為「<span class="cloze">完美生活</span>」做準備（《教育論》）</td>
+                <td>發展認知結構、具批判創造力主體</td>
+              </tr>
+              <tr>
+                <td class="font-bold">學生與課程</td>
+                <td><span class="cloze">發現兒童</span>（非縮小成人）；生活導向反書本</td>
+                <td>科學導向：科學知識最有價值</td>
+                <td>主動科學家；發展先於學習</td>
+              </tr>
+              <tr>
+                <td class="font-bold">教學與道德</td>
+                <td><span class="cloze">消極教育</span>（《愛彌兒》）、自然處罰／後果法</td>
+                <td>自然後果說、由簡到繁、自我發現</td>
+                <td>從他律到自律（道德與認知發展平行：「邏輯是思想的道德，道德是行為的邏輯」）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+          <div>• <strong>史賓賽「生活預備說」活動排序</strong>：<span class="cloze">直接與間接自我生存 → 養育子女 → 社會與政治生活 → 休閒娛樂與藝文活動</span>。</div>
+          <div>• <strong>裴斯泰洛齊</strong>：平民教育之父，「教育無他，唯<span class="cloze">愛與榜樣</span>」。</div>
+          <div>• <strong>福祿貝爾</strong>：幼教之父，發明教具「<span class="cloze">恩物</span>」，強調透過「遊戲」學習。</div>
+          <div>• <strong>巴斯道</strong>：嚴禁體罰，創辦「<span class="cloze">泛愛學校</span>」。</div>
+          <div>• <strong>尼爾（A. S. Neill）</strong>：英國<span class="cloze">夏山學校</span>創辦人，自由民主學校先驅，著名實踐為「<span class="cloze">學校大會／自治會</span>」（全體師生平等立法表決）。</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 模組三：文化教育學、四大教育哲學與新自由主義 ==================== -->
+    <section data-module="mod3" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-emerald-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組三</span>
+        <h2 class="text-xl font-bold">文化教育學、四大教育哲學與新自由主義</h2>
+      </div>
+
+      <!-- 卡片 3-1：斯普朗格文化教育學 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. 斯普朗格（E. Spranger）文化教育學派</h3>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>定位與目的</strong>：新康德主義代表；教育目的在於「<span class="cloze">啟發生命、傳遞價值、創造文化</span>」（重「文化傳統延續」，與批判教育學「挑戰傳統權威」對比）。</li>
+          <li><strong>核心概念</strong>：<span class="cloze">教育之愛</span>（具開顯性，開發學生潛能）、<span class="cloze">同感作用（Sympathy）</span>（進入學生生命與主觀意義系統）、全人教育（避免單一價值狹隘）。</li>
+        </ul>
+
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th>人格六類型</th>
+                <th>追求價值</th>
+                <th>對應 Holland (RIASEC) ＆ 示例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">理論型</td>
+                <td><span class="cloze">真理</span></td>
+                <td>I 研究型（科學家、分析師）</td>
+              </tr>
+              <tr>
+                <td class="font-bold">經濟型</td>
+                <td><span class="cloze">利（用）</span></td>
+                <td>E 企業型（創業家、管理職）</td>
+              </tr>
+              <tr>
+                <td class="font-bold">審美型</td>
+                <td><span class="cloze">美</span></td>
+                <td>A 藝術型（設計師、藝術家）</td>
+              </tr>
+              <tr>
+                <td class="font-bold">社會型</td>
+                <td><span class="cloze">愛</span></td>
+                <td>S 社會型（教師、輔導員、社工）</td>
+              </tr>
+              <tr>
+                <td class="font-bold">權力型</td>
+                <td><span class="cloze">權</span></td>
+                <td>E 企業型部分（政治家、高階主管）</td>
+              </tr>
+              <tr>
+                <td class="font-bold">宗教型</td>
+                <td><span class="cloze">聖</span></td>
+                <td>S / A / I（哲學家、身心靈導師）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 卡片 3-2：杜威與四大教育哲學 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 杜威反省思維 ＆ 四大教育哲學</h3>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+          <div class="font-bold theme-accent">💡 杜威（J. Dewey）實用／實驗／工具主義</div>
+          <div>• <strong>教學四原則</strong>：目標性、主動性、完整性、繼續性。</div>
+          <div>• <strong><span class="cloze">反省性思維</span>五步驟</strong>（起源於疑難情境）：<span class="cloze">遭遇困難（暗示）→ 界定問題（理智化）→ 提出假設 → 推論解決方案 → 行動驗證</span>（例：看照片→思破壞原因→討論解法→分享行動策略）。</div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">① <span class="cloze">進步主義</span>（杜威、克伯屈）</div>
+            <p class="mt-1">• <strong>克伯屈方案學習法（設計教學法）</strong>：問題中心、師生共訂目標、擬定計畫執行評量。<br>• <strong>三大核心理念</strong>：① <span class="cloze">以學生為中心</span>；② <span class="cloze">做中學</span>；③ <span class="cloze">學校即社會，教育即生活</span>。<br>• <strong>對我國兩大啟示</strong>：① 落實「終身學習」、貫徹「教育即生長」；② 營造「民主境教」（學生自治、潛在課程）與「素養導向」探究生活。</p>
+          </div>
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">② <span class="cloze">永恆主義</span>（赫欽斯）</div>
+            <p class="mt-1">人生來想學習、<span class="cloze">博雅課程</span>、閱讀偉大經典、「最好的教育造就最好的人，沒有不可教的學生」。</p>
+          </div>
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">③ <span class="cloze">精粹主義</span></div>
+            <p class="mt-1">以教師為中心、重視努力與紀律、允許體罰、以教科書為核心。</p>
+          </div>
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">④ <span class="cloze">重建主義</span></div>
+            <p class="mt-1">後進步主義、教育是改變社會的動能、把社區問題帶入學校、國際化課程；步驟：<strong>問題覺知 → 原因分析 → 行動策略擬定</strong>。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 3-3：新自由主義、學校選擇權與生態文化 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold theme-accent">3. 新自由主義、學校選擇權 ＆ 生態文化教育</h3>
+        <div class="rounded-xl p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
+          <div class="font-bold text-emerald-800 dark:text-emerald-300">📝 申論範本：新自由主義與家長「學校選擇權」</div>
+          <div>• <strong>核心邏輯</strong>：由<span class="cloze">新自由主義</span>主導並與後現代匯流（具現代性效率與標準化績效色彩），將教育視為商品、家長視為消費者，透過市場競爭提升辦學績效與厚植人力資本。</div>
+          <div>• <strong>意涵</strong>：打破「按學區強迫分發」僵化制度，尊重家長依理念與孩子適性需求自由選校。</div>
+          <div>• <strong>三項政策作為</strong>：① 發行<span class="cloze">教育券</span>（讓弱勢家庭亦有權選私校）；② 推動<span class="cloze">特許學校／公辦民營學校</span>（《委託私人辦理條例》）；③ 開放<span class="cloze">學區制</span>（越區就讀、磁性學校）或推動<span class="cloze">非學校型態實驗教育</span>（在家自學）。</div>
+        </div>
+        <p>• <strong>鮑爾斯（C. A. Bowers）生態文化教育理論</strong>：批判與保存並行，重視「<span class="cloze">文化公地</span>」。</p>
+      </article>
+    </section>
+
+    <!-- ==================== 模組四：分析哲學、倫理學、正義論與品德教育 ==================== -->
+    <section data-module="mod4" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-emerald-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組四</span>
+        <h2 class="text-xl font-bold">分析哲學、倫理學、正義論與品德教育</h2>
+      </div>
+
+      <!-- 卡片 4-1：分析哲學與懲罰類型 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. 分析哲學、四種懲罰與修復式正義</h3>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>皮德思（R. S. Peters）教育三規準</strong>：<span class="cloze">認知性、價值性、自願性</span>。</li>
+          <li><strong>謝夫勒（I. Scheffler）教學隱喻</strong>：無教學意向僅稱「學習」而非「教學」；教學須促成理解並守道德方法，不同於單向「告訴」；「無言之教」仍屬教學；教事實與教規範不同。</li>
+          <li><strong>教師三權威</strong>：<span class="cloze">行政權威、學術權威、道德權威</span>。</li>
+        </ul>
+
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th>懲罰類型</th>
+                <th>導向</th>
+                <th>核心目的與特徵</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold"><span class="cloze">報應性懲罰</span></td>
+                <td>過去</td>
+                <td>維護正義（以牙還牙、惡有惡報），不問未來是否改過（打破玻璃照價賠）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold"><span class="cloze">感化性懲罰</span></td>
+                <td>未來</td>
+                <td>導正行為、品格重塑（最符教育本質，視為治療與教育，如輔導、勞動服務）。</td>
+              </tr>
+              <tr>
+                <td class="font-bold"><span class="cloze">恕道性懲罰</span></td>
+                <td>關係</td>
+                <td>推己及人、追求<span class="cloze">實質公平</span>（非機械齊一），考量動機與個別差異彈性處理、修復關係。</td>
+              </tr>
+              <tr>
+                <td class="font-bold"><span class="cloze">懲戒性懲罰</span></td>
+                <td>未來群體</td>
+                <td>殺雞儆猴、預防再犯（朝會公開記過警惕全校）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+          <div class="font-bold theme-accent">⚖️ 修復式正義（具恕道性）優缺點必背</div>
+          <div>• <strong>精神</strong>：安全尊重對話環境，聚焦於「傷害與修補」而非指責懲罰。</div>
+          <div>• <strong>優點</strong>：因材施罰修復關係，引導霸凌者同理擔責、助受害者重獲歸屬感。</div>
+          <div>• <strong>缺點（陷阱）</strong>：缺完善輔導機制時，恐無法讓加害者體認法律責任，或造成受害者<span class="cloze">被強迫原諒的二次傷害</span>。</div>
+        </div>
+      </article>
+
+      <!-- 卡片 4-2：倫理學派、正義觀、女性主義與品德實踐 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 倫理學派、正義觀、女性主義與品德 6E</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold theme-accent">義務論（康德）看說謊</div>
+            <p class="mt-1">重動機與定言律令；誠實是絕對責任，即使善意謊言仍違背道德律且將學生工具化。</p>
+          </div>
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold theme-accent">效益論（邊沁、密爾）看說謊</div>
+            <p class="mt-1">重後果與「<span class="cloze">最大多數人的幸福</span>」（邊沁視監獄為矯正機構）；若善意謊言能建自信且利大於弊則合道德。</p>
+          </div>
+        </div>
+
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>德行倫理學（亞里斯多德）</strong>：透過品德核心價值實踐，培養道德行為習慣；<strong>社會契約論（盧梭）</strong>：共同利益、利他、囚徒困境、公民不服從。</li>
+          <li><strong>羅爾斯正義論與四種正義觀</strong>：公平與差異原則；<span class="cloze">需求的正義</span>（各取所需，如 10 歲哥與 2 歲妹依食量分不同大小蛋糕同獲吃飽滿足）、<strong>分配性正義</strong>（總體合理分配）、<strong>補償性正義</strong>（補救過去不公或弱勢）、<strong>報酬的正義</strong>（依貢獻比例回報）。</li>
+          <li><strong>女性主義關懷倫理</strong>：
+            <div class="mt-1.5 theme-subcard rounded-xl p-3.5 space-y-1">
+              <div>• <strong>Gilligan 三階段</strong>：前習俗（<span class="cloze">自我生存</span>）→ 習俗（<span class="cloze">自我犧牲</span>照顧他人）→ 後習俗（<span class="cloze">平等／非暴力「不傷害彼此」的道德</span>，最適合指引人際衝突）。</div>
+              <div>• <strong>Noddings 四內涵</strong>：<span class="cloze">身教、對話、實踐、肯定</span>。</div>
+            </div>
+          </li>
+          <li><strong>當代品德教育實踐</strong>：
+            <div class="mt-1.5 theme-subcard rounded-xl p-3.5 space-y-1">
+              <div>• <strong>能力取向</strong>：不只看資源，更看「能做什麼、成為什麼」的機會自由（核心能力：生命、健康、情感、理性實踐、人際）。</div>
+              <div>• <strong>創新品德教育 <span class="cloze">6E 教學法</span></strong>：典範學習、啟發思辨、體驗反思、環境形塑、勸勉激勵、正向期許。</div>
+              <div>• <strong>道德教學與班經</strong>：角色扮演、價值澄清、價值分析、道德兩難；共訂班規、民主素養、觀點取替。</div>
+            </div>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ==================== 模組五：批判教育學（邊界教育學） ==================== -->
+    <section data-module="mod5" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-emerald-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組五</span>
+        <h2 class="text-xl font-bold">批判教育學（邊界教育學）</h2>
+      </div>
+
+      <!-- 卡片 5-1：批判核心精神、壓迫與霸權 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. 核心精神、壓迫五張臉孔與文化霸權</h3>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>基本立場</strong>：教育是「文化政治學」，絕非中立（涉及階級複製、文化資本、社會資本、語言符碼）；旨在「<span class="cloze">自我啟蒙與反思</span>」看透虛假意識，非單純批判他人。</li>
+          <li><strong>Bowles &amp; Gintis</strong>：馬克思經濟學家，提出<span class="cloze">符應原則</span>（學校結構潛移默化複製社會階級）。</li>
+          <li><strong>Iris Marion Young <span class="cloze">壓迫的五張臉孔</span></strong>：<span class="cloze">暴力、剝削、無能、邊緣化、文化帝國主義</span>。</li>
+          <li><strong>Gramsci（葛蘭西）<span class="cloze">文化霸權</span></strong>：統治分「強制（軍警武力）」與「霸權（透過學校、教會、媒體傳播價值觀，使受壓迫者視為<span class="cloze">常識 Common Sense</span>而自願服從）」；教育須藉<span class="cloze">實踐（Praxis）</span>與<span class="cloze">增能（Empowerment）</span>看穿霸權自我解放。</li>
+        </ul>
+      </article>
+
+      <!-- 卡片 5-2：Freire 意識三層次與囤積 vs. 提問 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. Freire《受壓迫者教育學》（申論必考）</h3>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+          <div class="font-bold theme-accent">📌 意識覺醒三層次（教師是文化工作者）</div>
+          <div>1. <span class="cloze">半放逐意識</span>：聽天由命，歸於上帝旨意或命運。</div>
+          <div>2. <span class="cloze">素樸轉移意識</span>：想改變但理解淺薄，易受情緒煽動、過度簡化。</div>
+          <div>3. <span class="cloze">批判意識</span>：問題呈現與深度理性對話，理解壓迫結構本質並訴諸實踐。</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold text-rose-700 dark:text-rose-400"><span class="cloze">囤積式（銀行式）教育</span></div>
+            <p class="mt-1">視學生為空容器／銀行帳戶，教師單向灌輸儲存、學生機械背誦，剝奪創造與批判意識。<br><strong>師生關係</strong>：主客對立階級（權威傳授者 vs. 被動客體）。</p>
+          </div>
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold text-emerald-700 dark:text-emerald-400"><span class="cloze">提問式教育</span></div>
+            <p class="mt-1">奠基平等「對話」，將現實轉為問題引導反思，喚醒<span class="cloze">批判意識</span>成為行動主體。<br><strong>師生關係</strong>：互為主體平等（引導／共同探究者 vs. 主動參與者）。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 5-3：Giroux vs. McLaren 轉化型知識分子 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold theme-accent">3. 轉化型知識分子：吉魯（Giroux）vs. 麥克拉倫（McLaren）</h3>
+        <div class="overflow-x-auto rounded-xl">
+          <table class="study-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th>比較維度</th>
+                <th>吉魯 (Henry Giroux)</th>
+                <th>麥克拉倫 (Peter McLaren)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-bold">地位與著作</td>
+                <td>最早正式提出<span class="cloze">轉化型知識分子</span>（《教師作為轉化型知識分子》）</td>
+                <td>深化並融入強烈馬克思主義（《校園生活》）</td>
+              </tr>
+              <tr>
+                <td class="font-bold">教師角色</td>
+                <td>非技術員，結合思辯與實踐，將教室轉為民主公共領域</td>
+                <td><span class="cloze">邊界跨越者</span>，將學生痛苦連結至結構性壓迫</td>
+              </tr>
+              <tr>
+                <td class="font-bold">語言與重點</td>
+                <td>「<span class="cloze">批判語言</span>」與「<span class="cloze">希望語言</span>」；側重民主政治與公民素養</td>
+                <td>具煽動戰鬥性；側重社會主義與底層階級解放</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm theme-text-muted">※ 相同點：皆認為教育具政治性，教師須助學生發展「增能賦權（Empowerment）」挑戰不公義。</p>
+      </article>
+    </section>
+
+    <!-- ==================== 模組六：存在主義、現象學、詮釋學與後現代／後結構 ==================== -->
+    <section data-module="mod6" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-emerald-600/30">
+        <span class="px-3 py-1 rounded-xl text-white font-bold text-sm" style="background-color: var(--accent-primary);">模組六</span>
+        <h2 class="text-xl font-bold">存在主義、現象學、詮釋學與後現代</h2>
+      </div>
+
+      <!-- 卡片 6-1：存在主義核心與申論模板 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. 存在主義（Existentialism）與申論雙模板</h3>
+
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>核心主張</strong>：重人文學科、重估個人價值、反對扼殺個性的「普遍標準」、反對學生以旁觀者客觀中立吸收知識。</li>
+          <li><strong>五大代表</strong>：
+            <div class="mt-1.5 theme-subcard rounded-xl p-3.5 space-y-1">
+              <div>• <strong>尼采</strong>：力量意志、<span class="cloze">精神三變</span>（駱駝忍辱服從 → 獅子批判反抗自由 → 嬰兒創造肯定重生）。</div>
+              <div>• <strong>沙特</strong>：<span class="cloze">存在先於本質</span>、上帝不存在。</div>
+              <div>• <strong>馬丁·布伯（M. Buber）</strong>：師生為「<span class="cloze">吾與汝（I-Thou）</span>」互為主體，反對「吾與它」客體化。</div>
+              <div>• <strong>葛妮（Maxine Greene）</strong>：《<span class="cloze">教師即陌生人</span>》、釋放想像力；融合存在與現象學，強調「主體間性」與真誠對話，反對冷漠疏離的客觀距離，以歸鄉者新鮮視角破除常規。</div>
+              <div>• <strong>海德格（M. Heidegger）</strong>：《存在與時間》；目標為存在意義與本真性、師生為共同探究與「<span class="cloze">讓學</span>」、思維為沉思開啟與揭示。</div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="rounded-xl p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
+          <div class="font-bold text-emerald-800 dark:text-emerald-300">📝 申論模板 1：存在主義教育觀（師生／課程／教學）</div>
+          <div>• <strong>師生關係</strong>：布伯「吾與汝（I-Thou）」互為主體、真誠對話。</div>
+          <div>• <strong>兩項課程觀</strong>：① 重視<span class="cloze">人文學科與藝術課程</span>（文學、哲學、歷史喚醒存在意識）；② 重視<span class="cloze">情意與生命教育</span>（探究意義並為選擇負責）。</div>
+          <div>• <strong>兩項教學觀</strong>：① 教師為「<span class="cloze">喚醒者</span>」，實施非指導性教學提供選擇情境；② 善用<span class="cloze">蘇格拉底詰問法</span>與真誠對話打破標準答案。</div>
+        </div>
+
+        <div class="rounded-xl p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 space-y-1.5">
+          <div class="font-bold text-amber-900 dark:text-amber-200">📝 申論模板 2：小寧職涯抉擇（存在主義 vs. 實用主義）</div>
+          <div>• <strong>存在主義</strong>：存在先於本質、自由選擇、<span class="cloze">本真性（拒絕自欺）</span>、自負其責 → 擺脫世俗對穩定的盲從，選「符合個人教育理念的工作」並承擔焦慮。</div>
+          <div>• <strong>實用主義</strong>：工具主義、做中學、經驗重組改造 → 評估哪條路徑最能有效解決現實問題（如選穩定教職可立即於現場做中學檢驗修正理念）。</div>
+        </div>
+      </article>
+
+      <!-- 卡片 6-2：現象學與詮釋學 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold theme-accent">2. 現象學（胡賽爾）＆ 詮釋學（高達美）</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold theme-accent">胡賽爾（Husserl）現象學</div>
+            <div>• <strong>四大核心</strong>：<span class="cloze">意向性、生活世界、互為主體、回到本質</span>。</div>
+            <div>• <strong>方法</strong>：<span class="cloze">存而不論（懸置）</span>、還原原貌、不同觀點想像、綜合理解。</div>
+            <div>• <strong>班經意義</strong>：打破「搗蛋鬼」標籤、共情理解、<strong>延遲審判</strong>（釐清前懸置不輕罰）。</div>
+          </div>
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold theme-accent">高達美（Gadamer）詮釋學</div>
+            <div><strong>六大術語一句串記</strong>：我們帶著<span class="cloze">偏見（1）</span>置身於<span class="cloze">歷史效果（2）</span>中，透過<span class="cloze">語言（6）</span>為媒介，在<span class="cloze">詮釋學循環（4）</span>與<span class="cloze">對話（5）</span>中與他者交流，最終達成<span class="cloze">視域融合（3）</span>。</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 6-3：後現代主義與後結構傅柯 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">3. 後現代主義 ＆ 傅柯（Foucault）規訓與空間監視</h3>
+
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>後現代核心</strong>：質疑普遍真理與服務當權者的「<span class="cloze">宏大敘事</span>」（批判工業 SOP 技術導向）；教育強調解構主流權力、多元差異、去中心化教學、地方性知識與跨領域非線性課程。</li>
+          <li><strong>四大思想家</strong>：
+            <div class="mt-1.5 theme-subcard rounded-xl p-3.5 space-y-1">
+              <div>• <strong>李歐塔（Lyotard）</strong>：《後現代處境》，倡導<span class="cloze">小型敘事</span>；資訊時代知識商品化，教師角色轉為引導學生運用科技網路檢索、整合訊息解題。</div>
+              <div>• <strong>德希達（Derrida）</strong>：解構主義、「<span class="cloze">延異</span>」理論（意義多元開放不斷推遲，反對確定客觀性）。</div>
+              <div>• <strong>多爾（Doll）</strong>：後現代課程 <span class="cloze">4R</span>（豐富、循環、關聯、嚴密）。</div>
+              <div>• <strong>哈伯瑪斯</strong>：<span class="cloze">溝通行動理論</span>（不受權力影響；可理解性、正確性、真實性、真誠性）。</div>
+            </div>
+          </li>
+          <li><strong>傅柯（M. Foucault）後結構規訓理論</strong>：微觀權力論、權力展演、知識與權力不可分、全景敞視主義；《規訓與懲罰》三大手段：<span class="cloze">層級監督、規範化裁判、檢查／考試</span>。</li>
+        </ul>
+
+        <div class="rounded-xl p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
+          <div class="font-bold text-emerald-800 dark:text-emerald-300">📝 申論範本：傅柯空間監視（傳統秧田式 vs. 分組蜂巢式）</div>
+          <div>• <strong>圖一（傳統秧田式）</strong>：威權集中之「<span class="cloze">雙重全景監視</span>」（前方教師＋後方導師席）→ 高強度自我審查與身體規訓，利維持秩序但抑制自主思考。</div>
+          <div>• <strong>圖二（分組蜂巢式）</strong>：轉為「<span class="cloze">同儕相互凝視</span>」與權力去中心化 → 降低壓迫焦慮促平權合作，但傳統紀律控管力降。</div>
+          <div>• <strong>圖二適用情境與理由</strong>：適用於<span class="cloze">英語口語表達與主題小組合作</span>；理由：① 營造低焦慮對話空間勇於開口；② 異質分組促進同儕模仿與鷹架支持。</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 搜尋無結果提示 -->
+    <div id="empty-state" class="hidden text-center py-12 theme-card rounded-2xl">
+      <p class="text-lg font-bold">🔍 找不到相關重點</p>
+      <p class="text-sm theme-text-muted mt-1">試試看輸入其他關鍵字，或點此清除搜尋。</p>
+      <button onclick="clearSearch()" class="mt-4 px-5 py-2.5 rounded-xl text-white text-sm font-bold" style="background-color: var(--accent-primary);">顯示全部重點</button>
+    </div>
+
+  </main>
+
+  <!-- 懸浮回到頂部按鈕 -->
+  <button
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    id="btn-top"
+    class="hidden fixed bottom-6 right-5 z-40 w-12 h-12 rounded-full text-white shadow-lg flex items-center justify-center text-lg font-bold active:scale-95 transition"
+    style="background-color: var(--accent-primary);"
+    aria-label="回到頂部"
+  >
+    ↑
+  </button>
+
+  <script>
+    // 頁面狀態變數
+    let currentModule = 'all';
+    let isDarkMode = false;
+    let isMemoryMode = false;
+    let allRevealed = false;
+
+    // 1. 動態調整基礎字體大小（預設 18px，與全站共用 localStorage）
+    function setFontSize(sizePx) {
+      document.documentElement.style.fontSize = sizePx + 'px';
+      try {
+        localStorage.setItem('edPsychFontSize', sizePx);
+      } catch (e) {}
+
+      [16, 18, 21, 24].forEach((sz) => {
+        const btn = document.getElementById('btn-font-' + sz);
+        if (!btn) return;
+        if (sz === sizePx) {
+          btn.classList.add('bg-emerald-700', 'text-white');
+          btn.classList.remove('theme-text-muted');
+        } else {
+          btn.classList.remove('bg-emerald-700', 'text-white');
+          btn.classList.add('theme-text-muted');
+        }
+      });
+    }
+
+    // 2. 切換日／夜間護眼模式（與全站共用 localStorage）
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      document.body.classList.toggle('dark-mode', isDarkMode);
+      const btn = document.getElementById('btn-dark');
+      btn.textContent = isDarkMode ? '☀️ 日間' : '🌙 夜間';
+      try {
+        localStorage.setItem('edPsychDarkMode', isDarkMode ? '1' : '0');
+      } catch (e) {}
+    }
+
+    // 3. 切換背誦遮罩模式（將所有 .cloze 遮蓋為黃色底塊）
+    function toggleMemoryMode() {
+      isMemoryMode = !isMemoryMode;
+      allRevealed = false;
+      document.body.classList.toggle('memory-mode', isMemoryMode);
+      document.getElementById('memory-banner').classList.toggle('hidden', !isMemoryMode);
+
+      const btn = document.getElementById('btn-memory');
+      if (isMemoryMode) {
+        btn.textContent = '📖 關閉遮罩';
+        btn.style.backgroundColor = '#D97706';
+        document.querySelectorAll('.cloze').forEach((el) => el.classList.remove('revealed'));
+      } else {
+        btn.textContent = '👁️ 背誦遮罩';
+        btn.style.backgroundColor = 'var(--accent-primary)';
+      }
+    }
+
+    // 一鍵全部翻開／蓋回
+    function revealAllTerms() {
+      allRevealed = !allRevealed;
+      document.querySelectorAll('.cloze').forEach((el) => {
+        el.classList.toggle('revealed', allRevealed);
+      });
+    }
+
+    // 4. 模組篩選切換
+    function selectModule(modId) {
+      currentModule = modId;
+      updateTabStyles();
+      filterContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTabStyles() {
+      document.querySelectorAll('.mod-tab').forEach((tab) => {
+        if (tab.dataset.mod === currentModule) {
+          tab.classList.add('bg-emerald-700', 'text-white');
+          tab.classList.remove('theme-subcard');
+        } else {
+          tab.classList.remove('bg-emerald-700', 'text-white');
+          tab.classList.add('theme-subcard');
+        }
+      });
+    }
+
+    // 5. 即時關鍵字搜尋與模組綜合過濾
+    function filterContent() {
+      const input = document.getElementById('search-input');
+      const keyword = input.value.trim().toLowerCase();
+      document.getElementById('btn-clear-search').classList.toggle('hidden', keyword === '');
+
+      let visibleCardCount = 0;
+
+      document.querySelectorAll('.module-section').forEach((section) => {
+        const modMatch = currentModule === 'all' || section.dataset.module === currentModule;
+        let sectionHasVisibleCard = false;
+
+        section.querySelectorAll('.study-card').forEach((card) => {
+          const textMatch = keyword === '' || card.textContent.toLowerCase().includes(keyword);
+          const shouldShow = modMatch && textMatch;
+          card.classList.toggle('hidden', !shouldShow);
+          if (shouldShow) {
+            sectionHasVisibleCard = true;
+            visibleCardCount++;
+          }
+        });
+
+        section.classList.toggle('hidden', !sectionHasVisibleCard);
+      });
+
+      document.getElementById('empty-state').classList.toggle('hidden', visibleCardCount > 0);
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      filterContent();
+    }
+
+    // 6. 頁面初始化與事件綁定
+    window.addEventListener('DOMContentLoaded', () => {
+      let savedSize = 18;
+      try {
+        const storedSize = parseInt(localStorage.getItem('edPsychFontSize'), 10);
+        if ([16, 18, 21, 24].includes(storedSize)) savedSize = storedSize;
+        if (localStorage.getItem('edPsychDarkMode') === '1') toggleDarkMode();
+      } catch (e) {}
+
+      setFontSize(savedSize);
+      updateTabStyles();
+
+      // 點擊黃色遮罩個別翻開／蓋回答案
+      document.getElementById('content-root').addEventListener('click', (e) => {
+        if (!isMemoryMode) return;
+        const term = e.target.closest('.cloze');
+        if (term) {
+          term.classList.toggle('revealed');
+        }
+      });
+
+      // 捲動顯示回到頂部按鈕
+      const btnTop = document.getElementById('btn-top');
+      window.addEventListener('scroll', () => {
+        btnTop.classList.toggle('hidden', window.scrollY < 300);
+      });
+    });
+  </script>
+</body>
+</html>
