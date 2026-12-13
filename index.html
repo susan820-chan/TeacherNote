@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教檢筆記本｜護眼複習主畫面</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入清晰易讀的繁體中文字型 Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       護眼色彩與字體變數（與各科筆記網頁共用 localStorage 閱讀偏好）
+       預設 18px 適中字體，手機與老花眼皆能輕鬆閱讀
+       ===================================================================== */
+    :root {
+      font-size: 18px;
+      --bg-page: #F9F7F2;        /* 柔和暖紙底色，降低眩光 */
+      --bg-card: #FFFFFF;        /* 純白卡片高對比 */
+      --bg-subcard: #F3EFE6;     /* 次要區塊暖灰 */
+      --text-main: #1F2937;      /* 深炭灰主文字 */
+      --text-muted: #4B5563;     /* 次要說明文字 */
+      --border-color: #E5DFD3;   /* 柔和邊框 */
+      --accent-main: #0F766E;    /* 主畫面沉穩青綠 */
+    }
+
+    /* 夜間護眼模式變數 */
+    body.dark-mode {
+      --bg-page: #15181E;
+      --bg-card: #20252E;
+      --bg-subcard: #2A303C;
+      --text-main: #F3F4F6;
+      --text-muted: #D1D5DB;
+      --border-color: #374151;
+      --accent-main: #2DD4BF;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.75;
+      letter-spacing: 0.02em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .theme-subcard {
+      background-color: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-text-muted {
+      color: var(--text-muted);
+    }
+
+    /* 筆記連結項目懸停與點擊回饋 */
+    .note-link:hover {
+      border-color: var(--accent-main);
+    }
+
+    /* 隱藏橫向捲軸但保留手機滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 手機友善觸控尺寸（至少 44px 高） */
+    .touch-btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="pb-20">
+
+  <!-- ==================== 頂部固定導覽與護眼控制列 ==================== -->
+  <header class="sticky top-0 z-40 shadow-sm backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-card) 94%, transparent); border-bottom: 1px solid var(--border-color);">
+    <div class="max-w-5xl mx-auto px-4 py-3">
+      <!-- 第一排：網站標題與字體／夜間切換 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center text-lg shadow-sm">📚</span>
+          <div>
+            <h1 class="text-lg font-bold leading-tight">教檢護眼筆記本</h1>
+            <p class="text-xs theme-text-muted">四科考科總覽・隨點隨複習</p>
+          </div>
+        </div>
+
+        <!-- 字體大小與夜間模式按鈕 -->
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center rounded-xl p-1 theme-subcard" role="group" aria-label="字體大小調整">
+            <button onclick="setFontSize(16)" id="btn-font-16" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="標準字體">小</button>
+            <button onclick="setFontSize(18)" id="btn-font-18" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="適中護眼（預設）">中</button>
+            <button onclick="setFontSize(21)" id="btn-font-21" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="大字體">大</button>
+            <button onclick="setFontSize(24)" id="btn-font-24" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="特大字體">特大</button>
+          </div>
+
+          <button onclick="toggleDarkMode()" id="btn-dark" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-bold theme-subcard hover:opacity-80 transition" aria-label="切換日夜間模式">
+            🌙 夜間
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二排：搜尋框 -->
+      <div class="mt-3 relative">
+        <input
+          type="text"
+          id="search-input"
+          oninput="renderSubjects()"
+          placeholder="搜尋科目或關鍵字（如：心理學、輔導、法規、評量...）"
+          class="w-full rounded-xl pl-4 pr-10 py-2.5 text-sm theme-subcard focus:outline-none focus:ring-2 focus:ring-teal-600"
+          style="color: var(--text-main);"
+        />
+        <button onclick="clearSearch()" id="btn-clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold px-2 py-1 rounded-full theme-text-muted" aria-label="清除搜尋">✕</button>
+      </div>
+
+      <!-- 第三排：四個考科快速篩選分頁（手機可左右滑動） -->
+      <nav id="subject-tabs" class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" aria-label="考科篩選">
+        <!-- 由下方 JavaScript 自動產生分頁按鈕 -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 主畫面：四大考科卡片區 ==================== -->
+  <main class="max-w-5xl mx-auto px-4 mt-6">
+    <!-- 進度總覽小橫幅（自動統計已上架筆記數） -->
+    <div id="stats-bar" class="mb-5 theme-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+      <div class="font-medium">
+        📌 目前進度：已掛載 <strong id="ready-count" class="text-teal-700 dark:text-teal-300">0</strong> / <span id="total-count">0</span> 份筆記網頁
+      </div>
+      <div class="text-xs theme-text-muted">字體大小與夜間模式會自動同步至各科筆記頁</div>
+    </div>
+
+    <!-- 四個考科網格：手機單欄，平板與電腦 2×2 雙欄 -->
+    <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- 由下方 JavaScript 依據 EXAM_SUBJECTS 資料自動產生 -->
+    </div>
+
+    <!-- 搜尋無結果提示 -->
+    <div id="empty-state" class="hidden text-center py-12 theme-card rounded-2xl mt-4">
+      <p class="text-lg font-bold">🔍 找不到符合的筆記科目</p>
+      <p class="text-sm theme-text-muted mt-1">可以試著換個關鍵字，或點下方按鈕顯示全部考科。</p>
+      <button onclick="clearSearch()" class="mt-4 touch-btn px-5 py-2.5 rounded-xl bg-teal-700 text-white text-sm font-bold">顯示全部考科</button>
+    </div>
+  </main>
+
+  <!-- 頁尾簡易維護提示 -->
+  <footer class="max-w-5xl mx-auto px-4 mt-10 text-center text-xs theme-text-muted space-y-1">
+    <p>💡 維護提示：將新的筆記 HTML 檔案放在同一個資料夾後，於本檔 <code>EXAM_SUBJECTS</code> 清單填入檔名即可上架。</p>
+  </footer>
+
+  <!-- 自訂浮動提示訊息（點擊尚未建置的筆記時顯示，取代 alert） -->
+  <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[90%] rounded-2xl bg-gray-900 text-white px-4 py-3 text-sm shadow-xl text-center transition-opacity duration-200">
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    /* =====================================================================
+       ★ 筆記目錄設定區（你以後只需要改這裡，完全不用動上面的 HTML！）
+       =====================================================================
+       【如何新增或修改筆記？】
+       1. 把做好的筆記網頁（例如：edu_law.html）放到跟這個 index.html 同一個資料夾。
+       2. 在對應考科的 notes 陣列中，填入：
+          - title : 筆記顯示名稱
+          - desc  : 一句話簡介或重點標籤（也可供上方搜尋框搜尋）
+          - url   : 網頁檔案路徑（例如 'ed_psych_notes.html' 或 'notes/ch1.html'）
+                    ※ 如果還沒做好，url 留空字串 ''，畫面會自動顯示「建置中」並防止壞連結。
+          - badge : （選填）小標籤文字，例如 '已整理'、'必考'、'申論'
+       ===================================================================== */
+    const EXAM_SUBJECTS = [
+      {
+        id: 'chinese',
+        name: '國文',
+        shortName: '一、國文',
+        subtitle: '國語文能力測驗',
+        icon: '🖋️',
+        // 主題色設定（Tailwind 類別，區分四個考科）
+        colorBar: 'bg-amber-600',
+        badgeBg: 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200',
+        notes: [
+          {
+            title: '國學常識與文學史',
+            desc: '經史子集、歷代文體流變與重要作家整理',
+            url: '', // 檔案做好後填入檔名，例如：'chinese_lit.html'
+            badge: ''
+          },
+          {
+            title: '字音字形、成語與修辭',
+            desc: '高頻易錯字詞、修辭格辨析與應用文格式',
+            url: '',
+            badge: ''
+          },
+          {
+            title: '閱讀理解與作文模板',
+            desc: '白話／文言解題技巧與教育情境寫作架構',
+            url: '',
+            badge: ''
+          }
+        ]
+      },
+      {
+        id: 'principles',
+        name: '教育理念與實務',
+        shortName: '二、教育理念',
+        subtitle: '教哲、教社、教行與法規',
+        icon: '🏛️',
+        colorBar: 'bg-emerald-700',
+        badgeBg: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-200',
+        notes: [
+          {
+            title: '教育哲學重點整理',
+            desc: '心靈哲學、存在主義、進步主義與後現代思潮',
+            url: '',
+            badge: ''
+          },
+          {
+            title: '教育社會學重點整理',
+            desc: '功能論、衝突論、解釋論、文化資本與社會流動',
+            url: '',
+            badge: ''
+          },
+          {
+            title: '教育行政、制度與法規',
+            desc: '教師法、教育基本法、領導理論與學校組織',
+            url: '',
+            badge: ''
+          }
+        ]
+      },
+      {
+        id: 'curriculum',
+        name: '課程教學與評量',
+        shortName: '三、課程教學',
+        subtitle: '課程設計、教學法與測驗評量',
+        icon: '📐',
+        colorBar: 'bg-sky-700',
+        badgeBg: 'bg-sky-100 text-sky-900 dark:bg-sky-900/50 dark:text-sky-200',
+        notes: [
+          {
+            title: '課程發展與設計',
+            desc: '108 課綱核心素養、課程模式與潛在課程',
+            url: '',
+            badge: ''
+          },
+          {
+            title: '教學原理與創新教學法',
+            desc: '差異化教學、合作學習、探究與問題導向（PBL）',
+            url: '',
+            badge: ''
+          },
+          {
+            title: '教育測驗與多元評量',
+            desc: '信度、效度、難度鑑別度與標準／常模參照',
+            url: '',
+            badge: ''
+          }
+        ]
+      },
+      {
+        id: 'learner',
+        name: '學習者發展與適性輔導',
+        shortName: '四、發展輔導',
+        subtitle: '教育心理、青少年發展與輔導實務',
+        icon: '🧠',
+        colorBar: 'bg-indigo-700',
+        badgeBg: 'bg-indigo-100 text-indigo-900 dark:bg-indigo-900/50 dark:text-indigo-200',
+        notes: [
+          {
+            title: '教育心理學重點整理',
+            desc: '發展心理、行為／認知／人本學習論、動機、智力與教學評量',
+            url: 'ed_psych_notes.html', // ← 已對應你前面產生的教心網頁檔名
+            badge: '5 大模組'
+          },
+          {
+            title: '輔導原理與實務重點整理',
+            desc: '管教中輟法規、十一大諮商學派、六大生涯理論與六大申論模板',
+            url: 'guidance_notes.html', // ← 已對應你前面產生的輔導原理網頁檔名
+            badge: '5 大模組'
+          },
+          {
+            title: '輔導手冊摘要',
+            desc: '三級輔導機制、輔導教師與專業輔導人員職責、轉介與危機處遇重點',
+            url: '', // 檔案做好後填入檔名，例如：'guidance_handbook.html'
+            badge: ''
+          },
+          {
+            title: '特殊教育與融合教育補充',
+            desc: '特教類別、IEP 與鑑定安置（可依需求自行新增）',
+            url: '',
+            badge: ''
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       以下為畫面渲染與互動邏輯（一般新增筆記時無需修改）
+       ===================================================================== */
+    let activeSubjectId = 'all';
+    let isDarkMode = false;
+    let toastTimer = null;
+
+    // 1. 產生頂部考科篩選分頁
+    function renderTabs() {
+      const nav = document.getElementById('subject-tabs');
+      const tabsData = [{ id: 'all', label: '全部考科' }].concat(
+        EXAM_SUBJECTS.map((sub) => ({ id: sub.id, label: sub.shortName }))
+      );
+
+      nav.innerHTML = tabsData
+        .map((tab) => {
+          const isActive = tab.id === activeSubjectId;
+          const activeClass = isActive
+            ? 'bg-teal-700 text-white shadow-sm'
+            : 'theme-subcard hover:opacity-80';
+          return `
+            <button
+              onclick="selectSubject('${tab.id}')"
+              class="touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition ${activeClass}"
+            >
+              ${tab.label}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    // 2. 切換考科篩選
+    function selectSubject(subId) {
+      activeSubjectId = subId;
+      renderTabs();
+      renderSubjects();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 3. 依據設定清單與搜尋關鍵字，渲染四個考科與底下的筆記連結
+    function renderSubjects() {
+      const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+      document.getElementById('btn-clear-search').classList.toggle('hidden', keyword === '');
+
+      const grid = document.getElementById('subjects-grid');
+      let totalNotes = 0;
+      let readyNotes = 0;
+      let htmlParts = [];
+
+      // 統計全站進度
+      EXAM_SUBJECTS.forEach((sub) => {
+        sub.notes.forEach((note) => {
+          totalNotes++;
+          if (note.url && note.url.trim() !== '') readyNotes++;
+        });
+      });
+      document.getElementById('ready-count').textContent = readyNotes;
+      document.getElementById('total-count').textContent = totalNotes;
+
+      // 過濾與組裝卡片 HTML
+      EXAM_SUBJECTS.forEach((sub) => {
+        if (activeSubjectId !== 'all' && sub.id !== activeSubjectId) return;
+
+        // 篩選符合搜尋關鍵字的筆記（若搜尋考科名稱也顯示該考科全部筆記）
+        const subjectNameMatch =
+          keyword === '' ||
+          sub.name.toLowerCase().includes(keyword) ||
+          sub.subtitle.toLowerCase().includes(keyword);
+
+        const matchedNotes = sub.notes.filter((note) => {
+          if (subjectNameMatch) return true;
+          return (
+            note.title.toLowerCase().includes(keyword) ||
+            note.desc.toLowerCase().includes(keyword) ||
+            (note.badge && note.badge.toLowerCase().includes(keyword))
+          );
+        });
+
+        if (matchedNotes.length === 0) return;
+
+        // 計算本考科已上架數量
+        const subReadyCount = sub.notes.filter((n) => n.url && n.url.trim() !== '').length;
+
+        const notesHtml = matchedNotes
+          .map((note) => {
+            const isReady = Boolean(note.url && note.url.trim() !== '');
+            const statusPill = isReady
+              ? `<span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-teal-700 text-white">閱讀 →</span>`
+              : `<span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full theme-subcard theme-text-muted">建置中</span>`;
+
+            const extraBadge = note.badge
+              ? `<span class="text-xs font-bold px-2 py-0.5 rounded-md ${sub.badgeBg}">${note.badge}</span>`
+              : '';
+
+            // 已上架筆記直接開啟連結；未上架則顯示友善提示，避免跳轉錯誤頁面
+            const linkAttrs = isReady
+              ? `href="${note.url}"`
+              : `href="javascript:void(0)" onclick="showToast('「${note.title}」尚未掛上網頁檔，請在程式 EXAM_SUBJECTS 中填入檔名即可啟用！')"`;
+
+            const opacityClass = isReady ? '' : 'opacity-75';
+
+            return `
+              <a ${linkAttrs} class="note-link block theme-subcard rounded-xl p-4 ${opacityClass} active:scale-[0.99] transition">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="font-bold leading-snug flex flex-wrap items-center gap-2">
+                      <span>${note.title}</span>
+                      ${extraBadge}
+                    </div>
+                    <p class="text-sm theme-text-muted leading-relaxed">${note.desc}</p>
+                  </div>
+                  ${statusPill}
+                </div>
+              </a>
+            `;
+          })
+          .join('');
+
+        // 如果只看單一考科，讓卡片橫跨整列更寬敞
+        const colSpanClass = activeSubjectId !== 'all' ? 'md:col-span-2' : '';
+
+        htmlParts.push(`
+          <section class="theme-card rounded-2xl overflow-hidden shadow-sm flex flex-col ${colSpanClass}">
+            <!-- 考科頂部色條 -->
+            <div class="h-2 ${sub.colorBar}"></div>
+            <div class="p-5 flex-1 flex flex-col space-y-4">
+              <!-- 考科標題區 -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-xl theme-subcard flex items-center justify-center text-2xl shrink-0">${sub.icon}</span>
+                  <div>
+                    <h2 class="text-lg font-bold leading-snug">${sub.name}</h2>
+                    <p class="text-xs theme-text-muted">${sub.subtitle}</p>
+                  </div>
+                </div>
+                <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${sub.badgeBg}">
+                  ${subReadyCount} / ${sub.notes.length} 份
+                </span>
+              </div>
+
+              <!-- 該考科底下的筆記列表 -->
+              <div class="space-y-2.5 flex-1">
+                ${notesHtml}
+              </div>
+            </div>
+          </section>
+        `);
+      });
+
+      grid.innerHTML = htmlParts.join('');
+      document.getElementById('empty-state').classList.toggle('hidden', htmlParts.length > 0);
+    }
+
+    // 4. 清除搜尋
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      renderSubjects();
+    }
+
+    // 5. 顯示友善提示訊息（取代 alert）
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    // 6. 調整全站字體大小（與各科筆記共用 edPsychFontSize 設定）
+    function setFontSize(sizePx) {
+      document.documentElement.style.fontSize = sizePx + 'px';
+      try {
+        localStorage.setItem('edPsychFontSize', sizePx);
+      } catch (e) {}
+
+      [16, 18, 21, 24].forEach((sz) => {
+        const btn = document.getElementById('btn-font-' + sz);
+        if (!btn) return;
+        if (sz === sizePx) {
+          btn.classList.add('bg-teal-700', 'text-white');
+          btn.classList.remove('theme-text-muted');
+        } else {
+          btn.classList.remove('bg-teal-700', 'text-white');
+          btn.classList.add('theme-text-muted');
+        }
+      });
+    }
+
+    // 7. 切換日／夜間護眼模式（與各科筆記共用 edPsychDarkMode 設定）
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      document.body.classList.toggle('dark-mode', isDarkMode);
+      document.getElementById('btn-dark').textContent = isDarkMode ? '☀️ 日間' : '🌙 夜間';
+      try {
+        localStorage.setItem('edPsychDarkMode', isDarkMode ? '1' : '0');
+      } catch (e) {}
+    }
+
+    // 8. 頁面載入初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      let savedSize = 18;
+      try {
+        const storedSize = parseInt(localStorage.getItem('edPsychFontSize'), 10);
+        if ([16, 18, 21, 24].includes(storedSize)) savedSize = storedSize;
+        if (localStorage.getItem('edPsychDarkMode') === '1') toggleDarkMode();
+      } catch (e) {}
+
+      setFontSize(savedSize);
+      renderTabs();
+      renderSubjects();
+    });
+  </script>
+</body>
+</html>

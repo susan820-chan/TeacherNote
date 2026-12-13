@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>輔導原理與實務重點整理｜護眼記憶版</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入清晰易讀的繁體中文字型 Noto Sans TC 與 Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 基礎字體與護眼色彩變數：預設 18px 適合手機與老花眼閱讀 */
+    :root {
+      font-size: 18px;
+      --bg-page: #F9F7F2;        /* 柔和暖紙色，減少眩光 */
+      --bg-card: #FFFFFF;        /* 純白卡片高對比 */
+      --bg-subcard: #F2EFE9;     /* 次要區塊暖灰 */
+      --text-main: #1F2937;      /* 深炭灰主文字 */
+      --text-muted: #4B5563;     /* 次要說明文字 */
+      --border-color: #E5E0D5;   /* 柔和邊框 */
+      --accent-primary: #3730A3; /* 沉穩靛藍色（與教心青綠區隔） */
+      --accent-soft: #E0E7FF;    /* 淺靛藍底 */
+      --key-bg: #FEF3C7;         /* 關鍵字暖黃底 */
+      --key-text: #92400E;       /* 關鍵字深棕字 */
+      --key-border: #F59E0B;     /* 關鍵字底線 */
+    }
+
+    /* 夜間護眼模式變數 */
+    body.dark-mode {
+      --bg-page: #15181E;
+      --bg-card: #20252E;
+      --bg-subcard: #2A303C;
+      --text-main: #F3F4F6;
+      --text-muted: #D1D5DB;
+      --border-color: #374151;
+      --accent-primary: #818CF8;
+      --accent-soft: #1E1B4B;
+      --key-bg: #451A03;
+      --key-text: #FDE68A;
+      --key-border: #D97706;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.85;
+      letter-spacing: 0.025em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 確保卡片內文使用基礎適中字體（預設 18px），老花眼閱讀不吃力 */
+    .study-card {
+      font-size: 1rem;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .theme-subcard {
+      background-color: var(--bg-subcard);
+      border: 1px solid var(--border-color);
+    }
+
+    .theme-text-muted {
+      color: var(--text-muted);
+    }
+
+    .theme-accent {
+      color: var(--accent-primary);
+    }
+
+    /* 關鍵字標示樣式 */
+    .key-term {
+      display: inline;
+      background-color: var(--key-bg);
+      color: var(--key-text);
+      font-weight: 700;
+      padding: 0.08rem 0.35rem;
+      border-radius: 0.35rem;
+      border-bottom: 2px solid var(--key-border);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    /* 背誦遮罩模式：隱藏關鍵字，點擊翻開 */
+    body.memory-mode .key-term {
+      background-color: #374151;
+      color: transparent;
+      border-bottom-color: #6B7280;
+      user-select: none;
+    }
+
+    body.dark-mode.memory-mode .key-term {
+      background-color: #4B5563;
+      border-bottom-color: #9CA3AF;
+    }
+
+    body.memory-mode .key-term.revealed {
+      background-color: var(--key-bg);
+      color: var(--key-text);
+      border-bottom-color: var(--key-border);
+      user-select: auto;
+    }
+
+    /* 隱藏橫向捲軸但保留滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 手機友善觸控尺寸 */
+    .touch-btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- 頂部固定導覽與閱讀控制列 -->
+  <header class="sticky top-0 z-40 shadow-sm backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-card) 94%, transparent); border-bottom: 1px solid var(--border-color);">
+    <div class="max-w-3xl mx-auto px-4 py-3">
+      <!-- 第一排：標題與字體／夜間控制 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 class="text-lg font-bold tracking-tight flex items-center gap-2">
+          <span class="inline-block w-2.5 h-6 rounded-full bg-indigo-700"></span>
+          輔導原理與實務重點
+        </h1>
+
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center rounded-xl p-1 theme-subcard" role="group" aria-label="字體大小調整">
+            <button onclick="setFontSize(16)" id="btn-font-16" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="標準字體">小</button>
+            <button onclick="setFontSize(18)" id="btn-font-18" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="適中護眼（預設）">中</button>
+            <button onclick="setFontSize(21)" id="btn-font-21" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="大字體">大</button>
+            <button onclick="setFontSize(24)" id="btn-font-24" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="特大字體">特大</button>
+          </div>
+
+          <button onclick="toggleDarkMode()" id="btn-dark" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-bold theme-subcard hover:opacity-80 transition" aria-label="切換日夜間模式">
+            🌙 夜間
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二排：即時搜尋與背誦遮罩開關 -->
+      <div class="mt-2.5 flex items-center gap-2">
+        <div class="relative flex-1">
+          <input
+            type="text"
+            id="search-input"
+            oninput="filterContent()"
+            placeholder="搜尋（如：中輟、完形、WDEP、Holland、霸凌...）"
+            class="w-full rounded-xl pl-3.5 pr-9 py-2 text-sm theme-subcard focus:outline-none focus:ring-2 focus:ring-indigo-600"
+            style="color: var(--text-main);"
+          />
+          <button onclick="clearSearch()" id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-sm font-bold px-1.5 py-0.5 rounded-full theme-text-muted" aria-label="清除搜尋">✕</button>
+        </div>
+
+        <button onclick="toggleMemoryMode()" id="btn-memory" class="touch-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-700 text-white shadow-sm active:scale-95 transition">
+          👁️ 背誦遮罩
+        </button>
+      </div>
+
+      <!-- 第三排：五大模組快速切換 -->
+      <nav class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" aria-label="模組導覽">
+        <button onclick="selectModule('all')" data-mod="all" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">全部</button>
+        <button onclick="selectModule('mod1')" data-mod="mod1" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">一、法規危機</button>
+        <button onclick="selectModule('mod2')" data-mod="mod2" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">二、發展人際</button>
+        <button onclick="selectModule('mod3')" data-mod="mod3" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">三、諮商團體</button>
+        <button onclick="selectModule('mod4')" data-mod="mod4" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">四、生涯測驗</button>
+        <button onclick="selectModule('mod5')" data-mod="mod5" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">五、動機申論</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 背誦模式提示橫幅 -->
+  <div id="memory-banner" class="hidden max-w-3xl mx-auto px-4 mt-4">
+    <div class="rounded-2xl p-3.5 bg-amber-100 text-amber-900 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
+      <span>🧠 <strong>背誦模式已開啟</strong>：輕觸深色遮罩即可翻開核對答案！</span>
+      <button onclick="revealAllTerms()" class="px-3 py-1.5 rounded-lg bg-amber-800 text-white text-xs font-bold">全部翻開 / 蓋回</button>
+    </div>
+  </div>
+
+  <!-- 主內容區 -->
+  <main class="max-w-3xl mx-auto px-4 mt-5 space-y-8" id="content-root">
+
+    <!-- ==================== 模組一：法規、危機與班級經營 ==================== -->
+    <section data-module="mod1" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-indigo-600/30">
+        <span class="px-3 py-1 rounded-xl bg-indigo-700 text-white font-bold text-sm">模組一</span>
+        <h2 class="text-xl font-bold">校園法規、危機處理與班級經營</h2>
+      </div>
+
+      <!-- 卡片 1-1：管教、中輟、霸凌 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. 管教、中輟與霸凌核心法規</h3>
+
+        <div class="space-y-2">
+          <p class="font-bold">📌 一般管教措施（輔導管教注意事項第 22 點，必背五項）</p>
+          <ul class="list-disc pl-5 space-y-2">
+            <li><strong>站立反省</strong>：每次不得連續超過<span class="key-term">一節課</span>，每日累計不得超過<span class="key-term">二小時</span>。</li>
+            <li><strong>口頭道歉或書面反省</strong>：引導學生自我覺察。</li>
+            <li><strong>安排校園服務活動</strong>：愛校、公務或環境整潔服務。</li>
+            <li><strong>調整座位或課堂學習姿勢</strong>：維護課堂秩序與學習效果。</li>
+            <li><strong>靜坐反省</strong>：沉澱情緒並反省行為。（備選：適當增加作業／工作、經監護權人同意課後留置輔導、扣留妨害學習或安全物品）</li>
+          </ul>
+        </div>
+
+        <hr style="border-color: var(--border-color);" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">📌 中輟生通報與示警</div>
+            <p class="mt-1.5">• <strong>中輟</strong>：未請假未到校達 <span class="key-term">3 日以上</span>。<br>• <strong>示警</strong>：全學期累計達 <span class="key-term">7 日</span>。</p>
+          </div>
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">📌 班級經營 4R</div>
+            <p class="mt-1.5"><span class="key-term">Rule</span>（規範）、<span class="key-term">Routine</span>（常規）、<span class="key-term">Relationship</span>（關係）、<span class="key-term">Rewards</span>（獎賞）。</p>
+          </div>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-2">
+          <div class="font-bold text-indigo-700 dark:text-indigo-300">📌 校園霸凌判定與修復式正義調和陷阱</div>
+          <div>• <strong>行為要件</strong>：強調<span class="key-term">持續性</span>與<span class="key-term">故意之貶抑、排擠或戲弄</span>。</div>
+          <div>• <strong>結果要件</strong>：導致生理／心理不適，並影響正常學習活動。</div>
+          <div>• <strong>調和考點</strong>：雙方同意須簽署意願書、任一方無意願應停止、必要時採單邊溝通；<strong>❌ 錯誤做法</strong>：會議過程<span class="key-term">全程錄影或錄音</span>（不可錄音錄影）。</div>
+        </div>
+      </article>
+
+      <!-- 卡片 1-2：保密例外與自傷危機 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 保密例外與自傷危機處理模板</h3>
+        <div class="space-y-3">
+          <div><strong>📌 保密例外（除自傷／自殺外）</strong>：① 涉及<span class="key-term">傷害他人或危及公共安全</span>；② 罹患<span class="key-term">法定傳染病</span>；③ 法律強制通報事項（兒少虐待、性平事件）。</div>
+
+          <div class="rounded-xl p-4 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-2">
+            <div class="font-bold text-indigo-800 dark:text-indigo-300">💬 危機對話三步驟（小晴案例）</div>
+            <div>1. <strong>同理</strong>：「老師知道你現在心裡很痛苦、也擔心被別人知道會帶來麻煩…」</div>
+            <div>2. <strong>告知保密例外</strong>：「但因涉及你的生命安全，依法無法替你保密，我必須知會家長與輔導室一起保護你。」</div>
+            <div>3. <strong>探問</strong>：「可以告訴老師最近發生什麼事，讓你壓力大到想傷害自己嗎？」</div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="theme-subcard rounded-xl p-4">
+              <div class="font-bold text-indigo-700 dark:text-indigo-300">因應態度（小軒案例）</div>
+              <p class="mt-1"><span class="key-term">冷靜鎮定</span>、<span class="key-term">接納不批判</span>、<span class="key-term">真誠關懷</span>。</p>
+            </div>
+            <div class="theme-subcard rounded-xl p-4">
+              <div class="font-bold text-indigo-700 dark:text-indigo-300">風險評估三作法</div>
+              <p class="mt-1">① 評估自傷頻率、方式與嚴重度；② <span class="key-term">直接詢問</span>自殺意念或計畫；③ 盤點危險因子（壓力源）與保護因子（支持系統）。</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 模組二：青少年身心、認知、道德與人際發展 ==================== -->
+    <section data-module="mod2" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-indigo-600/30">
+        <span class="px-3 py-1 rounded-xl bg-indigo-700 text-white font-bold text-sm">模組二</span>
+        <h2 class="text-xl font-bold">青少年身心、認知、道德與人際發展</h2>
+      </div>
+
+      <!-- 卡片 2-1：生理、大腦與常見適應議題 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold theme-accent">1. 生理、大腦與常見適應議題</h3>
+        <ul class="list-disc pl-5 space-y-2.5">
+          <li><strong>內分泌與大腦</strong>：女性荷爾蒙由<strong>腦下垂體、下視丘</strong>調控；<span class="key-term">松果腺</span>分泌褪黑激素調控睡眠。青少年<span class="key-term">杏仁核</span>（情緒）活躍，但<span class="key-term">前額葉皮層</span>（衝動控制、高階計畫）仍在發育，易受情緒與同儕影響。</li>
+          <li><strong>成熟時機</strong>：<span class="key-term">晚熟的男孩</span>心理挑戰最大（體能與第二性徵較慢→自卑、依賴、不當引人注意、遇挫退縮）。</li>
+          <li><strong>文化觀點</strong>：<span class="key-term">米德（Mead）</span>研究薩摩亞青少年，指出青春期風暴非生理必然，而是<span class="key-term">文化制約</span>所致。</li>
+          <li><strong>厭食症考點</strong>：屬<span class="key-term">精神與認知障礙</span>（扭曲身體意象、焦慮無助，常見於青少年女性）；內分泌失調與無月經是營養不良引發的<strong>結果而非病因</strong>。</li>
+          <li><strong>網路成癮五徵兆</strong>：上課常遲到、課堂沒精神、作業遲交、偷用手機、情緒起伏高。</li>
+        </ul>
+      </article>
+
+      <!-- 卡片 2-2：認知建構與自我中心 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 認知建構與自我中心</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="theme-subcard rounded-xl p-4 space-y-1">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">Piaget 皮亞傑</div>
+            <div>• <span class="key-term">發展先於學習</span>（不能揠苗助長）</div>
+            <div>• 階段性、非連續（質變）</div>
+            <div>• 關鍵：基模、同化、調適、平衡</div>
+            <div>• 來源：個人建構（與物理環境互動）</div>
+          </div>
+          <div class="theme-subcard rounded-xl p-4 space-y-1">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">Vygotsky 維果斯基</div>
+            <div>• <span class="key-term">學習促進發展</span>（教學拉動發展）</div>
+            <div>• 連續性（量變與質變交互）</div>
+            <div>• 關鍵：近側發展區（ZPD）、鷹架、私語</div>
+            <div>• 來源：社會建構（與社會文化互動）</div>
+          </div>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-2">
+          <div class="font-bold text-indigo-700 dark:text-indigo-300">📌 Piaget 四階段關鍵字</div>
+          <div>1. <strong>感覺動作期（0–2歲）</strong>：<span class="key-term">物體恆存性</span>、目標導向、延宕模仿。</div>
+          <div>2. <strong>前運思期（2–7歲）</strong>：集中化、無守恆、自我中心（三山實驗）、不可逆、泛靈論。</div>
+          <div>3. <strong>具體運思期（7–11歲）</strong>：去集中化、守恆、可逆性、序列化、<span class="key-term">遞移推理</span>。</div>
+          <div>4. <strong>形式運思期（11歲↑）</strong>：假設演繹、命題推理、抽象思維；不同領域不同步發展稱<span class="key-term">水平異時性（horizontal decalage）</span>。</div>
+        </div>
+
+        <p><strong>Elkind 青少年自我中心</strong>：<span class="key-term">想像觀眾</span>（以為大家都在看自己）、<span class="key-term">個人神話</span>（以為自己獨一無二、不會出事）。</p>
+      </article>
+
+      <!-- 卡片 2-3：認同發展、防衛機制與發展性資產 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">3. 認同發展、防衛機制與發展性資產</h3>
+
+        <div class="space-y-2">
+          <p><strong>Erikson 青少年期</strong>：<span class="key-term">辨識認定 vs. 角色混亂</span>。</p>
+          <p class="font-bold">📌 Marcia 認同四狀態（探索 × 承諾）</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="theme-subcard rounded-xl p-3.5"><strong><span class="key-term">定向型</span>（有探索、有承諾）</strong>：最成熟堅定。</div>
+            <div class="theme-subcard rounded-xl p-3.5"><strong><span class="key-term">未定型／延緩型</span>（有探索、無承諾）</strong>：過渡期，最富實驗主義特徵。</div>
+            <div class="theme-subcard rounded-xl p-3.5"><strong><span class="key-term">早閉型</span>（無探索、有承諾）</strong>：迎合父母權威，內在其實<strong>脆弱僵化</strong>，遇重大變遷適應力極差、高焦慮。</div>
+            <div class="theme-subcard rounded-xl p-3.5"><strong><span class="key-term">迷失型</span>（無探索、無承諾）</strong>：缺乏方向、冷漠不在意。</div>
+          </div>
+        </div>
+
+        <hr style="border-color: var(--border-color);" />
+
+        <div class="space-y-2">
+          <p class="font-bold">📌 Freud 自我防衛機制必考辨析</p>
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div>• <span class="key-term">補償作用</span>：外型瘦小自卑，靠考好成績彌補。</div>
+            <div>• <span class="key-term">否認作用</span>：拒絕承認客觀事實或創傷。</div>
+            <div>• <span class="key-term">昇華作用</span>：將不被容許的本能衝動（性、攻擊）轉為高尚建設性行為（藝術、運動）。</div>
+            <div>• <span class="key-term">替代／轉移作用</span>：把情緒發洩在較安全對象（被老師罵回家打貓）。</div>
+          </div>
+        </div>
+
+        <hr style="border-color: var(--border-color);" />
+
+        <div class="space-y-2">
+          <p class="font-bold">💎 發展性資產理論（資產建立：累積優勢而非只防犯罪）</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="theme-subcard rounded-xl p-4">
+              <div class="font-bold text-indigo-700 dark:text-indigo-300">外在資產（4 項）</div>
+              <p class="mt-1">1. <span class="key-term">支持</span>（愛與接納）<br>2. <span class="key-term">賦權／授能</span>（有價值、服務他人）<br>3. <span class="key-term">界限與期望</span>（規範與高期待）<br>4. <span class="key-term">建設性利用時間</span>（社團、創意活動）</p>
+            </div>
+            <div class="theme-subcard rounded-xl p-4">
+              <div class="font-bold text-indigo-700 dark:text-indigo-300">內在資產（4 項）</div>
+              <p class="mt-1">5. <span class="key-term">學習承諾</span>（動機、閱讀）<br>6. <span class="key-term">正向價值觀</span>（關懷、正直、節制）<br>7. <span class="key-term">社會能力</span>（決策、抗拒同儕壓力）<br>8. <span class="key-term">正向身分認同</span>（自尊、控制力、樂觀）</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 2-4：道德、人際友誼與環境系統 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">4. 道德、人際友誼與環境系統</h3>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+          <div class="font-bold text-indigo-700 dark:text-indigo-300">Kohlberg 道德六階段（口訣：避功認法契原）</div>
+          <div>• <strong>前習俗（顧自己）</strong>：1. 避罰服從（怕警察）→ 2. 相對功利（給糖才幫）。</div>
+          <div>• <strong>習俗（顧法規）</strong>：3. 尋求認可（幫朋友講義氣）→ 4. 法規秩序（紅燈絕不闖）。</div>
+          <div>• <strong>後習俗（顧原則）</strong>：5. <span class="key-term">社會契約</span>（法規不公可修、維護公共福祉）→ 6. <span class="key-term">普遍倫理</span>（良心至上甘願坐牢）。</div>
+          <div class="pt-1">• <strong>Gilligan 女性道德三階段</strong>：<span class="key-term">個人生存 → 自我犧牲 → 均等的道德</span>。</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">Selman 人際觀點五階段</div>
+            <div><strong>0. 自我中心</strong>（3-6歲）：我就是世界。</div>
+            <div><strong>1. 主觀觀點</strong>（5-9歲）：只看表面、社會資訊。</div>
+            <div><strong>2. <span class="key-term">自我深思</span></strong>（7-12歲）：第二人稱換位思考。</div>
+            <div><strong>3. <span class="key-term">相互觀點</span></strong>（10-15歲）：第三者旁觀、理解背景。</div>
+            <div><strong>4. <span class="key-term">深層社會</span></strong>（15歲↑）：社會系統、法規與潛意識。</div>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">Selman 友誼發展五階段</div>
+            <div><strong>0. 暫時性玩伴</strong>（3-7歲）：此時此地、有好玩玩具。</div>
+            <div><strong>1. 單方協助</strong>（5-9歲）：單向滿足我需求。</div>
+            <div><strong>2. <span class="key-term">公平合作</span></strong>（6-12歲）：你幫我我也幫你。</div>
+            <div><strong>3. <span class="key-term">親密分享</span></strong>（9-15歲）：死黨秘密、高排他佔有慾。</div>
+            <div><strong>4. <span class="key-term">自主互賴</span></strong>（12歲↑）：支持且尊重彼此獨立空間。</div>
+          </div>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+          <div class="font-bold text-indigo-700 dark:text-indigo-300">Dunphy 同儕團體五階段 ＆ 生態系統</div>
+          <div>1. 前聚群期（孤立同性）→ 2. 初聚群期（同性團體間互動）→ 3. <strong><span class="key-term">聚群過渡期</span></strong>（少數活躍成員開始與異性交往）→ 4. 完全聚群期（跨性別緊密結合）→ 5. 聚群互解期（轉為一對一情侶）。</div>
+          <div>• <strong>Bronfenbrenner 生態系統</strong>：<span class="key-term">小（微）→ 中介 → 外 → 大（鉅）→ 時間系統</span>。</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 模組三：十一大諮商學派與團體輔導 ==================== -->
+    <section data-module="mod3" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-indigo-600/30">
+        <span class="px-3 py-1 rounded-xl bg-indigo-700 text-white font-bold text-sm">模組三</span>
+        <h2 class="text-xl font-bold">十一大諮商學派與團體輔導</h2>
+      </div>
+
+      <!-- 卡片 3-1：十一大諮商學派速查 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. 十一大諮商學派核心對照（一眼秒認）</h3>
+
+        <div class="space-y-3">
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">1. 心理分析（Freud）</div>
+            <p class="mt-1"><strong>核心</strong>：潛意識、本我／自我／超我、防衛機制、決定論。<br><strong>技術</strong>：<span class="key-term">自由聯想、夢的解析、移情與抵抗分析</span>、詮釋。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">2. 阿德勒學派（Adler）</div>
+            <p class="mt-1"><strong>核心</strong>：<span class="key-term">自卑感與超越、社會興趣、生活風格、家庭星座、目的論</span>。<br><strong>技術</strong>：早期記憶分析、<span class="key-term">假設（As-if）技術</span>、鼓勵。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">3. 行為取向</div>
+            <p class="mt-1"><strong>核心</strong>：可觀察行為、制約反應、自我控制、環境決定論。<br><strong>技術</strong>：<span class="key-term">系統減敏感法、代幣制、洪水法、行為塑造</span>、放鬆訓練。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">4. 認知行為（REBT 理情治療）</div>
+            <p class="mt-1"><strong>核心</strong>：<span class="key-term">非理性信念</span>（誇大／災難化）、<span class="key-term">A-B-C 理論</span>。<br><strong>技術</strong>：<span class="key-term">駁斥（Disputing）</span>、ABCDE 模型、認知重塑。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">5. 個人中心（Rogers）</div>
+            <p class="mt-1"><strong>核心</strong>：<span class="key-term">真誠一致性、無條件正向關懷、同理心</span>、非指導性、自我衡鑑。<br><strong>技術</strong>：傾聽、情感反映、建立治癒性關係。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">6. 存在取向（Frankl, Yalom）</div>
+            <p class="mt-1"><strong>核心</strong>：<span class="key-term">自由與責任、選擇、終極關懷</span>（死亡／孤獨／無意義）、生命意義。<br><strong>技術</strong>：意義治療、存在對話、面質、<span class="key-term">意向相反法</span>。<br>⚠️ <strong>考題陷阱</strong>：實習教師懷疑「為何當老師與教育意義」，應參加<span class="key-term">存在主義團體</span>（非會心、正念或夢工作團體）。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">7. 完形學派（Perls）</div>
+            <p class="mt-1"><strong>核心</strong>：<span class="key-term">此時此地（Here &amp; Now）、未竟事宜、覺察、整體觀</span>、接觸。<br><strong>技術</strong>：<span class="key-term">空椅法（Empty Chair）</span>、角色扮演、極端誇張法、與夢對話。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">8. 溝通分析（TA, Berne）</div>
+            <p class="mt-1"><strong>核心</strong>：<span class="key-term">自我狀態（P-A-C）、生活腳本、我好你也好</span>、互補／交錯／暗藏溝通、安撫。<br><strong>技術</strong>：結構／溝通／腳本／遊戲分析、心理契約。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">9. 現實治療（Glasser）</div>
+            <p class="mt-1"><strong>核心</strong>：<span class="key-term">抉擇理論</span>、五大需求（生存／愛與歸屬／自由／權力／樂趣）、<span class="key-term">3R（現實、正確、責任）</span>；調節優質世界與現實落差，<strong>拒絕症狀與診斷標籤</strong>。<br><strong>技術</strong>：<span class="key-term">WDEP 系統</span>（欲求 Want、行動 Doing、評估 Evaluating、計畫 Planning）。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">10. 敘事諮商（White &amp; Epston）</div>
+            <p class="mt-1"><strong>核心</strong>：人與問題分離、主流故事 vs. 替代故事、<span class="key-term">豐厚敘事</span>。<br><strong>技術</strong>：<span class="key-term">外化對話</span>（問題命名）、<span class="key-term">尋找獨特結果</span>、重構對話、觀眾邀請。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">11. 焦點解決短期諮商（SFBC, de Shazer）</div>
+            <p class="mt-1"><strong>核心</strong>：關注優勢與資源、小改變大效果、<strong>不探究問題原因</strong>。<br><strong>技術</strong>：五大問句——<span class="key-term">奇蹟、例外、評量、因應、關係問句</span>、讚賞。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 3-2：團體輔導與領導技巧 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 團體歷程、領導技巧與療效因子</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="theme-subcard rounded-xl p-3.5"><strong><span class="key-term">結構化</span></strong>：建立目標、規範與契約。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong><span class="key-term">設限（Limiting）</span></strong>：建立發言時間等界線保護。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong><span class="key-term">阻止（Blocking）</span></strong>：制止攻擊或壟斷，維護安全。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong><span class="key-term">調律（Tone Setting）</span></strong>：調整團體氣氛與步調。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong><span class="key-term">連結</span></strong>：指出成員共同感受，促成凝聚力。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong><span class="key-term">立即性</span></strong>：澄清並處理團體當下關係。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong><span class="key-term">面質</span></strong>：指出矛盾，<strong>須在信任建立後使用</strong>。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong>反映／澄清／摘要</strong>：統整一致性、重組混亂、精簡聚焦。</div>
+        </div>
+
+        <div class="theme-subcard rounded-xl p-4 space-y-2">
+          <div class="font-bold text-indigo-700 dark:text-indigo-300">📌 團體階段與療效</div>
+          <div>• <strong>G. Corey</strong>：團體發展六階段。</div>
+          <div>• <strong>Irvin D. Yalom 11 項療效因子（常考五項）</strong>：<span class="key-term">普同感</span>、<span class="key-term">植入希望</span>、<span class="key-term">利他主義</span>、<span class="key-term">原生家庭的矯正性重現</span>、<span class="key-term">存在性因子</span>（生死、孤獨、責任）。</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 模組四：六大生涯理論與心理測驗 ==================== -->
+    <section data-module="mod4" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-indigo-600/30">
+        <span class="px-3 py-1 rounded-xl bg-indigo-700 text-white font-bold text-sm">模組四</span>
+        <h2 class="text-xl font-bold">六大生涯輔導理論與心理測驗</h2>
+      </div>
+
+      <!-- 卡片 4-1：六大生涯理論 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">1. 六大生涯發展與輔導理論總表</h3>
+
+        <div class="space-y-3">
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">1. Roe（早期童年與父母教養）</div>
+            <p class="mt-1">• <strong>溫暖接受型</strong> → <span class="key-term">導向人</span>（教師、社工、服務）。<br>• <strong>冷漠拒絕型</strong> → <span class="key-term">背離人</span>（工程師、科學研究、戶外技術）。<br>• <strong>過度保護／要求型</strong> → 視心理需求轉移而定。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">2. Ginzberg（階段論：生涯發展<span class="key-term">不可逆</span>）</div>
+            <p class="mt-1">• <strong>幻想期（0–11歲）</strong>：遊戲想像，不顧現實。<br>• <strong><span class="key-term">試驗期（11–17歲）</span></strong>：<span class="key-term">興趣 → 能力 → 價值 → 轉折</span>。<br>• <strong>實際期（17歲↑）</strong>：探索 → 結晶 → 專化。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">3. Holland 類型論（<span class="key-term">RIASEC</span> 六角形人境適配）</div>
+            <p class="mt-1"><strong>六類型</strong>：R 實用（操作工具）、I 研究（思考分析）、A 藝術（創造表達）、S 社會（助人教導）、E 企業（領導說服）、C 事務（細心資料）。<br><strong>三大指標</strong>：<span class="key-term">一致性</span>（相鄰高、相對低）、<span class="key-term">適配性</span>（人境吻合）、<span class="key-term">區隔性</span>（單一得分突出）。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">4. Janis &amp; Mann <span class="key-term">生涯決定平衡單</span></div>
+            <p class="mt-1">理性決策 2×2 矩陣：評估<strong>自我／重要他人</strong>在<strong>物質得失／精神得失</strong>（及贊同與否）的利弊，降低決策後悔感。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">5. Maslow 需求層次（生涯動機）</div>
+            <p class="mt-1">先滿足<span class="key-term">匱乏需求（D）</span>（生理→安全→愛與歸屬→尊嚴），再追求<span class="key-term">成長需求（B）</span>（認知→審美→自我實現→超越）。</p>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4">
+            <div class="font-bold">6. Super 生涯發展理論（<span class="key-term">自我概念的實踐</span>）</div>
+            <p class="mt-1">• <strong>五階段</strong>：成長（0-14）→ <span class="key-term">探索（15-24：試探→轉折→嘗試）</span> → 建立（25-44）→ 維持（45-64）→ 衰退（65+）。<br>• <strong><span class="key-term">生涯彩虹圖</span></strong>：橫軸（時間階段）× 縱軸（多重生命角色）。<br>• <strong><span class="key-term">生涯拱門模型</span></strong>：左柱（生物心理）＋右柱（社會環境），頂端拱心石為<strong>自我</strong>。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 卡片 4-2：測驗類型分類 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold theme-accent">2. 心理測驗與評量五大分類</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="theme-subcard rounded-xl p-3.5"><strong>測量構念</strong>：認知、非認知、多因素性向測驗。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong>實施計分一致性</strong>：標準化 vs. 非標準化測驗。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong>分數解釋原理</strong>：<span class="key-term">常模參照</span> vs. <span class="key-term">標準參照</span>。</div>
+          <div class="theme-subcard rounded-xl p-3.5"><strong>反應型態</strong>：<span class="key-term">最大表現</span>（測能力）vs. <span class="key-term">典型表現</span>（測人格興趣）。</div>
+          <div class="theme-subcard rounded-xl p-3.5 sm:col-span-2"><strong>教學應用時機</strong>：安置性 → 形成性 → 診斷性 → 總結性；<strong>變通性評量</strong>含<span class="key-term">真實、實作、檔案評量</span>。</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 模組五：學習動機與六大申論萬用模板 ==================== -->
+    <section data-module="mod5" class="module-section space-y-5">
+      <div class="flex items-center gap-3 pb-1 border-b-2 border-indigo-600/30">
+        <span class="px-3 py-1 rounded-xl bg-indigo-700 text-white font-bold text-sm">模組五</span>
+        <h2 class="text-xl font-bold">學習動機與六大申論萬用模板</h2>
+      </div>
+
+      <!-- 卡片 5-1：動機、模仿與歸因高頻考點 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
+        <h3 class="text-lg font-bold theme-accent">1. 學習動機與社會學習高頻考點</h3>
+        <ul class="list-disc pl-5 space-y-2.5">
+          <li><strong>Bandura 四種模仿類型</strong>：直接模仿、綜合模仿、<span class="key-term">象徵模仿</span>（讀居禮夫人傳記效法其精神）、<span class="key-term">抽象模仿</span>（提煉行為背後的抽象規則並遷移）。</li>
+          <li><strong>Weiner 歸因理論</strong>：
+            <div class="mt-1.5 theme-subcard rounded-xl p-3.5 space-y-1">
+              <div>• <span class="key-term">努力</span>（內、不穩、<strong>可控</strong>、特定）→ 失敗歸因於此會生<span class="key-term">內疚／罪惡感</span>，最能激發改進。</div>
+              <div>• <span class="key-term">能力</span>（內、穩、不可控、廣泛）→ 失敗歸因於此易生羞愧與<span class="key-term">習得無助</span>。</div>
+              <div>• <strong>運氣</strong>（外、不穩、不可控）→ 成功歸因運氣不預期下次成功；<strong>工作難度</strong>（外、穩、不可控）；<strong>身心狀況</strong>（內、不穩、不可控）。</div>
+            </div>
+          </li>
+          <li><strong>Elliot 2×2 成就目標</strong>：趨向／迴避 × 精熟／表現；「不要當最後一名」屬<span class="key-term">逃避表現</span>。</li>
+          <li><strong>其他必背概念</strong>：Csikszentmihalyi <span class="key-term">心流（Flow）</span>（高技能遇高挑戰）；<strong>ARCS</strong>（注意、切身相關、信心、滿足）；<span class="key-term">符號互動論</span>（符號意義由社會互動建構）。</li>
+        </ul>
+      </article>
+
+      <!-- 卡片 5-2：六大申論萬用模板 -->
+      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold theme-accent">2. 考場直接套用的六大申論模板</h3>
+
+        <div class="space-y-3.5">
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">📝 模板 1：「表現導向」轉為「精熟導向」（Ames <span class="key-term">TARGET</span>）</div>
+            <div>• <strong>T 任務</strong>：多樣化、適度挑戰與選擇權。</div>
+            <div>• <strong>A 權限</strong>：給予自主權（自訂目標、選題）。</div>
+            <div>• <strong>R 認可</strong>：私下具體表揚努力、進步與策略（非只表揚第一名）。</div>
+            <div>• <strong>G 分組</strong>：異質合作學習，強調團隊共好。</div>
+            <div>• <strong>E 評量</strong>：多元／形成性／個體參照評量（與過去自己比）。</div>
+            <div>• <strong>T 時間</strong>：彈性學習時間，依個人節奏精熟。</div>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">📝 模板 2：協助「習得無助／嚴重落後」學生（補救教學）</div>
+            <div>• <strong>提升動機 3 重點</strong>：① 拆解小任務累積成功經驗（<span class="key-term">自我效能＋歸因再訓練</span>）；② 賦予班級角色滿足<span class="key-term">歸屬感</span>；③ 發掘優勢智能採<span class="key-term">多元評量</span>（無威脅環境）。</div>
+            <div>• <strong>教學 2 作法</strong>：① Skinner <span class="key-term">編序教學</span>（小步子＋即時回饋）與差異化教學；② 異質分組<span class="key-term">合作學習</span>（同儕鷹架跨越 ZPD）。</div>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">📝 模板 3：SEL 化解小組衝突（五核心：自覺、自管、社覺、人際、決策）</div>
+            <div>• <strong>人際關係技巧</strong>：搭安全平台，演練<span class="key-term">我訊息（I-message）</span>＋主動傾聽與核對確認進行平等協商。</div>
+            <div>• <strong>做出負責任決定</strong>：運用<span class="key-term">決策樹矩陣</span>（發想多元方案 → 評估長短期利弊 → 簽訂小組合作承諾書）。</div>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">📝 模板 4：社會技巧訓練 SST（情緒衝突阿志五主題）</div>
+            <div>① 情緒自我覺察與<span class="key-term">我訊息</span>表達；② 同理心與觀點取替（角色扮演）；③ 憤怒控制與自我調適（<span class="key-term">停看聽</span>、冷靜退避、自我對話）；④ 人際有效溝通（傾聽、<span class="key-term">三明治溝通法</span>）；⑤ 衝突因應與雙贏問題解決。</div>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">📝 模板 5：排擠霸凌處理 ＆ 友善校園利他行為</div>
+            <div>• <strong>霸凌處理</strong>：個輔 3 項（受害者增能傾聽、<span class="key-term">社會計量座位法</span>重建防禦、賦予任務提昇效能／對欺侮者單獨<span class="key-term">面質</span>設底線並引導觀點取替）；團輔 2 項（主題班輔角色扮演思辨、建立微型同儕守護網絡）。</div>
+            <div>• <strong>培養利他 5 作法</strong>：同儕課業學伴、校內志工服務學習、班級<span class="key-term">小天使</span>關懷弱勢、社區服務延伸、急難救助與愛心募集。</div>
+          </div>
+
+          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
+            <div class="font-bold text-indigo-700 dark:text-indigo-300">📝 模板 6：道德課程設計 ＆ 生涯計畫考量（各 5 面向）</div>
+            <div>• <strong>道德課程 5 作法</strong>：Kohlberg <span class="key-term">道德兩難討論</span>（認知失衡）、角色扮演（Selman 觀點取替）、傳記閱讀（Bandura 替代學習）、時事辯論（價值澄清）、服務學習實踐。</div>
+            <div>• <strong>生涯計畫 5 面向</strong>：內在特質（Holland 測驗）、工作價值觀（<span class="key-term">生涯平衡單</span>）、心理資本與內部資產、家庭社經與微系統支持、產業趨勢與學校外系統資源。</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 搜尋無結果提示 -->
+    <div id="empty-state" class="hidden text-center py-12 theme-card rounded-2xl">
+      <p class="text-lg font-bold">🔍 找不到相關重點</p>
+      <p class="text-sm theme-text-muted mt-1">試試看輸入其他關鍵字，或點此清除搜尋。</p>
+      <button onclick="clearSearch()" class="mt-4 px-5 py-2.5 rounded-xl bg-indigo-700 text-white text-sm font-bold">顯示全部重點</button>
+    </div>
+
+  </main>
+
+  <!-- 懸浮回到頂部按鈕 -->
+  <button
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    id="btn-top"
+    class="hidden fixed bottom-6 right-5 z-40 w-12 h-12 rounded-full bg-indigo-700 text-white shadow-lg flex items-center justify-center text-lg font-bold active:scale-95 transition"
+    aria-label="回到頂部"
+  >
+    ↑
+  </button>
+
+  <script>
+    // 頁面狀態
+    let currentModule = 'all';
+    let isDarkMode = false;
+    let isMemoryMode = false;
+    let allRevealed = false;
+
+    // 1. 動態調整基礎字體大小（預設 18px，與教心網頁共用閱讀偏好）
+    function setFontSize(sizePx) {
+      document.documentElement.style.fontSize = sizePx + 'px';
+      try {
+        localStorage.setItem('edPsychFontSize', sizePx);
+      } catch (e) {}
+
+      [16, 18, 21, 24].forEach((sz) => {
+        const btn = document.getElementById('btn-font-' + sz);
+        if (!btn) return;
+        if (sz === sizePx) {
+          btn.classList.add('bg-indigo-700', 'text-white');
+          btn.classList.remove('theme-text-muted');
+        } else {
+          btn.classList.remove('bg-indigo-700', 'text-white');
+          btn.classList.add('theme-text-muted');
+        }
+      });
+    }
+
+    // 2. 切換日／夜間護眼模式
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      document.body.classList.toggle('dark-mode', isDarkMode);
+      const btn = document.getElementById('btn-dark');
+      btn.textContent = isDarkMode ? '☀️ 日間' : '🌙 夜間';
+      try {
+        localStorage.setItem('edPsychDarkMode', isDarkMode ? '1' : '0');
+      } catch (e) {}
+    }
+
+    // 3. 切換背誦遮罩模式
+    function toggleMemoryMode() {
+      isMemoryMode = !isMemoryMode;
+      allRevealed = false;
+      document.body.classList.toggle('memory-mode', isMemoryMode);
+      document.getElementById('memory-banner').classList.toggle('hidden', !isMemoryMode);
+
+      const btn = document.getElementById('btn-memory');
+      if (isMemoryMode) {
+        btn.textContent = '📖 關閉遮罩';
+        btn.classList.replace('bg-indigo-700', 'bg-amber-600');
+        document.querySelectorAll('.key-term').forEach((el) => el.classList.remove('revealed'));
+      } else {
+        btn.textContent = '👁️ 背誦遮罩';
+        btn.classList.replace('bg-amber-600', 'bg-indigo-700');
+      }
+    }
+
+    function revealAllTerms() {
+      allRevealed = !allRevealed;
+      document.querySelectorAll('.key-term').forEach((el) => {
+        el.classList.toggle('revealed', allRevealed);
+      });
+    }
+
+    // 4. 模組切換
+    function selectModule(modId) {
+      currentModule = modId;
+      updateTabStyles();
+      filterContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTabStyles() {
+      document.querySelectorAll('.mod-tab').forEach((tab) => {
+        if (tab.dataset.mod === currentModule) {
+          tab.classList.add('bg-indigo-700', 'text-white');
+          tab.classList.remove('theme-subcard');
+        } else {
+          tab.classList.remove('bg-indigo-700', 'text-white');
+          tab.classList.add('theme-subcard');
+        }
+      });
+    }
+
+    // 5. 即時搜尋過濾
+    function filterContent() {
+      const input = document.getElementById('search-input');
+      const keyword = input.value.trim().toLowerCase();
+      document.getElementById('btn-clear-search').classList.toggle('hidden', keyword === '');
+
+      let visibleCardCount = 0;
+
+      document.querySelectorAll('.module-section').forEach((section) => {
+        const modMatch = currentModule === 'all' || section.dataset.module === currentModule;
+        let sectionHasVisibleCard = false;
+
+        section.querySelectorAll('.study-card').forEach((card) => {
+          const textMatch = keyword === '' || card.textContent.toLowerCase().includes(keyword);
+          const shouldShow = modMatch && textMatch;
+          card.classList.toggle('hidden', !shouldShow);
+          if (shouldShow) {
+            sectionHasVisibleCard = true;
+            visibleCardCount++;
+          }
+        });
+
+        section.classList.toggle('hidden', !sectionHasVisibleCard);
+      });
+
+      document.getElementById('empty-state').classList.toggle('hidden', visibleCardCount > 0);
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      filterContent();
+    }
+
+    // 6. 初始化與事件綁定
+    window.addEventListener('DOMContentLoaded', () => {
+      let savedSize = 18;
+      try {
+        const storedSize = parseInt(localStorage.getItem('edPsychFontSize'), 10);
+        if ([16, 18, 21, 24].includes(storedSize)) savedSize = storedSize;
+        if (localStorage.getItem('edPsychDarkMode') === '1') toggleDarkMode();
+      } catch (e) {}
+
+      setFontSize(savedSize);
+      updateTabStyles();
+
+      // 點擊遮罩關鍵字翻開答案
+      document.getElementById('content-root').addEventListener('click', (e) => {
+        if (!isMemoryMode) return;
+        const term = e.target.closest('.key-term');
+        if (term) {
+          term.classList.toggle('revealed');
+        }
+      });
+
+      // 捲動控制回頂部按鈕
+      const btnTop = document.getElementById('btn-top');
+      window.addEventListener('scroll', () => {
+        btnTop.classList.toggle('hidden', window.scrollY < 300);
+      });
+    });
+  </script>
+</body>
+</html>
