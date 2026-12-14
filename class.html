@@ -1,755 +1,1187 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW" class="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>課程設計重點整理｜護眼記憶版</title>
-  <!-- 載入 Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入清晰易讀的繁體中文字型 Noto Sans TC 與 Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>課程設計重點整理｜精緻化與組織化互動筆記</title>
+    <!-- 引入 Google Fonts Noto Sans TC 提升閱讀體驗 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind 自訂設定 -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
 
-  <style>
-    /* =====================================================================
-       護眼色彩與字體變數（預設 18px 適中字體，適合手機與老花眼閱讀）
-       與主畫面及其他科目筆記共用 localStorage 字體與夜間設定
-       ===================================================================== */
-    :root {
-      font-size: 18px;
-      --bg-page: #F9F7F2;        /* 柔和暖紙色，降低眩光 */
-      --bg-card: #FFFFFF;        /* 純白卡片高對比 */
-      --bg-subcard: #F2EFE9;     /* 次要區塊暖灰 */
-      --text-main: #1F2937;      /* 深炭灰主文字 */
-      --text-muted: #4B5563;     /* 次要說明文字 */
-      --border-color: #E5E0D5;   /* 柔和邊框 */
-      --accent-primary: #0369A1; /* 沉穩天空藍（對應課程教學與評量考科色） */
-      --accent-soft: #E0F2FE;    /* 淺天藍底 */
-      --key-bg: #FEF3C7;         /* 關鍵字暖黃底 */
-      --key-text: #92400E;       /* 關鍵字深棕字 */
-      --key-border: #F59E0B;     /* 關鍵字底線 */
-    }
+    <!-- 自訂樣式與列印專用規則 -->
+    <style>
+        /* 平滑捲動 */
+        html {
+            scroll-behavior: smooth;
+        }
 
-    /* 夜間護眼模式變數 */
-    body.dark-mode {
-      --bg-page: #15181E;
-      --bg-card: #20252E;
-      --bg-subcard: #2A303C;
-      --text-main: #F3F4F6;
-      --text-muted: #D1D5DB;
-      --border-color: #374151;
-      --accent-primary: #38BDF8;
-      --accent-soft: #0C4A6E;
-      --key-bg: #451A03;
-      --key-text: #FDE68A;
-      --key-border: #D97706;
-    }
+        /* 動態字體大小變數，預設 16px */
+        :root {
+            --note-font-size: 16px;
+        }
 
-    body {
-      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.85;
-      letter-spacing: 0.025em;
-      transition: background-color 0.25s ease, color 0.25s ease;
-      -webkit-font-smoothing: antialiased;
-    }
+        #notes-container {
+            font-size: var(--note-font-size);
+            line-height: 1.75;
+        }
 
-    /* 確保卡片內文維持 1rem 基礎適中字體，老花眼閱讀不吃力 */
-    .study-card {
-      font-size: 1rem;
-    }
+        /* 背誦遮罩樣式（當開啟背誦模式時） */
+        body.cloze-active .cloze {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.25rem;
+            padding: 0 0.35rem;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            border-bottom: 2px dashed #64748b;
+        }
+        html.dark body.cloze-active .cloze {
+            background-color: #475569;
+            border-bottom-color: #94a3b8;
+        }
+        body.cloze-active .cloze.revealed,
+        body.cloze-active .cloze:hover {
+            background-color: #fef08a;
+            color: #854d0e;
+            user-select: auto;
+        }
+        html.dark body.cloze-active .cloze.revealed,
+        html.dark body.cloze-active .cloze:hover {
+            background-color: #854d0e;
+            color: #fef08a;
+        }
 
-    .theme-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
+        /* 編輯模式高亮框線 */
+        .editing-mode .editable-section {
+            outline: 2px dashed #3b82f6;
+            outline-offset: 6px;
+            border-radius: 0.75rem;
+            background-color: rgba(59, 130, 246, 0.03);
+            padding: 0.5rem;
+            transition: all 0.2s ease;
+        }
+        .editing-mode .editable-section:focus {
+            outline: 2px solid #2563eb;
+            background-color: rgba(59, 130, 246, 0.06);
+        }
 
-    .theme-subcard {
-      background-color: var(--bg-subcard);
-      border: 1px solid var(--border-color);
-    }
+        /* 表格響應式與美化 */
+        .note-table-wrapper {
+            overflow-x: auto;
+            margin: 1rem 0;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+        }
+        html.dark .note-table-wrapper {
+            border-color: #334155;
+        }
+        .note-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.92em;
+        }
+        .note-table th {
+            background-color: #f1f5f9;
+            font-weight: 700;
+            padding: 0.75rem 1rem;
+            border-bottom: 2px solid #cbd5e1;
+        }
+        html.dark .note-table th {
+            background-color: #1e293b;
+            border-bottom-color: #475569;
+        }
+        .note-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+        html.dark .note-table td {
+            border-bottom-color: #334155;
+        }
+        .note-table tr:last-child td {
+            border-bottom: none;
+        }
 
-    .theme-text-muted {
-      color: var(--text-muted);
-    }
-
-    .theme-accent {
-      color: var(--accent-primary);
-    }
-
-    /* 關鍵字標示樣式 */
-    .key-term {
-      display: inline;
-      background-color: var(--key-bg);
-      color: var(--key-text);
-      font-weight: 700;
-      padding: 0.08rem 0.35rem;
-      border-radius: 0.35rem;
-      border-bottom: 2px solid var(--key-border);
-      transition: all 0.2s ease;
-      cursor: pointer;
-    }
-
-    /* 背誦遮罩模式：蓋住關鍵字，點擊翻牌顯示 */
-    body.memory-mode .key-term {
-      background-color: #374151;
-      color: transparent;
-      border-bottom-color: #6B7280;
-      user-select: none;
-    }
-
-    body.dark-mode.memory-mode .key-term {
-      background-color: #4B5563;
-      border-bottom-color: #9CA3AF;
-    }
-
-    body.memory-mode .key-term.revealed {
-      background-color: var(--key-bg);
-      color: var(--key-text);
-      border-bottom-color: var(--key-border);
-      user-select: auto;
-    }
-
-    /* 隱藏橫向捲軸但保留手機滑動 */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* 手機友善觸控按鈕高度（至少 44px） */
-    .touch-btn {
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-  </style>
+        /* 列印專用媒體查詢：隱藏操作介面、強制白底黑字、展開所有內容 */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #main-layout {
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .module-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid-page;
+                margin-bottom: 1.5rem !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            /* 列印時強制顯示所有背誦遮罩文字 */
+            body.cloze-active .cloze {
+                background-color: transparent !important;
+                color: #000000 !important;
+                border-bottom: 1px solid #000000 !important;
+                padding: 0 !important;
+            }
+            .note-table th {
+                background-color: #f8fafc !important;
+                color: #000000 !important;
+            }
+            .note-table td, .note-table th {
+                border: 1px solid #94a3b8 !important;
+            }
+        }
+    </style>
 </head>
-<body class="pb-24">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
 
-  <!-- ==================== 頂部固定導覽與護眼控制列 ==================== -->
-  <header class="sticky top-0 z-40 shadow-sm backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-card) 94%, transparent); border-bottom: 1px solid var(--border-color);">
-    <div class="max-w-3xl mx-auto px-4 py-3">
-      <!-- 第一排：返回主畫面、標題與字體／夜間切換 -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <a href="index.html" class="touch-btn px-2.5 py-1 rounded-xl text-xs font-bold theme-subcard hover:opacity-80 transition" title="回到教檢筆記本主畫面">
-            ← 主畫面
-          </a>
-          <h1 class="text-lg font-bold tracking-tight flex items-center gap-2">
-            <span class="inline-block w-2.5 h-6 rounded-full bg-sky-700"></span>
-            課程設計重點
-          </h1>
+    <!-- 頂部固定導覽與工具列（列印時隱藏） -->
+    <header class="no-print sticky top-0 z-40 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            
+            <!-- 左側：回首頁與標題 -->
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- 回首頁按鈕（可將 href 替換為您的主網站首頁，例如 index.html） -->
+                <a href="index.html" id="home-btn" title="返回首頁或捲動至頂端"
+                   class="flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-900/50 dark:text-indigo-300 dark:hover:bg-indigo-900 font-medium text-sm transition shrink-0">
+                    <i class="fa-solid fa-house"></i>
+                    <span class="hidden sm:inline">回首頁</span>
+                </a>
+                <div class="truncate">
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
+                        課程設計重點整理
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden md:block">
+                        精緻化與組織化互動筆記（含教檢高頻考點與實戰解析）
+                    </p>
+                </div>
+            </div>
+
+            <!-- 右側：功能控制列 -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                
+                <!-- 雲端同步狀態指示徽章 -->
+                <div id="cloud-status" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+                    <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="status-text">連線雲端中...</span>
+                </div>
+
+                <!-- 背誦遮罩切換按鈕 -->
+                <button id="toggle-cloze-btn" title="開啟/關閉關鍵字背誦遮罩"
+                        class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-900/40 dark:text-amber-300 dark:hover:bg-amber-900/60 transition">
+                    <i class="fa-solid fa-eye-slash" id="cloze-icon"></i>
+                    <span class="hidden md:inline" id="cloze-label">背誦遮罩</span>
+                </button>
+
+                <!-- 字體大小調整群組 -->
+                <div class="flex items-center bg-slate-100 dark:bg-slate-700 rounded-xl p-0.5 border border-slate-200 dark:border-slate-600" title="調整筆記字體大小">
+                    <button id="font-decrease" class="px-2 py-1.5 text-xs sm:text-sm font-bold hover:bg-white dark:hover:bg-slate-600 rounded-lg transition" aria-label="縮小字體">A-</button>
+                    <span id="font-size-display" class="px-1.5 text-xs font-mono text-slate-600 dark:text-slate-300 hidden sm:inline">16px</span>
+                    <button id="font-increase" class="px-2 py-1.5 text-xs sm:text-sm font-bold hover:bg-white dark:hover:bg-slate-600 rounded-lg transition" aria-label="放大字體">A+</button>
+                </div>
+
+                <!-- 夜間模式切換按鈕 -->
+                <button id="theme-toggle" title="切換日間/夜間模式"
+                        class="p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-amber-300 dark:hover:bg-slate-600 transition">
+                    <i class="fa-solid fa-moon" id="theme-icon"></i>
+                </button>
+
+                <!-- 列印筆記按鈕 -->
+                <button id="print-btn" title="列印或匯出 PDF 筆記"
+                        class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600 transition">
+                    <i class="fa-solid fa-print"></i>
+                    <span class="hidden md:inline">列印</span>
+                </button>
+
+                <!-- 修改筆記 / 儲存至雲端按鈕 -->
+                <button id="edit-toggle-btn" title="修改筆記並同步至雲端"
+                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">
+                    <i class="fa-solid fa-pen-to-square" id="edit-icon"></i>
+                    <span id="edit-label">修改筆記</span>
+                </button>
+            </div>
         </div>
+    </header>
 
-        <div class="flex items-center gap-1.5">
-          <div class="flex items-center rounded-xl p-1 theme-subcard" role="group" aria-label="字體大小調整">
-            <button onclick="setFontSize(16)" id="btn-font-16" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="標準字體">小</button>
-            <button onclick="setFontSize(18)" id="btn-font-18" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="適中護眼（預設）">中</button>
-            <button onclick="setFontSize(21)" id="btn-font-21" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="大字體">大</button>
-            <button onclick="setFontSize(24)" id="btn-font-24" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="特大字體">特大</button>
-          </div>
-
-          <button onclick="toggleDarkMode()" id="btn-dark" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-bold theme-subcard hover:opacity-80 transition" aria-label="切換日夜間模式">
-            🌙 夜間
-          </button>
+    <!-- 編輯模式提示橫幅（僅在編輯時顯示） -->
+    <div id="edit-banner" class="no-print hidden bg-blue-600 text-white text-xs sm:text-sm py-2.5 px-4 shadow-inner">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-info"></i>
+                <span><strong>雲端編輯模式已開啟：</strong>請直接點擊下方任何段落或表格文字進行修改，完成後點擊「儲存並同步雲端」。</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="reset-default-btn" class="px-2.5 py-1 rounded-lg bg-blue-800 hover:bg-blue-900 text-xs transition">
+                    <i class="fa-solid fa-rotate-left mr-1"></i>還原預設筆記
+                </button>
+                <button id="cancel-edit-btn" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-xs transition">
+                    取消變更
+                </button>
+            </div>
         </div>
-      </div>
-
-      <!-- 第二排：即時搜尋與背誦遮罩開關 -->
-      <div class="mt-2.5 flex items-center gap-2">
-        <div class="relative flex-1">
-          <input
-            type="text"
-            id="search-input"
-            oninput="filterContent()"
-            placeholder="搜尋（如：課發會、UbD、超學科、CIPP、AI...）"
-            class="w-full rounded-xl pl-3.5 pr-9 py-2 text-sm theme-subcard focus:outline-none focus:ring-2 focus:ring-sky-600"
-            style="color: var(--text-main);"
-          />
-          <button onclick="clearSearch()" id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-sm font-bold px-1.5 py-0.5 rounded-full theme-text-muted" aria-label="清除搜尋">✕</button>
-        </div>
-
-        <button onclick="toggleMemoryMode()" id="btn-memory" class="touch-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-700 text-white shadow-sm active:scale-95 transition">
-          👁️ 背誦遮罩
-        </button>
-      </div>
-
-      <!-- 第三排：五大模組快速切換 -->
-      <nav class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" aria-label="模組導覽">
-        <button onclick="selectModule('all')" data-mod="all" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">全部</button>
-        <button onclick="selectModule('mod1')" data-mod="mod1" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">一、課綱與層次</button>
-        <button onclick="selectModule('mod2')" data-mod="mod2" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">二、理論與模式</button>
-        <button onclick="selectModule('mod3')" data-mod="mod3" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">三、目標與統整</button>
-        <button onclick="selectModule('mod4')" data-mod="mod4" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">四、實施與評鑑</button>
-        <button onclick="selectModule('mod5')" data-mod="mod5" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">五、素養與申論</button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- 背誦模式提示橫幅 -->
-  <div id="memory-banner" class="hidden max-w-3xl mx-auto px-4 mt-4">
-    <div class="rounded-2xl p-3.5 bg-amber-100 text-amber-900 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
-      <span>🧠 <strong>背誦模式已開啟</strong>：輕觸深色遮罩即可翻開核對答案！</span>
-      <button onclick="revealAllTerms()" class="px-3 py-1.5 rounded-lg bg-amber-800 text-white text-xs font-bold">全部翻開 / 蓋回</button>
-    </div>
-  </div>
-
-  <!-- ==================== 主內容區 ==================== -->
-  <main class="max-w-3xl mx-auto px-4 mt-5 space-y-8" id="content-root">
-
-    <!-- ==================== 模組一：108 課綱架構、課發會與課程層次 ==================== -->
-    <section data-module="mod1" class="module-section space-y-5">
-      <div class="flex items-center gap-3 pb-1 border-b-2 border-sky-600/30">
-        <span class="px-3 py-1 rounded-xl bg-sky-700 text-white font-bold text-sm">模組一</span>
-        <h2 class="text-xl font-bold">108 課綱架構、課發會與課程層次</h2>
-      </div>
-
-      <!-- 卡片 1-1：108 課綱核心公式 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">1. 108 課綱核心公式（官方字詞必背）</h3>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold text-sky-700 dark:text-sky-300">一願景 ＆ 三理念</div>
-            <p class="mt-1">• <strong>願景</strong>：成就每一個孩子——<span class="key-term">適性揚才、終身學習</span>。<br>• <strong>理念</strong>：<span class="key-term">自發、互動、共好</span>（自動好）。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold text-sky-700 dark:text-sky-300">四目標 ＆ 核心素養</div>
-            <p class="mt-1">• <strong>四目標</strong>：啟發生命潛能、陶冶生活知能、促進生涯發展、涵育公民責任。<br>• <strong>核心素養</strong>：<span class="key-term">知識＋能力＋態度</span>（三維合一、生活實踐）。</p>
-          </div>
-        </div>
-
-        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
-          <div class="font-bold text-sky-700 dark:text-sky-300">📌 三面九項</div>
-          <div>• <strong><span class="key-term">自主行動</span></strong>：身心素質與自我精進、系統思考與問題解決、規劃執行與創新應變。</div>
-          <div>• <strong><span class="key-term">溝通互動</span></strong>：符號運用與溝通表達、科技資訊與媒體素養、藝術涵養與美感素養。</div>
-          <div>• <strong><span class="key-term">社會參與</span></strong>：人際關係與團隊合作、道德實踐與公民意識、多元文化與國際理解。</div>
-        </div>
-
-        <div class="space-y-2">
-          <p class="font-bold">📌 課程類型與節數規範</p>
-          <ul class="list-disc pl-5 space-y-2">
-            <li><strong>部定課程</strong>：國家統一規劃（領域學習課程）。跨領域統整最多佔領域總節數 <span class="key-term">1/5</span>；須適切融入 <span class="key-term">19 項重大議題</span>（性平、人權、環境等）。</li>
-            <li><strong>校訂課程（國中小）</strong>：稱<span class="key-term">彈性學習課程</span>（非舊制節數），含四大類：統整性主題／專題／議題探究、社團活動與技藝、特殊需求領域、其他類。</li>
-            <li><strong>校訂課程（高中）</strong>：含校訂必修、多元選修、加深加廣選修、<span class="key-term">彈性學習時間</span>（自主學習、選手培訓、充實／補強）與團體活動。</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 卡片 1-2：學校課程發展委員會（課發會） -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
-        <h3 class="text-lg font-bold theme-accent">2. 學校課程發展委員會（課發會）</h3>
-        <ul class="list-disc pl-5 space-y-2">
-          <li><strong>成員組成</strong>：行政人員、年級及各領域教師、教師組織代表、家長代表；高中須強制納入<span class="key-term">專家學者代表</span>；涉及畢業條件時須有<span class="key-term">經選舉產生之學生代表</span>出席。</li>
-          <li><strong>決議門檻</strong>：學校總體課程計畫須 <span class="key-term">2/3 以上出席</span>，<span class="key-term">出席委員 1/2 以上通過</span>，始得陳報主管機關。</li>
-          <li><strong>四大職權</strong>：① 審議課程計畫；② 發展學校本位課程；③ 進行課程評鑑；④ 審查<span class="key-term">全年級或全校且全學期使用之自編教材</span>。</li>
-        </ul>
-      </article>
-
-      <!-- 卡片 1-3：課程定義與層次模型 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">3. 課程定義與層次模型（Goodlad vs. Glatthorn）</h3>
-        <p>• <strong>課程五定義</strong>：科目、目標、計畫、經驗（學生）、研究假設。<br>• <strong>其他必考課程</strong>：潛在課程、<span class="key-term">空無／懸缺課程（Eisner）</span>（學校應教卻因價值或時數而刻意忽略未教的內容）、空白課程。</p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
-            <div class="font-bold text-sky-700 dark:text-sky-300">Goodlad 五層次</div>
-            <div>1. <span class="key-term">理想課程</span>（社會／理想）</div>
-            <div>2. <span class="key-term">正式課程</span>（機構／政府）</div>
-            <div>3. <span class="key-term">知覺課程</span>（教師認知）</div>
-            <div>4. <span class="key-term">運作課程</span>（實際施教）</div>
-            <div>5. <span class="key-term">經驗課程</span>（學生獲取）</div>
-          </div>
-          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
-            <div class="font-bold text-sky-700 dark:text-sky-300">Glatthorn 六分類</div>
-            <div>1. 建議的課程（理想）</div>
-            <div>2. 書面課程（正式）</div>
-            <div>3. <span class="key-term">支持課程</span>（學校資源支援）</div>
-            <div>4. 施教課程（運作）</div>
-            <div>5. <span class="key-term">施測課程</span>（評量層面）</div>
-            <div>6. 習得課程（學生經驗）</div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== 模組二：課程設計理論取向與發展模式 ==================== -->
-    <section data-module="mod2" class="module-section space-y-5">
-      <div class="flex items-center gap-3 pb-1 border-b-2 border-sky-600/30">
-        <span class="px-3 py-1 rounded-xl bg-sky-700 text-white font-bold text-sm">模組二</span>
-        <h2 class="text-xl font-bold">課程設計理論取向與發展模式</h2>
-      </div>
-
-      <!-- 卡片 2-1：理論取向與後現代批判 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">1. 課程設計理論取向 ＆ 後現代批判觀</h3>
-
-        <div class="space-y-2">
-          <div>• <strong>學科取向</strong>：文化遺產傳承（永恆、精粹主義）。</div>
-          <div>• <strong>學生取向</strong>：個人經驗與內在發展（進步、經驗、存在主義）。</div>
-          <div>• <strong>社會取向</strong>：社會適應、<span class="key-term">社會重建取向</span>（以新聞時事與公共議題為核心、培養批判意識與多元觀點、民主對話、強調<strong>社會行動實踐</strong>與動態無標準答案）。</div>
-        </div>
-
-        <hr style="border-color: var(--border-color);" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold text-sky-700 dark:text-sky-300">後現代課程觀（Doll / Lyotard）</div>
-            <p class="mt-1">反對封閉線性與標準答案。Doll 提出 <span class="key-term">4R 規準</span>（<span class="key-term">豐富性、循環性、關聯性、嚴密性</span>）；Lyotard 不信任「宏大敘事」。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold text-sky-700 dark:text-sky-300">批判教育學（Freire / Apple）</div>
-            <p class="mt-1">批判<span class="key-term">銀行／囤積式教育</span>，主張平等對話的<span class="key-term">提問式教育</span>喚醒批判意識；指出教科書是文化霸權與政治角力場域。</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- 卡片 2-2：傳統四大課程發展模式 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">2. 傳統四大課程發展模式比較</h3>
-
-        <div class="space-y-3">
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold">① <span class="key-term">目標模式</span>（Tyler, Taba, Bobbitt）— 技術科學／應然面</div>
-            <p class="mt-1">• <strong>線性四問</strong>：<span class="key-term">確立目標 → 選擇經驗 → 組織經驗 → 評鑑</span>。<br>• <strong>目標來源</strong>：學習者、當代社會、學科專家；<strong>雙重濾網</strong>：<span class="key-term">教育哲學、學習心理學</span>。<br>• <strong>優缺點</strong>：科學易評鑑，但流於工具理性、忽視不可測價值。</p>
-          </div>
-
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold">② <span class="key-term">歷程模式</span>（Stenhouse, Bruner）— 非技術／藝術探究</div>
-            <p class="mt-1">• 開放系統、非預定目標，鼓勵探究爭議性社會議題，強調<span class="key-term">教師即研究者</span>。<br>• <strong>優缺點</strong>：尊重主體性、教學相長，但高度仰賴教師素質、易生價值對立。</p>
-          </div>
-
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold">③ <span class="key-term">情境模式</span>（Skilbeck, Lawton）— 學校本位課程核心</div>
-            <p class="mt-1">• <strong>五步驟口訣「<span class="key-term">情、標、案、釋、控</span>」</strong>：情境分析（內外在條件 <span class="key-term">SWOT</span>）→ 擬定目標 → 方案設計 → 解釋與實施 → 評估評鑑。<br>• <strong>優缺點</strong>：因地制宜具系統觀，但易生權力衝突。</p>
-          </div>
-
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold">④ <span class="key-term">寫實／自然模式</span>（Walker）— 價值取向／實然面</div>
-            <p class="mt-1">• 強調「實際做了什麼」，正視課程發展中的非理性、價值衝突與政治折衝。<br>• <strong>非線性三步驟</strong>：<span class="key-term">立場（Platform）→ 慎思（Deliberation）→ 設計（Design）</span>。</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- 卡片 2-3：現代三大素養導向模式 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
-        <h3 class="text-lg font-bold theme-accent">3. 現代三大素養導向設計模式</h3>
-        <div class="space-y-3">
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold text-sky-700 dark:text-sky-300">① <span class="key-term">逆向課程設計（UbD）</span>（Wiggins &amp; McTighe）</div>
-            <p class="mt-1">以<span class="key-term">大概念（Big Ideas）</span>為軸心，順序為：<strong>步驟一確定預期學習結果（目標）→ 步驟二<span class="key-term">決定可接受的評量證據</span> → 步驟三規劃教學活動</strong>。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold text-sky-700 dark:text-sky-300">② <span class="key-term">概念為本課程設計</span>（Erickson）</div>
-            <p class="mt-1">主張「超越事實、邁向理解」：以具體<strong>事實（Facts）</strong>為載體，引導學生向上攀升至抽象的<span class="key-term">概念（Concepts）</span>與跨情境遷移的<span class="key-term">通則（Generalizations）</span>。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold text-sky-700 dark:text-sky-300">③ <span class="key-term">設計思考（Design Thinking）</span></div>
-            <p class="mt-1">以學生為中心五步驟：<span class="key-term">同理（Empathize）→ 定義（Define）→ 發想（Ideate）→ 原型（Prototype）→ 測試（Test）</span>。</p>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== 模組三：課程目標、組織原則與跨領域統整 ==================== -->
-    <section data-module="mod3" class="module-section space-y-5">
-      <div class="flex items-center gap-3 pb-1 border-b-2 border-sky-600/30">
-        <span class="px-3 py-1 rounded-xl bg-sky-700 text-white font-bold text-sm">模組三</span>
-        <h2 class="text-xl font-bold">課程目標、組織原則與跨領域統整</h2>
-      </div>
-
-      <!-- 卡片 3-1：目標敘寫與三大領域 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">1. 課程目標敘寫與教育目標三大領域</h3>
-
-        <ul class="list-disc pl-5 space-y-2">
-          <li><strong>12 年國教學習目標</strong>：<span class="key-term">學習表現（動詞）＋ 學習內容（名詞）</span>。</li>
-          <li><strong>行為目標 ABCD</strong>：Audience（對象）、Behavior（行為）、Condition（條件）、Degree（標準）。</li>
-          <li><strong><span class="key-term">表意目標（Eisner）</span></strong>：不預設具體行為或標準答案，僅描述學生將參與的「教育性經驗或情境」。</li>
-        </ul>
-
-        <div class="theme-subcard rounded-xl p-4 space-y-2">
-          <div class="font-bold text-sky-700 dark:text-sky-300">📌 教育目標分類學三大領域（高頻考點）</div>
-          <div>• <strong>認知（Bloom 修正版）</strong>：記憶 → <span class="key-term">理解</span>（如流程圖轉文字詮釋）→ <span class="key-term">應用</span>（如套用邏輯寫程式）→ 分析 → 評鑑 → 創造。</div>
-          <div>• <strong>技能（Simpson）</strong>：知覺 → 準備 → 練習 → 機械動作 → 複雜反應 → <span class="key-term">適應</span>（打網球依對打情境調整抽球手法）→ 創造。</div>
-          <div>• <strong>情意（Krathwohl）</strong>：接受 → 反應 → <span class="key-term">價值判斷</span>（討論付費座位是否該讓座）→ 組織 → 性格形成。</div>
-        </div>
-      </article>
-
-      <!-- 卡片 3-2：課程組織五大原則與排列邏輯 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">2. 課程組織五大原則、排列邏輯與選書</h3>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="theme-subcard rounded-xl p-3.5"><strong>1. <span class="key-term">繼續性</span>（垂直）</strong>：重要概念重複出現（溫故）。</div>
-          <div class="theme-subcard rounded-xl p-3.5"><strong>2. <span class="key-term">順序性</span>（垂直）</strong>：加深加廣、先加後乘（溫故知新）。</div>
-          <div class="theme-subcard rounded-xl p-3.5"><strong>3. <span class="key-term">統整性</span>（水平）</strong>：同一時間跨領域橫向關聯。</div>
-          <div class="theme-subcard rounded-xl p-3.5"><strong>4. <span class="key-term">銜接性</span>（縱＋橫）</strong>：綜合垂直年級與水平跨科。</div>
-          <div class="theme-subcard rounded-xl p-3.5 sm:col-span-2"><strong>5. <span class="key-term">均衡性</span></strong>：各科目與主題比例平均分配（如文言與白話比例）。<br>💡 <strong>Bruner <span class="key-term">螺旋式課程</span></strong> ＝ 繼續性 ＋ 順序性。</div>
-        </div>
-
-        <ul class="list-disc pl-5 space-y-1.5">
-          <li><strong>四種排列邏輯</strong>：心理組織（學生需求興趣）、論理組織（學科邏輯）、<span class="key-term">探究關聯</span>（專家發現順序）、<span class="key-term">利用關聯</span>（現實生活實際操作步驟）。</li>
-          <li><strong>選書四大屬性</strong>：內容屬性、物理屬性、教學輔助資源、發行與配合（費用）。</li>
-        </ul>
-      </article>
-
-      <!-- 卡片 3-3：跨領域課程統整光譜 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
-        <h3 class="text-lg font-bold theme-accent">3. 跨領域課程統整光譜（秒殺辨析）</h3>
-
-        <div class="space-y-3">
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold">廣域課程 vs. 融合課程</div>
-            <p class="mt-1">• <strong>廣域</strong>：相近科目併為大領域（如史地公→社會領域）。<br>• <strong>融合</strong>：徹底打破成全新科目（如音樂＋體育→唱遊）。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold text-sky-700 dark:text-sky-300">① <span class="key-term">多學科模式（相關課程）</span>— 拼圖式</div>
-            <p class="mt-1">學科<strong>界線分明</strong>，針對同一主題（如「唐朝」）各科獨立授課（國文教唐詩、歷史教唐史），統整度最低。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold text-sky-700 dark:text-sky-300">② <span class="key-term">科際整合模式</span>— 跨界合作</div>
-            <p class="mt-1">透過<span class="key-term">概念透鏡</span>與<span class="key-term">導引問題</span>，各科分工協作產生交集（例：社區文史課，歷史訪耆老、地理與商科分析聚落與商業起源）。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-4">
-            <div class="font-bold text-sky-700 dark:text-sky-300">③ <span class="key-term">超學科模式</span>— 忘記學科</div>
-            <p class="mt-1"><strong>完全消融學科界線與標籤</strong>，圍繞真實生活問題（如「2萬元打造家族輕旅行」、SDGs、PBL）進行「情境搜集 → 跨界權衡 → 成果發表」。</p>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== 模組四：課程實施、變革推廣與評鑑模式 ==================== -->
-    <section data-module="mod4" class="module-section space-y-5">
-      <div class="flex items-center gap-3 pb-1 border-b-2 border-sky-600/30">
-        <span class="px-3 py-1 rounded-xl bg-sky-700 text-white font-bold text-sm">模組四</span>
-        <h2 class="text-xl font-bold">課程實施、變革推廣與評鑑模式</h2>
-      </div>
-
-      <!-- 卡片 4-1：實施取向、校本課程與多元文化 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">1. 課程實施、校本課程（SBCD）與多元文化</h3>
-
-        <div class="theme-subcard rounded-xl p-4 space-y-2">
-          <div class="font-bold text-sky-700 dark:text-sky-300">📌 實施三取向 ↔ 校本課程秒殺對應</div>
-          <div>• <span class="key-term">忠實取向</span> ↔ <strong>國家政策本位</strong>（照課綱、按表操課、照本宣科）。</div>
-          <div>• <span class="key-term">相互調適取向</span> ↔ <strong>教師教學本位</strong>（考量班級特殊性、調整進度、增刪補充教材）。</div>
-          <div>• <span class="key-term">課程締造（創生）取向</span> ↔ <strong>行動研究本位</strong>（發現問題、視課程為假設、蒐集證據反思修正、師生共創）。</div>
-        </div>
-
-        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
-          <div class="font-bold text-sky-700 dark:text-sky-300">📌 Banks 多元文化課程四模式（由淺入深）</div>
-          <div>1. <span class="key-term">貢獻模式</span>：英雄與節日（婦女節講女性科學家）。</div>
-          <div>2. <span class="key-term">附加模式</span>：在現有結構外加新單元（歷史加新住民章節）。</div>
-          <div>3. <span class="key-term">轉化模式</span>：結構性變革，從多元族群觀點重構概念。</div>
-          <div>4. <span class="key-term">社會行動模式</span>：培養批判決策力並採取行動（寫信要求媒體修正歧視用語）。</div>
-        </div>
-      </article>
-
-      <!-- 卡片 4-2：課程變革推廣與抗拒解方 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">2. 課程變革推廣 ＆ 化解抗拒三支箭</h3>
-
-        <ul class="list-disc pl-5 space-y-2">
-          <li><strong>三大推廣模式</strong>：<span class="key-term">RDDA 模式</span>（研究發展推廣採用→忠實觀）；<span class="key-term">蘭德變革模式</span>（啟用實施納入→相互調適觀）；<span class="key-term">CBAM 關注本位採用模式</span>（重視教師心理感受，三關注：自我、任務、影響；七層次：未使用到更新）。</li>
-          <li><strong>變革五層次（由淺入深）</strong>：<span class="key-term">取代 → 變更 → 擾亂 → 更改結構 → 價值取向改變</span>。</li>
-        </ul>
-
-        <div class="rounded-xl p-4 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 space-y-2">
-          <div class="font-bold text-sky-800 dark:text-sky-300">🎯 教師抗拒革新萬用解方（三支箭）</div>
-          <div><strong>抗拒兩大主因</strong>：① 工作負荷過重與專業知能焦慮；② 由上而下（Top-down）政策與現場脫節。</div>
-          <div><strong>解決三支箭</strong>：① 培育種子教師與建構<span class="key-term">教師專業學習社群（PLC）</span>；② 建立<span class="key-term">由下而上（Bottom-up）</span>民主參與機制；③ 挹注<span class="key-term">行政支持與實質資源</span>（減授課、研習經費媒材）。</div>
-        </div>
-      </article>
-
-      <!-- 卡片 4-3：六大課程與方案評鑑模式 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">3. 六大課程與方案評鑑模式</h3>
-
-        <div class="space-y-2.5">
-          <div class="theme-subcard rounded-xl p-3.5"><strong>① 目標達成模式（Tyler）</strong>：檢核原先預設目標是否達成。</div>
-          <div class="theme-subcard rounded-xl p-3.5"><strong>② 形成性 vs. 總結性（Scriven）</strong>：<span class="key-term">形成性</span>於實施期間監控與修訂課程；<span class="key-term">總結性</span>於結束後評估整體價值與續辦／廢止。</div>
-          <div class="theme-subcard rounded-xl p-3.5"><strong>③ <span class="key-term">游離目標評鑑</span>（Scriven）</strong>：不受預設目標約束，發掘所有正負面非預期成效（允許納入臨時關注事項）。</div>
-          <div class="theme-subcard rounded-xl p-3.5"><strong>④ <span class="key-term">CIPP 評鑑模式</span>（Stufflebeam，管理取向）</strong>：<strong>C 背景</strong>（需求目標）→ <strong>I 輸入</strong>（資源人力方案，<em>⚠️非形成性評鑑</em>）→ <strong>P 過程</strong>（監控實施動態與困難，對應形成性）→ <strong>P 成果</strong>（最終成效，對應總結性）。</div>
-          <div class="theme-subcard rounded-xl p-3.5"><strong>⑤ <span class="key-term">外貌評鑑模式</span>（Stake）</strong>：先在因素（前）→ 交流／過程因素（中）→ 結果因素（後）。</div>
-          <div class="theme-subcard rounded-xl p-3.5"><strong>⑥ <span class="key-term">差距評鑑模式</span>（Provus）</strong>：比較「標準」與「實際表現」落差（定義→裝配→過程→產出→方案比較）。</div>
-          <div class="theme-subcard rounded-xl p-3.5"><strong>其他取向</strong>：教育鑑賞與批評（專家）、彰權益能（參與者）、抗詰取向、CSEE 後設評鑑（妥適性）。</div>
-        </div>
-
-        <div class="rounded-xl p-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 space-y-1.5">
-          <div class="font-bold text-rose-800 dark:text-rose-300">⚠️ 考場絕對避坑地雷</div>
-          <div>• <strong>❌ 不可用 CIPP 評量學生探究技能！</strong> CIPP 對象是「學校課程方案」。</div>
-          <div>• <strong>✅ 黃金標準工具</strong>：評量學生探究技能應使用<span class="key-term">實作評量（Performance Assessment）</span>搭配<span class="key-term">評分規準（Rubrics）</span>。</div>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== 模組五：素養評量、AI 創用與申論萬用模板 ==================== -->
-    <section data-module="mod5" class="module-section space-y-5">
-      <div class="flex items-center gap-3 pb-1 border-b-2 border-sky-600/30">
-        <span class="px-3 py-1 rounded-xl bg-sky-700 text-white font-bold text-sm">模組五</span>
-        <h2 class="text-xl font-bold">素養評量、AI 創用與申論萬用模板</h2>
-      </div>
-
-      <!-- 卡片 5-1：素養評量、學習歷程與探究 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">1. 素養評量三導向 ＆ 高中學習歷程規範</h3>
-
-        <p><strong>素養導向教學四原則</strong>：整合知能態、情境脈絡化、強調歷程方法策略、活用實踐與真實表現。</p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold text-sky-700 dark:text-sky-300"><span class="key-term">AoL</span> 學習結果的評量</div>
-            <p class="mt-1">教師主導、總結性，給予學期成績。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold text-sky-700 dark:text-sky-300"><span class="key-term">AfL</span> 促進學習的評量</div>
-            <p class="mt-1">師生主導、形成性，即時診斷與修正教學。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold text-sky-700 dark:text-sky-300"><span class="key-term">AaL</span> 評量即學習</div>
-            <p class="mt-1"><strong>學生主導</strong>，用自評規準、省思札記培養後設認知與 SRL。</p>
-          </div>
-        </div>
-
-        <div class="theme-subcard rounded-xl p-4 space-y-1.5">
-          <div class="font-bold text-sky-700 dark:text-sky-300">📌 高中學習歷程檔案必考數字</div>
-          <div>• <strong>基本資料與修課紀錄</strong>：校務系統自動帶入。</div>
-          <div>• <strong>課程學習成果</strong>：課堂產出、<span class="key-term">須教師認證</span>（每學期上傳上限 <strong>6 件</strong>，每學年勾傳 <strong>6 件</strong>；最重百字反思簡述）。</div>
-          <div>• <strong>多元表現</strong>：課外自主學習、社團志工、<span class="key-term">免教師認證</span>（每學年上傳上限 <strong>30 件</strong>，勾傳 <strong>10 件</strong>）。</div>
-          <div>• <strong>學習歷程自述</strong>：升學統整反思、就讀動機與未來計畫。</div>
-        </div>
-
-        <p><strong>探究教學四層次光譜</strong>：確認型 → 結構式 → <span class="key-term">引導式</span>（教師出題、學生自訂方法）→ <span class="key-term">開放式</span>（完全自主）。</p>
-      </article>
-
-      <!-- 卡片 5-2：生成式 AI 創用四階段 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
-        <h3 class="text-lg font-bold theme-accent">2. 生成式 AI（AIGC）創用四階段</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold">1. 輸入端：<span class="key-term">提示詞工程</span></div>
-            <p class="mt-1">杜威反省思維：精準提問、結構化下達條件，避免盲目索取答案。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold">2. 檢驗端：<span class="key-term">批判驗證</span></div>
-            <p class="mt-1">後設認知監控：查核 AI <strong>幻覺、邏輯謬誤與偏見</strong>，落實事實查證。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold">3. 修正端：<span class="key-term">人機協作除錯</span></div>
-            <p class="mt-1">鷹架逐步退場：採 <span class="key-term">Think-First 策略</span>（先獨立思考再 AI 協作）。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold">4. 輸出端：<span class="key-term">歷程與倫理評量</span></div>
-            <p class="mt-1">自我調整學習（SRL）：檢核提問單、修訂理由與著作權引用標註。</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- 卡片 5-3：四大申論萬用模板 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">3. 考場直接套用的四大申論模板</h3>
-
-        <div class="space-y-3.5">
-          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
-            <div class="font-bold text-sky-700 dark:text-sky-300">📝 模板 1：定期評量結果運用矩陣（115 教檢實戰）</div>
-            <div>• <strong>對教師教學</strong>：① 試題答錯率與誘答選項分析（抓高頻迷思補救）；② 異質分組與差異化教學（同儕鷹架）。</div>
-            <div>• <strong>對學生學習</strong>：① 認知面：錯題本診斷分析、調整讀書策略（後設認知）；② 情意面：<span class="key-term">自我參照</span>對比歷次進步，提升自我效能防習得無助。</div>
-          </div>
-
-          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
-            <div class="font-bold text-sky-700 dark:text-sky-300">📝 模板 2：跨領域統整 ＆ 雙師協作 PLC 三階段</div>
-            <div>• <strong>課程與教法</strong>：以<span class="key-term">大概念</span>串聯真實議題，首選<span class="key-term">專題導向學習（PBL）</span>兼顧深度理解與實作興趣。</div>
-            <div>• <strong>PLC 三階段</strong>：<span class="key-term">期初雙師共備</span>（對齊目標與任務）→ <span class="key-term">期中協同教學與觀課</span>（同儕鷹架）→ <span class="key-term">期末共評 Rubrics 與議課修正</span>。</div>
-          </div>
-
-          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
-            <div class="font-bold text-sky-700 dark:text-sky-300">📝 模板 3：教案「教學研究分析」與四元素</div>
-            <div>• <strong>教材內容分析</strong>：適切與可行性、順序性、繼續性與挑戰性、統整性。</div>
-            <div>• <strong>學生特質分析</strong>：<span class="key-term">起點行為與先備知識</span>、身心認知發展、學習風格、學習動機與態度。</div>
-            <div>• <strong>教案四元素</strong>：學生起點行為（定位 ZPD）、教學策略與流程（引起動機／發展／綜合）、學習評量（落實 AfL）、教學資源與媒體（雙重編碼減負荷）。</div>
-          </div>
-
-          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
-            <div class="font-bold text-sky-700 dark:text-sky-300">📝 模板 4：開學給家長的一封信（三段式結構）</div>
-            <div>• <strong>理念</strong>：人本主義、安全溫暖民主班級，引導自律與自我實現。</div>
-            <div>• <strong>具體做法</strong>：① 規律作息；② 作業未交採<span class="key-term">邏輯後果</span>並給一週補交彌補機會（80% 登錄）；③ 課堂干擾引導至<span class="key-term">自主靜心反思區</span>。</div>
-            <div>• <strong>親師互動</strong>：日常以家庭聯絡簿交流＋訂定每日固定專業諮詢電話時段。</div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- 搜尋無結果提示 -->
-    <div id="empty-state" class="hidden text-center py-12 theme-card rounded-2xl">
-      <p class="text-lg font-bold">🔍 找不到相關重點</p>
-      <p class="text-sm theme-text-muted mt-1">試試看輸入其他關鍵字，或點此清除搜尋。</p>
-      <button onclick="clearSearch()" class="mt-4 px-5 py-2.5 rounded-xl bg-sky-700 text-white text-sm font-bold">顯示全部重點</button>
     </div>
 
-  </main>
+    <!-- 全域提示訊息 Toast（取代 alert） -->
+    <div id="toast-box" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 text-sm font-medium">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
+            <span id="toast-message">訊息提示</span>
+        </div>
+    </div>
 
-  <!-- 懸浮回到頂部按鈕 -->
-  <button
-    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
-    id="btn-top"
-    class="hidden fixed bottom-6 right-5 z-40 w-12 h-12 rounded-full bg-sky-700 text-white shadow-lg flex items-center justify-center text-lg font-bold active:scale-95 transition"
-    aria-label="回到頂部"
-  >
-    ↑
-  </button>
+    <!-- 自訂確認視窗 Modal（取代 confirm） -->
+    <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                <span id="modal-title">確認操作</span>
+            </h3>
+            <p id="modal-desc" class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
+                確定要還原成系統預設的筆記內容嗎？您先前在雲端修改的內容將會被覆蓋。
+            </p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200 transition">
+                    取消
+                </button>
+                <button id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 text-white hover:bg-rose-700 transition">
+                    確定還原
+                </button>
+            </div>
+        </div>
+    </div>
 
-  <script>
-    // 頁面狀態變數
-    let currentModule = 'all';
-    let isDarkMode = false;
-    let isMemoryMode = false;
-    let allRevealed = false;
+    <!-- 主內容區：左側快速目錄導覽 + 右側五大模組筆記 -->
+    <div id="main-layout" class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col lg:flex-row gap-8">
+        
+        <!-- 左側固定目錄導覽（桌面版側邊欄，手機版頂部膠囊選單，列印時隱藏） -->
+        <aside class="no-print lg:w-64 shrink-0">
+            <div class="lg:sticky lg:top-24 bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3 px-2 flex items-center justify-between">
+                    <span>五大核心模組導覽</span>
+                    <i class="fa-solid fa-sitemap"></i>
+                </div>
+                <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0" id="module-nav">
+                    <a href="#module-1" class="nav-link shrink-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-slate-700 transition">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300 flex items-center justify-center text-xs font-bold">1</span>
+                        <span>108課綱與行政運作</span>
+                    </a>
+                    <a href="#module-2" class="nav-link shrink-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-slate-700 transition">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300 flex items-center justify-center text-xs font-bold">2</span>
+                        <span>定義層次與理論取向</span>
+                    </a>
+                    <a href="#module-3" class="nav-link shrink-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-slate-700 transition">
+                        <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300 flex items-center justify-center text-xs font-bold">3</span>
+                        <span>課程發展模式光譜</span>
+                    </a>
+                    <a href="#module-4" class="nav-link shrink-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-slate-700 transition">
+                        <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300 flex items-center justify-center text-xs font-bold">4</span>
+                        <span>目標選擇組織與實施</span>
+                    </a>
+                    <a href="#module-5" class="nav-link shrink-0 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-slate-700 transition">
+                        <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-300 flex items-center justify-center text-xs font-bold">5</span>
+                        <span>方案評鑑評量與AI實務</span>
+                    </a>
+                </nav>
 
-    // 1. 動態調整基礎字體大小（預設 18px，與全站共用設定）
-    function setFontSize(sizePx) {
-      document.documentElement.style.fontSize = sizePx + 'px';
-      try {
-        localStorage.setItem('edPsychFontSize', sizePx);
-      } catch (e) {}
+                <!-- 搜尋過濾框 -->
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 hidden lg:block">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-input" placeholder="快速搜尋關鍵字..." 
+                               class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+            </div>
+        </aside>
 
-      [16, 18, 21, 24].forEach((sz) => {
-        const btn = document.getElementById('btn-font-' + sz);
-        if (!btn) return;
-        if (sz === sizePx) {
-          btn.classList.add('bg-sky-700', 'text-white');
-          btn.classList.remove('theme-text-muted');
-        } else {
-          btn.classList.remove('bg-sky-700', 'text-white');
-          btn.classList.add('theme-text-muted');
+        <!-- 右側主筆記內容區（此區塊內容會與雲端 Firestore 雙向同步） -->
+        <main id="notes-container" class="flex-1 min-w-0 space-y-8 pb-16">
+            <!-- 內容將由 JavaScript 初始化並從雲端同步載入 -->
+        </main>
+    </div>
+
+    <!-- 預設筆記資料模板（包含完整五大模組與所有細節） -->
+    <template id="default-notes-template">
+        
+        <!-- ==================== 模組一 ==================== -->
+        <section id="module-1" class="module-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-200 dark:border-slate-700">
+                <span class="px-3 py-1 rounded-xl bg-indigo-100 text-indigo-800 dark:bg-indigo-900/70 dark:text-indigo-200 font-bold text-sm">模組一</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white editable-section">108 課綱總體架構與學校行政運作</h2>
+            </div>
+
+            <div class="space-y-6 editable-section">
+                <div>
+                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-compass"></i> 1. 核心理念與架構（官方關鍵字）
+                    </h3>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>一個核心願景：</strong>成就每一個孩子——<span class="cloze font-bold text-indigo-600 dark:text-indigo-300">適性揚才、終身學習</span>。</li>
+                        <li><strong>三大基本理念：</strong><span class="cloze font-bold text-indigo-600 dark:text-indigo-300">自發、互動、共好</span>（口訣：自動好）。</li>
+                        <li><strong>四大總體目標：</strong>① 啟發生命潛能、② 陶冶生活知能、③ 促進生涯發展、④ 涵育公民責任。</li>
+                        <li><strong>核心素養（三面九項）：</strong>指一個人為適應現在生活及面對未來挑戰，所應具備之<span class="cloze font-bold">知識、能力與態度</span>（三維合一），關注與生活的結合及實踐力行：
+                            <ul class="list-circle pl-6 mt-1 space-y-1 text-slate-700 dark:text-slate-300">
+                                <li><strong>自主行動：</strong>身心素養與自我精進、系統思考與問題解決、規劃執行與創新應用。</li>
+                                <li><strong>溝通互動：</strong>符號運用與溝通表達、科技資訊與媒體素養、藝術涵養與美感素養。</li>
+                                <li><strong>社會參與：</strong>人際關係與團隊合作、道德實踐與公民意識、多元文化與國際理解。</li>
+                            </ul>
+                        </li>
+                        <li><strong>課程發展四階段：</strong>目標（聚焦核心素養與真實實踐） ➔ 選擇（結合真實情境與 <span class="cloze font-bold">19 項重大議題</span>融入） ➔ 組織（推動跨領域統整與校本課程） ➔ 評鑑（強調多元評量與促進教與學）。</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group"></i> 2. 課程類型與節數規範（國中小 vs. 高中）
+                    </h3>
+                    <div class="note-table-wrapper">
+                        <table class="note-table">
+                            <thead>
+                                <tr>
+                                    <th class="w-1/5">比較維度</th>
+                                    <th class="w-2/5">國中小階段</th>
+                                    <th class="w-2/5">高級中等學校階段</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-bold">部定課程</td>
+                                    <td><strong>領域學習課程</strong>（國家統一規劃，奠定基本學力）。</td>
+                                    <td><strong>部定必修</strong>（奠定基本學力）。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">校訂課程</td>
+                                    <td><strong>彈性學習課程</strong>（包含四大類）：<br>1. 統整性主題/專題/議題探究課程<br>2. 社團活動與技藝課程<br>3. 特殊需求領域課程<br>4. 其他類（本土語文、服務學習、學習扶助）</td>
+                                    <td>校訂必修、多元選修、加深加廣選修、<strong>彈性學習時間</strong>（自主學習、選手培訓、充實增廣/補強性教學、學校特色活動）。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">團體活動</td>
+                                    <td>融入彈性學習或相關時間規劃（無獨立欄位）。</td>
+                                    <td>班級活動、社團活動、學生自治會活動、學生服務學習活動及週會或講座。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">跨領域上限</td>
+                                    <td>跨領域統整課程最多佔領域學習課程總節數 <span class="cloze font-bold text-rose-600 dark:text-rose-400">五分之一（1/5）</span>。</td>
+                                    <td>依各群科與校訂規劃實施。</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-sm">
+                        <strong><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> 考題陷阱辨析：</strong>九年一貫時期稱為「彈性學習節數」，108 課綱在國中小已正名為正式的<strong>「彈性學習課程」</strong>。
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-users-gear"></i> 3. 課發會職權與高中學習歷程檔案規範
+                    </h3>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>學校課程發展委員會（課發會）：</strong>
+                            <ul class="list-circle pl-6 mt-1 space-y-1">
+                                <li><strong>成員組成：</strong>學校行政人員、年級及各領域教師、教師組織代表、學生家長委員會代表。（<strong>高中強制納入：</strong>專家學者代表；依《高級中等教育法》，涉及影響學生畢業條件等會議時，應有經選舉產生的<strong>學生代表</strong>出席）。</li>
+                                <li><strong>決議門檻：</strong>學校總體課程計畫須 <span class="cloze font-bold">2/3 以上</span>委員出席，出席委員 <span class="cloze font-bold">1/2 以上</span>通過，始得陳報主管機關。</li>
+                                <li><strong>四大職權：</strong>① 審議課程計畫、② 發展學校本位課程、③ 進行課程評鑑、④ 審查<strong>全年級或全校且全學期</strong>使用之自編教材。</li>
+                            </ul>
+                        </li>
+                        <li><strong>高中學生學習歷程檔案規範：</strong>
+                            <ul class="list-circle pl-6 mt-1 space-y-1">
+                                <li><strong>基本資料與修課紀錄：</strong>學校校務系統自動匯入（學業、出缺席、幹部或小老師）。</li>
+                                <li><strong>課程學習成果（最核心）：</strong>必須為課堂產出＋<span class="cloze font-bold">須任課教師認證</span>＋歷程紀錄與反思（百字簡述：說明動機、困難解決策略與成長啟發）。每學期至多上傳 <strong>6</strong> 件，每學年至多勾傳 <strong>6</strong> 件。</li>
+                                <li><strong>多元表現：</strong>課外自主探索＋<span class="cloze font-bold">無須教師認證</span>（包含自主學習計畫成果、社團、志工、競賽、APCS 檢定證照等）。每學年上傳上限 <strong>30</strong> 件，勾傳上限 <strong>10</strong> 件。</li>
+                                <li><strong>學習歷程自述：</strong>升學時撰寫包含「學習反思」、「就讀動機」與「未來學習計畫」之總整心得。</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 模組二 ==================== -->
+        <section id="module-2" class="module-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-200 dark:border-slate-700">
+                <span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 dark:bg-emerald-900/70 dark:text-emerald-200 font-bold text-sm">模組二</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white editable-section">課程定義、層次模型與設計理論取向</h2>
+            </div>
+
+            <div class="space-y-6 editable-section">
+                <div>
+                    <h3 class="text-lg font-bold text-emerald-700 dark:text-emerald-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-stairs"></i> 1. 課程五定義與層次模型對照
+                    </h3>
+                    <p class="mb-3"><strong>課程五定義：</strong>課程即<strong>科目</strong>（傳統知識）、<strong>目標</strong>（預期結果）、<strong>計畫</strong>（教學藍圖）、<strong>經驗</strong>（學生實際感受）、<strong>研究假設</strong>（Stenhouse 歷程觀，教師在現場驗證）。</p>
+                    
+                    <div class="note-table-wrapper">
+                        <table class="note-table">
+                            <thead>
+                                <tr>
+                                    <th>教育層次</th>
+                                    <th>Goodlad 五層次</th>
+                                    <th>Glatthorn 六分類</th>
+                                    <th>核心意涵與教學實例</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-bold">社會/理想</td>
+                                    <td>理想課程 (Ideal)</td>
+                                    <td>建議的課程 (Recommended)</td>
+                                    <td>學者專家、研究機構提出之理念或課綱草案。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">機構/政府</td>
+                                    <td>正式課程 (Formal)</td>
+                                    <td>書面課程 (Written)</td>
+                                    <td>教育部正式頒布之 108 課綱、審定本教科書。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">學校支援</td>
+                                    <td>—</td>
+                                    <td><span class="cloze font-bold">支持課程 (Supported)</span></td>
+                                    <td>時間分配、師資編制、電腦教室硬體設備與經費。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">教學（主觀）</td>
+                                    <td><span class="cloze font-bold">知覺課程 (Perceived)</span></td>
+                                    <td>—</td>
+                                    <td>教師對課綱的個人解讀與心智轉換。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">教學（客觀）</td>
+                                    <td>運作課程 (Operational)</td>
+                                    <td>施教課程 (Taught)</td>
+                                    <td>教師在教室裡實際進行的講述、活動與互動。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">評量層面</td>
+                                    <td>—</td>
+                                    <td><span class="cloze font-bold">施測課程 (Tested)</span></td>
+                                    <td>段考考卷、實作評量規準所檢核的內容。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">學生獲取</td>
+                                    <td>經驗課程 (Experienced)</td>
+                                    <td>習得課程 (Learned)</td>
+                                    <td>學生實際內化、帶得走的知識、技能與態度。</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <ul class="list-disc pl-6 space-y-1.5 mt-3">
+                        <li><strong>潛在課程 (Hidden)：</strong>非預期、無形中透過校園文化、班規、師生互動習得的價值與態度。</li>
+                        <li><strong>懸缺/空無課程 (Null Curriculum, <span class="cloze font-bold">Eisner 艾斯納</span>)：</strong>學校<strong>應該教卻刻意不教</strong>的內容（因特定價值判斷、意識形態或時數限制而被忽略排除，如被教科書節略的歷史事實）。</li>
+                        <li><strong>空白課程：</strong>課表中刻意留白、無固定進度，供學生自由探索或沉澱的時間（如自主學習時間）。</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold text-emerald-700 dark:text-emerald-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-shapes"></i> 2. 課程設計理論取向與多元文化模式
+                    </h3>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>學科取向：</strong>文化遺產的傳承與精煉（代表：永恆主義、精粹主義）。</li>
+                        <li><strong>學生取向：</strong>重視個人經驗與內在自我實現（代表：進步主義、經驗/實驗主義、存在主義、人本主義）。</li>
+                        <li><strong>社會取向：</strong>分為<strong>社會適應</strong>（配合現有社會需求）與<strong>社會重建取向</strong>（以新聞時事與社會衝突為核心，培養學生<span class="cloze font-bold">批判意識</span>與多重觀點，透過民主對話與<strong>社會行動</strong>改革社會）。</li>
+                        <li><strong>其他多元取向與整合應用：</strong>認知取向（思維結構）、科技取向（系統效率）、人文主義、教師即研究者，以及實務現場折衷融合各理論的<strong>「擇宜藝術」</strong>（Schwab）。</li>
+                        <li><strong>Banks 多元文化課程四模式（由淺入深）：</strong>
+                            <ol class="list-decimal pl-6 mt-1 space-y-1">
+                                <li><strong>貢獻模式：</strong>英雄與節日取向，不改原課程結構（如婦女節講女性科學家故事）。</li>
+                                <li><strong>附加模式：</strong>在現有結構外掛單元或書籍（如歷史課加入新住民章節）。</li>
+                                <li><strong>轉化模式：</strong>結構性變革，從不同族群觀點重構核心概念（如多元史觀重新詮釋台灣史）。</li>
+                                <li><strong>社會行動模式：</strong>最高層次，培養批判決策力並採取實際行動（如寫信要求媒體修正歧視用語）。</li>
+                            </ol>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 模組三 ==================== -->
+        <section id="module-3" class="module-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-200 dark:border-slate-700">
+                <span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-900/70 dark:text-amber-200 font-bold text-sm">模組三</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white editable-section">課程發展模式光譜（經典與現代）</h2>
+            </div>
+
+            <div class="space-y-6 editable-section">
+                <div>
+                    <h3 class="text-lg font-bold text-amber-700 dark:text-amber-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project"></i> 1. 經典四大課程發展模式比較
+                    </h3>
+                    <div class="note-table-wrapper">
+                        <table class="note-table">
+                            <thead>
+                                <tr>
+                                    <th class="w-1/6">比較向度</th>
+                                    <th class="w-1/5">目標模式 (Objective)</th>
+                                    <th class="w-1/5">歷程模式 (Process)</th>
+                                    <th class="w-1/5">情境模式 (Situational)</th>
+                                    <th class="w-1/5">寫實/自然模式 (Naturalistic)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-bold">代表人物</td>
+                                    <td>Tyler, Bobbitt, Taba</td>
+                                    <td>Stenhouse, Bruner</td>
+                                    <td>Skilbeck, Lawton</td>
+                                    <td><span class="cloze font-bold">Walker (華克)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">本質取向</td>
+                                    <td>技術—科學取向（工具理性、重視效率與產出）</td>
+                                    <td>非技術取向（重視藝術、程序原則與探究）</td>
+                                    <td>技術取向（重視環境評估與需求分析）</td>
+                                    <td>價值取向（關注<strong>實然面</strong>「實際做了什麼」，非應然面）</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">認識論基礎</td>
+                                    <td>行為主義心理學</td>
+                                    <td>認知心理學、後現代主義</td>
+                                    <td>系統思考、多元文化觀</td>
+                                    <td>協商互動、政治角力</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">設計邏輯與步驟</td>
+                                    <td>線性封閉：<br>確定目標 ➔ 選擇經驗 ➔ 組織經驗 ➔ 評鑑結果</td>
+                                    <td>開放系統（非直線）：<br>不預定行為目標，鼓勵探究爭議性社會議題</td>
+                                    <td>校本課程核心（5步驟）：<br>情境分析(SWOT) ➔ 擬定目標 ➔ 方案設計 ➔ 解釋與實施 ➔ 評估與評鑑（口訣：<span class="cloze font-bold">情標案釋控</span>）</td>
+                                    <td>非線性三階段：<br>1. <span class="cloze font-bold">立場 (Platform)</span><br>2. <span class="cloze font-bold">慎思 (Deliberation)</span><br>3. <span class="cloze font-bold">設計 (Design)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">師生角色</td>
+                                    <td>師：施教者、執行工人<br>生：受教者、待加工產品</td>
+                                    <td>師：引導者、教學研究者<br>生：主動探究者、建構者</td>
+                                    <td>師：課程設計者、行動研究者<br>生：學習經營者</td>
+                                    <td>教師、家長、專家等利益團體構成「課程集體」折衝妥協</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">優點與弊端</td>
+                                    <td>優：邏輯科學、易管理<br>弊：忽視內在情意價值</td>
+                                    <td>優：尊重主體、教學相長<br>弊：高度仰賴教師素質</td>
+                                    <td>優：因地制宜、具系統觀<br>弊：易生權力衝突</td>
+                                    <td>優：貼近真實決策現場<br>弊：缺乏標準化流程</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">
+                        <strong>※ Tyler 目標篩選機制：</strong>三大來源（學習者需求與興趣、當代社會生活需求、學科專家建議） ➔ 經過<strong>雙重濾網</strong>（<span class="cloze font-bold">教育哲學</span>、<span class="cloze font-bold">學習心理學</span>）過濾形成具體目標。
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold text-amber-700 dark:text-amber-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-rocket"></i> 2. 現代素養導向與理解設計模式
+                    </h3>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>逆向課程設計 (UbD, Wiggins & McTighe)：</strong>
+                            <br>強調<strong>「以終為始」</strong>，以具備抽象性且可跨情境遷移的<strong>「大概念 (Big Ideas)」</strong>為核心。順序必考：
+                            <span class="cloze font-bold text-amber-700 dark:text-amber-300">① 確定預期學習結果（目標） ➔ ② 決定可接受的評量證據（評量設計） ➔ ③ 規劃教學活動與學習經驗</span>。
+                        </li>
+                        <li><strong>概念為本課程設計 (Erickson 埃里克森)：</strong>
+                            <br>主張「超越事實、邁向理解」。以零碎具體的<strong>事實性知識 (Facts)</strong> 為載體，引導學生向上攀升至抽象的<strong>概念 (Concepts)</strong> 與跨時空適用的<strong>通則 (Generalizations)</strong>。
+                        </li>
+                        <li><strong>設計思考課程發展模式 (Design Thinking)：</strong>
+                            <br>以學生為中心五步驟：<span class="cloze font-bold">同理 (Empathize)</span> 感知需求 ➔ <span class="cloze font-bold">定義 (Define)</span> 核心問題 ➔ <span class="cloze font-bold">發想 (Ideate)</span> 多元策略 ➔ <span class="cloze font-bold">原型 (Prototype)</span> 教案與學習單草案 ➔ <span class="cloze font-bold">測試 (Test)</span> 試教與迭代修正。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 模組四 ==================== -->
+        <section id="module-4" class="module-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-200 dark:border-slate-700">
+                <span class="px-3 py-1 rounded-xl bg-purple-100 text-purple-800 dark:bg-purple-900/70 dark:text-purple-200 font-bold text-sm">模組四</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white editable-section">目標敘寫、課程組織統整與實施變革</h2>
+            </div>
+
+            <div class="space-y-6 editable-section">
+                <div>
+                    <h3 class="text-lg font-bold text-purple-700 dark:text-purple-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-bullseye"></i> 1. 課程目標敘寫與三大領域分類
+                    </h3>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>敘寫公式：</strong>12年國教採「學習表現（<strong>動詞</strong>）＋學習內容（<strong>名詞</strong>）」；具體行為目標採 <strong>ABCD 法</strong>（Audience 對象、Behavior 行為、Condition 條件、Degree 標準）；<strong>表意目標 (Eisner)</strong> 則不設標準答案，僅描述學生將參與的教育性經驗情境。</li>
+                        <li><strong>三大領域層次與高頻考題對照：</strong>
+                            <ul class="list-circle pl-6 mt-1 space-y-1">
+                                <li><strong>認知領域 (Bloom 修正版)：</strong>記憶 ➔ <strong>理解</strong>（如將系統登入流程圖轉譯為文字說明）➔ <strong>應用</strong>（如將流程圖寫成 Scratch 條件判斷積木程式）➔ 分析 ➔ 評鑑 ➔ 創造。</li>
+                                <li><strong>技能領域 (Simpson)：</strong>知覺 ➔ 準備 ➔ 練習 ➔ 機械動作 ➔ 複雜反應 ➔ <span class="cloze font-bold">適應</span>（如網球戶外對打能依情境調整抽球手法）➔ 創造。</li>
+                                <li><strong>情意領域 (Krathwohl)：</strong>接受 ➔ 反應 ➔ <span class="cloze font-bold">價值判斷</span>（如思辨年輕人坐付費座位是否該讓座給長者）➔ 組織 ➔ 性格形成。</li>
+                            </ul>
+                        </li>
+                        <li><strong>教案「教學研究分析」兩大內涵：</strong>① <strong>教材內容分析</strong>（適切性與可行性、順序性、繼續性與挑戰性、統整性）；② <strong>學生特質分析</strong>（起點行為與先備知識、身心認知發展、學習風格、學習動機與態度）。</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold text-purple-700 dark:text-purple-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-puzzle-piece"></i> 2. 課程組織五大原則與統整光譜
+                    </h3>
+                    <ul class="list-disc pl-6 space-y-1.5 mb-3">
+                        <li><strong>五大組織原則：</strong>① <strong>繼續性</strong>（垂直縱向重複出現，溫故）、② <strong>順序性/程序性</strong>（垂直縱向由簡入繁加深加廣，溫故及知新；<em>Bruner 螺旋式課程＝繼續性＋順序性</em>）、③ <strong>統整性</strong>（水平橫向跨領域關聯）、④ <strong>銜接性</strong>（兼顧垂直先後與水平關聯）、⑤ <strong>均衡性</strong>（各主題或科目比例分配得宜）。</li>
+                        <li><strong>排列邏輯：</strong>心理組織（依學生興趣經驗） vs. 論理組織（依學科邏輯）；探究關聯順序（專家發現知識順序） vs. <strong>利用關聯順序</strong>（現實生活實際運用知識的操作步驟）。</li>
+                    </ul>
+
+                    <div class="note-table-wrapper">
+                        <table class="note-table">
+                            <thead>
+                                <tr>
+                                    <th class="w-1/5">統整型態</th>
+                                    <th class="w-1/5">學科界線狀態</th>
+                                    <th class="w-3/10">核心運作特徵與口訣</th>
+                                    <th class="w-3/10">實務案例對照</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-bold">多學科 (Multidisciplinary)</td>
+                                    <td>界線分明，維持獨立</td>
+                                    <td><strong>拼圖式：</strong>各科維持獨立，同一時期教同一大主題（統整度最低）。</td>
+                                    <td>主題「唐朝」：國文課教唐詩、歷史課教唐史，各教各的。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">科際整合 (Interdisciplinary)</td>
+                                    <td>打破藩籬，跨界結盟</td>
+                                    <td><strong>概念透鏡＋導引問題：</strong>各科分工協作解決核心任務，學科間產生實質交集。</td>
+                                    <td>主題「社區文史」：歷史訪耆老、地理與商科分析聚落與商業發展。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">超學科 (Transdisciplinary)</td>
+                                    <td>完全消解，無學科標籤</td>
+                                    <td><strong>真實生活問題導向：</strong>忘記學科標籤，師生專注解決真實世界任務（如 SDGs、PBL）。</td>
+                                    <td>主題「2萬元打造家族輕旅行」或「探究社群媒體亂象」。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">廣域 / 融合課程</td>
+                                    <td>合併相近 / 徹底融合</td>
+                                    <td><strong>廣域：</strong>相近科目合成大領域（史地公＝社會）。<br><strong>融合：</strong>徹底打碎成新科目（音樂＋體育＝唱遊）。</td>
+                                    <td>108課綱自然與社會領域（廣域）；生化、唱遊（融合）。</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold text-purple-700 dark:text-purple-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-spin"></i> 3. 課程實施取向、變革模式與批判觀點
+                    </h3>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>課程實施三大取向與校本課程對應：</strong>
+                            <ul class="list-circle pl-6 mt-1 space-y-1">
+                                <li><strong>忠實取向 ➔ 國家政策本位課程：</strong>按表操課執行官方課綱（對應 <strong>R-D-D-A 模式</strong>：研究-發展-推廣-採用）。</li>
+                                <li><strong>相互調適取向 ➔ 教師教學本位課程：</strong>考量班級特殊性與在地情境雙向微調（對應 <strong>蘭德變革模式</strong>：啟用➔實施➔納入）。</li>
+                                <li><strong>課程締造取向 ➔ 行動研究本位課程：</strong>發現教學問題，將課程視為暫定假設，透過「計畫-行動-觀察-反思」由師生共同創生。</li>
+                            </ul>
+                        </li>
+                        <li><strong>變革模式與抗拒解方：</strong>
+                            <br><strong>CBAM（關注本位採用模式）</strong>重視教師心理感受，含<strong>三關注</strong>（自我➔任務➔影響）與<strong>七層次</strong>（未使用到更新）。課程變革五層次由淺入深為：<span class="cloze font-bold">取代 ➔ 變更 ➔ 擾亂 ➔ 更改結構 ➔ 價值取向的改變</span>。
+                            <br><strong>教師抗拒革新萬用解方三支箭：</strong>① 建構教師專業學習社群 (PLC) 與種子教師；② 建立「由下而上 (Bottom-up)」民主參與；③ 挹注充足行政與教學資源支持。
+                        </li>
+                        <li><strong>當代後現代與批判教育學：</strong>
+                            <br><strong>後現代課程觀：</strong>李歐塔 (Lyotard) 不信任權威「宏大敘事」；多爾 (Doll) 提出課程 <strong>4R 規準</strong>：<span class="cloze font-bold">豐富性 (Richness)、循環性 (Recursion)、關聯性 (Relations)、嚴密性 (Rigor)</span>。
+                            <br><strong>批判教育學：</strong>弗雷勒 (Freire) 批判「銀行/囤積式教育」，倡導平等對話的<strong>「提問式教育」</strong>；艾波 (Apple) 指出教科書並非中立，而是<strong>文化霸權</strong>與意識形態角力場域。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 模組五 ==================== -->
+        <section id="module-5" class="module-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-200 dark:border-slate-700">
+                <span class="px-3 py-1 rounded-xl bg-rose-100 text-rose-800 dark:bg-rose-900/70 dark:text-rose-200 font-bold text-sm">模組五</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white editable-section">課程方案評鑑、多元學習評量與 AI 創用實務</h2>
+            </div>
+
+            <div class="space-y-6 editable-section">
+                <div>
+                    <h3 class="text-lg font-bold text-rose-700 dark:text-rose-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i> 1. 課程/方案評鑑模式（宏觀檢核課程計畫）
+                    </h3>
+                    <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 text-sm mb-3">
+                        <strong><i class="fa-solid fa-triangle-exclamation text-rose-500 mr-1"></i> 絕對地雷警示：</strong>CIPP 等課程評鑑模式的對象是<strong>「學校課程計畫/方案」</strong>，決不可用來評量「學生個體探究技能」！評量學生探究技能應使用<strong>「實作評量 (Performance Assessment) ＋ 評分規準 (Rubrics)」</strong>。
+                    </div>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>形成性 vs. 總結性評鑑 (Scriven)：</strong>形成性於「實施期間」進行，提供回饋以修訂課程（如入班觀課、單元檢核）；總結性於「實施結束後」進行，判定整體成效作為續辦或廢止之依據（如 PISA 普測）。</li>
+                        <li><strong>游離目標評鑑 / 不受目標約束評鑑 (Scriven)：</strong>評鑑者刻意不受預設目標限制，專注發掘課程實際產生的所有正負面、<strong>非預期成效</strong>，允許納入臨時關注事項。</li>
+                        <li><strong>CIPP 評鑑模式 (Stufflebeam)：</strong>輔助決策四大環節：
+                            <span class="cloze font-bold">C 背景評鑑</span>（評估需求與目標）、<span class="cloze font-bold">I 輸入評鑑</span>（評估所需資源、經費與人力是否齊備——<em>陷阱：檢視資源是否足夠屬 Input，非形成性評鑑</em>）、<span class="cloze font-bold">P 過程評鑑</span>（監控實施動態與困難）、<span class="cloze font-bold">P 成果評鑑</span>（評估最終成效是否符應預期）。
+                        </li>
+                        <li><strong>外貌評鑑模式 (Stake)：</strong>蒐集<strong>先在因素 (Antecedents)</strong>、<strong>交流/過程因素 (Transactions)</strong>、<strong>結果因素 (Outcomes)</strong> 三大時序矩陣資料進行描述與判斷。</li>
+                        <li><strong>差距評鑑模式 (Provus)：</strong>系統化比較「標準」與「實際表現」之落差，分五階段：<span class="cloze font-bold">定義 ➔ 裝配 ➔ 過程 ➔ 產出 ➔ 方案比較</span>。</li>
+                        <li><strong>其他取向與後設評鑑：</strong>專家取向（Eisner 教育鑑賞與批評）、參與者/彰權益能評鑑（Fetterman）、抗詰取向（正反辯論）、感應/回應模式（Stake）、CSEE 後設評鑑（檢核效用性、可行性、<strong>妥適性</strong>、精確性）。</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold text-rose-700 dark:text-rose-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check"></i> 2. 多元學習評量導向與結果運用矩陣
+                    </h3>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>三大評量導向 (Assessment Triangle)：</strong>
+                            <ol class="list-decimal pl-6 mt-1 space-y-1">
+                                <li><strong>學習結果的評量 (AoL)：</strong>教師主導、總結性，用於打學期成績。</li>
+                                <li><strong>促進學習的評量 (AfL)：</strong>師生互動、形成性，診斷迷思概念並即時調整教學。</li>
+                                <li><strong>評量即學習 (AaL)：</strong>學生主體，透過自評規準 (Rubrics)、同儕互評、錯題本培養<strong>後設認知監控</strong>與<strong>自我調整學習 (SRL：前瞻規劃 ➔ 監控執行 ➔ 自我反思與調節)</strong>。</li>
+                            </ol>
+                        </li>
+                        <li><strong>定期評量結果運用矩陣：</strong>
+                            <br><strong>對教師教學：</strong>① 進行試題答錯率與誘答選項分析，歸納高頻迷思概念實施補救教學；② 依表現實施異質分組與差異化鷹架。
+                            <br><strong>對學生學習：</strong>① 認知層面引導建立錯題本調整讀書策略；② 情意層面採<strong>自我參照</strong>（對比個人歷次表現訂定進步目標），提升自我效能感，避免習得無助。
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-bold text-rose-700 dark:text-rose-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-robot"></i> 3. 跨領域 PBL 雙師協作與生成式 AI 創用教學
+                    </h3>
+                    <ul class="list-disc pl-6 space-y-1.5 mb-3">
+                        <li><strong>跨領域統整首選教學法：</strong><strong>專題導向學習 (PBL)</strong>，兼顧「深究學科知識（內容理解）」與「合作產出具體作品（實作興趣）」。</li>
+                        <li><strong>教師專業學習社群 (PLC) 雙師協作三階段：</strong><span class="cloze font-bold">期初雙師共備</span>（對齊目標與任務） ➔ <span class="cloze font-bold">期中協同教學 (Co-teaching) 與觀課</span>（學科師教概念、實作師帶專題） ➔ <span class="cloze font-bold">期末共評議課</span>（共訂 Rubrics 並滾動修訂）。</li>
+                    </ul>
+
+                    <div class="note-table-wrapper">
+                        <table class="note-table">
+                            <thead>
+                                <tr>
+                                    <th class="w-1/5">AI 創用歷程階段</th>
+                                    <th class="w-1/5">學生核心策略</th>
+                                    <th class="w-1/4">對應教育學理依據</th>
+                                    <th class="w-7/20">實務教學重點（數位教學指引 3.0）</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-bold">1. 輸入端：提問與消費</td>
+                                    <td><span class="cloze font-bold">提示詞工程</span> (Prompt Engineering)</td>
+                                    <td>杜威反省性思維（界定問題、提出假設）</td>
+                                    <td>精準提問、結構化下達條件與指令，避免盲目索取現成答案。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">2. 檢驗端：解構與查核</td>
+                                    <td><span class="cloze font-bold">批判驗證</span> (Verification)</td>
+                                    <td>後設認知監控 (Metacognitive Monitoring)</td>
+                                    <td>面對 AI 產出的<strong>幻覺、邏輯謬誤與偏見</strong>進行事實查證 (Fact-Checking)。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">3. 修正端：人機協作除錯</td>
+                                    <td><span class="cloze font-bold">人機協作除錯</span> (Debugging)</td>
+                                    <td>鷹架理論與逐步退場 (Scaffolding & Fading)</td>
+                                    <td>採 <strong>Think-First 策略</strong>（先獨立/同儕思考，後 AI 協作），透過反覆試錯迭代優化。</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-bold">4. 輸出端：產製與傳播</td>
+                                    <td><span class="cloze font-bold">歷程與倫理評量</span> (Assessment)</td>
+                                    <td>自我調整學習 (SRL)（自我監控與反思調整）</td>
+                                    <td>檢核「Prompt 提問單、修訂理由與反思歷程」，並強調引用標註與著作權倫理。</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </template>
+
+    <!-- Firebase 雲端資料庫連線與前端互動邏輯 -->
+    <script type="module">
+        // =========================================================================
+        // 1. 引入 Firebase SDK（支援即時雲端儲存與跨裝置同步）
+        // =========================================================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 2. 全域狀態變數與 DOM 元素參照
+        // =========================================================================
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isEditing = false;
+        let currentFontSize = 16;
+        let lastSavedHTML = "";
+
+        // 取得環境提供的 Firebase 設定與 App ID
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'curriculum-notes-default';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // DOM 元素
+        const notesContainer = document.getElementById('notes-container');
+        const defaultTemplate = document.getElementById('default-notes-template');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const editToggleBtn = document.getElementById('edit-toggle-btn');
+        const editIcon = document.getElementById('edit-icon');
+        const editLabel = document.getElementById('edit-label');
+        const editBanner = document.getElementById('edit-banner');
+        const cancelEditBtn = document.getElementById('cancel-edit-btn');
+        const resetDefaultBtn = document.getElementById('reset-default-btn');
+        const confirmModal = document.getElementById('confirm-modal');
+        const modalCancel = document.getElementById('modal-cancel');
+        const modalConfirm = document.getElementById('modal-confirm');
+
+        // =========================================================================
+        // 3. 工具函式：顯示 Toast 提示訊息（取代 alert）
+        // =========================================================================
+        let toastTimer = null;
+        function showToast(message, type = 'success') {
+            const toastBox = document.getElementById('toast-box');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMessage.textContent = message;
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600';
+            } else if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400 dark:text-rose-600';
+            } else {
+                toastIcon.className = 'fa-solid fa-cloud-arrow-up text-blue-400 dark:text-blue-600';
+            }
+
+            toastBox.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBox.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
         }
-      });
-    }
 
-    // 2. 切換日／夜間護眼模式（與全站共用設定）
-    function toggleDarkMode() {
-      isDarkMode = !isDarkMode;
-      document.body.classList.toggle('dark-mode', isDarkMode);
-      const btn = document.getElementById('btn-dark');
-      btn.textContent = isDarkMode ? '☀️ 日間' : '🌙 夜間';
-      try {
-        localStorage.setItem('edPsychDarkMode', isDarkMode ? '1' : '0');
-      } catch (e) {}
-    }
-
-    // 3. 切換背誦遮罩模式
-    function toggleMemoryMode() {
-      isMemoryMode = !isMemoryMode;
-      allRevealed = false;
-      document.body.classList.toggle('memory-mode', isMemoryMode);
-      document.getElementById('memory-banner').classList.toggle('hidden', !isMemoryMode);
-
-      const btn = document.getElementById('btn-memory');
-      if (isMemoryMode) {
-        btn.textContent = '📖 關閉遮罩';
-        btn.classList.replace('bg-sky-700', 'bg-amber-600');
-        document.querySelectorAll('.key-term').forEach((el) => el.classList.remove('revealed'));
-      } else {
-        btn.textContent = '👁️ 背誦遮罩';
-        btn.classList.replace('bg-amber-600', 'bg-sky-700');
-      }
-    }
-
-    // 一鍵全部翻開／蓋回
-    function revealAllTerms() {
-      allRevealed = !allRevealed;
-      document.querySelectorAll('.key-term').forEach((el) => {
-        el.classList.toggle('revealed', allRevealed);
-      });
-    }
-
-    // 4. 模組篩選切換
-    function selectModule(modId) {
-      currentModule = modId;
-      updateTabStyles();
-      filterContent();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function updateTabStyles() {
-      document.querySelectorAll('.mod-tab').forEach((tab) => {
-        if (tab.dataset.mod === currentModule) {
-          tab.classList.add('bg-sky-700', 'text-white');
-          tab.classList.remove('theme-subcard');
-        } else {
-          tab.classList.remove('bg-sky-700', 'text-white');
-          tab.classList.add('theme-subcard');
+        // 更新頂部雲端連線狀態徽章
+        function updateCloudStatus(state, text) {
+            statusText.textContent = text;
+            statusDot.className = 'w-2 h-2 rounded-full ';
+            if (state === 'connected') {
+                statusDot.className += 'bg-emerald-500';
+            } else if (state === 'syncing') {
+                statusDot.className += 'bg-blue-500 animate-ping';
+            } else if (state === 'offline') {
+                statusDot.className += 'bg-slate-400';
+            } else {
+                statusDot.className += 'bg-amber-400 animate-pulse';
+            }
         }
-      });
-    }
 
-    // 5. 即時搜尋過濾
-    function filterContent() {
-      const input = document.getElementById('search-input');
-      const keyword = input.value.trim().toLowerCase();
-      document.getElementById('btn-clear-search').classList.toggle('hidden', keyword === '');
+        // =========================================================================
+        // 4. 初始化筆記內容與背誦遮罩點擊事件
+        // =========================================================================
+        function loadDefaultNotes() {
+            notesContainer.innerHTML = defaultTemplate.innerHTML;
+            lastSavedHTML = notesContainer.innerHTML;
+            bindClozeEvents();
+        }
 
-      let visibleCardCount = 0;
+        // 為所有 .cloze 關鍵字綁定點擊掀開/遮蓋互動
+        function bindClozeEvents() {
+            const clozeElements = notesContainer.querySelectorAll('.cloze');
+            clozeElements.forEach(el => {
+                el.addEventListener('click', (e) => {
+                    // 編輯模式下不觸發遮罩切換，方便修改文字
+                    if (isEditing) return;
+                    if (document.body.classList.contains('cloze-active')) {
+                        e.stopPropagation();
+                        el.classList.toggle('revealed');
+                    }
+                });
+            });
+        }
 
-      document.querySelectorAll('.module-section').forEach((section) => {
-        const modMatch = currentModule === 'all' || section.dataset.module === currentModule;
-        let sectionHasVisibleCard = false;
+        // =========================================================================
+        // 5. Firebase 雲端驗證與 Firestore 即時資料同步
+        // =========================================================================
+        async function initCloudSync() {
+            // 先載入預設模板確保畫面立即可讀
+            loadDefaultNotes();
 
-        section.querySelectorAll('.study-card').forEach((card) => {
-          const textMatch = keyword === '' || card.textContent.toLowerCase().includes(keyword);
-          const shouldShow = modMatch && textMatch;
-          card.classList.toggle('hidden', !shouldShow);
-          if (shouldShow) {
-            sectionHasVisibleCard = true;
-            visibleCardCount++;
-          }
+            if (!firebaseConfig) {
+                updateCloudStatus('offline', '本機預覽模式');
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // 遵守 RULE 3：優先使用 CustomToken 登入，否則匿名登入
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) return;
+                    currentUser = user;
+                    updateCloudStatus('connected', '雲端已連線');
+
+                    // 遵守 RULE 1：嚴格使用 /artifacts/{appId}/public/data/{collectionName} 路徑
+                    // 使用公開共用筆記文件，方便跨裝置或與他人協作讀取最新修訂版
+                    const noteDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'curriculum_notes', 'master_note');
+
+                    // 監聽雲端文件即時變更
+                    onSnapshot(noteDocRef, (docSnap) => {
+                        if (docSnap.exists()) {
+                            const data = docSnap.data();
+                            // 若使用者目前不在編輯狀態，且雲端內容有更新，則同步渲染至畫面
+                            if (!isEditing && data.htmlContent && data.htmlContent !== notesContainer.innerHTML) {
+                                notesContainer.innerHTML = data.htmlContent;
+                                lastSavedHTML = data.htmlContent;
+                                bindClozeEvents();
+                                updateCloudStatus('connected', '已同步最新雲端筆記');
+                            }
+                        } else {
+                            // 若雲端尚無資料，將預設筆記寫入雲端建立初始基準
+                            saveNotesToCloud(notesContainer.innerHTML, true);
+                        }
+                    }, (error) => {
+                        console.error("雲端監聽錯誤:", error);
+                        updateCloudStatus('offline', '雲端同步受限');
+                    });
+                });
+            } catch (error) {
+                console.error("Firebase 初始化失敗:", error);
+                updateCloudStatus('offline', '離線模式');
+            }
+        }
+
+        // 將修改後的筆記內容寫入雲端 Firestore
+        async function saveNotesToCloud(htmlContent, isInitial = false) {
+            if (!db || !currentUser) {
+                showToast('目前為離線預覽，變更僅保留於當前視窗', 'info');
+                return;
+            }
+
+            updateCloudStatus('syncing', '正在同步至雲端...');
+            try {
+                const noteDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'curriculum_notes', 'master_note');
+                await setDoc(noteDocRef, {
+                    htmlContent: htmlContent,
+                    updatedAt: new Date().toISOString(),
+                    updatedBy: currentUser.uid
+                }, { merge: true });
+
+                lastSavedHTML = htmlContent;
+                updateCloudStatus('connected', '雲端已儲存');
+                if (!isInitial) {
+                    showToast('筆記已成功修改並更新至雲端！', 'success');
+                }
+            } catch (error) {
+                console.error("儲存至雲端失敗:", error);
+                updateCloudStatus('offline', '雲端儲存失敗');
+                showToast('雲端儲存發生錯誤，請稍後再試', 'error');
+            }
+        }
+
+        // =========================================================================
+        // 6. 互動功能事件監聽（修改筆記、夜間模式、字體大小、列印、背誦遮罩、搜尋）
+        // =========================================================================
+
+        // (A) 切換編輯模式與儲存至雲端
+        function toggleEditMode(saveChanges = true) {
+            const editableSections = notesContainer.querySelectorAll('.editable-section');
+
+            if (!isEditing) {
+                // 進入編輯模式
+                isEditing = true;
+                lastSavedHTML = notesContainer.innerHTML;
+                document.body.classList.add('editing-mode');
+                editBanner.classList.remove('hidden');
+
+                editableSections.forEach(sec => {
+                    sec.setAttribute('contenteditable', 'true');
+                });
+
+                editToggleBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                editToggleBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                editIcon.className = 'fa-solid fa-cloud-arrow-up';
+                editLabel.textContent = '儲存並同步雲端';
+                showToast('已進入編輯模式，可直接點擊文字修改', 'info');
+            } else {
+                // 結束編輯模式
+                isEditing = false;
+                document.body.classList.remove('editing-mode');
+                editBanner.classList.add('hidden');
+
+                editableSections.forEach(sec => {
+                    sec.removeAttribute('contenteditable');
+                });
+
+                editToggleBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                editToggleBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                editIcon.className = 'fa-solid fa-pen-to-square';
+                editLabel.textContent = '修改筆記';
+
+                if (saveChanges) {
+                    const updatedHTML = notesContainer.innerHTML;
+                    bindClozeEvents();
+                    saveNotesToCloud(updatedHTML, false);
+                } else {
+                    // 取消變更，還原為編輯前狀態
+                    notesContainer.innerHTML = lastSavedHTML;
+                    bindClozeEvents();
+                    showToast('已取消本次修改', 'info');
+                }
+            }
+        }
+
+        editToggleBtn.addEventListener('click', () => toggleEditMode(true));
+        cancelEditBtn.addEventListener('click', () => toggleEditMode(false));
+
+        // 還原預設筆記確認視窗邏輯
+        resetDefaultBtn.addEventListener('click', () => {
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        });
+        modalCancel.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+        });
+        modalConfirm.addEventListener('click', () => {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+            
+            // 若在編輯中先關閉編輯外框再寫入預設值
+            if (isEditing) {
+                isEditing = false;
+                document.body.classList.remove('editing-mode');
+                editBanner.classList.add('hidden');
+                editToggleBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                editToggleBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                editIcon.className = 'fa-solid fa-pen-to-square';
+                editLabel.textContent = '修改筆記';
+            }
+            loadDefaultNotes();
+            saveNotesToCloud(notesContainer.innerHTML, false);
+            showToast('已還原為系統預設完整筆記並更新雲端', 'success');
         });
 
-        section.classList.toggle('hidden', !sectionHasVisibleCard);
-      });
-
-      document.getElementById('empty-state').classList.toggle('hidden', visibleCardCount > 0);
-    }
-
-    function clearSearch() {
-      document.getElementById('search-input').value = '';
-      filterContent();
-    }
-
-    // 6. 頁面初始化與事件綁定
-    window.addEventListener('DOMContentLoaded', () => {
-      let savedSize = 18;
-      try {
-        const storedSize = parseInt(localStorage.getItem('edPsychFontSize'), 10);
-        if ([16, 18, 21, 24].includes(storedSize)) savedSize = storedSize;
-        if (localStorage.getItem('edPsychDarkMode') === '1') toggleDarkMode();
-      } catch (e) {}
-
-      setFontSize(savedSize);
-      updateTabStyles();
-
-      // 點擊遮罩關鍵字翻開核對
-      document.getElementById('content-root').addEventListener('click', (e) => {
-        if (!isMemoryMode) return;
-        const term = e.target.closest('.key-term');
-        if (term) {
-          term.classList.toggle('revealed');
+        // (B) 夜間模式切換
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        
+        // 偵測系統偏好主題
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+            themeIcon.className = 'fa-solid fa-sun';
         }
-      });
 
-      // 捲動顯示回到頂部按鈕
-      const btnTop = document.getElementById('btn-top');
-      window.addEventListener('scroll', () => {
-        btnTop.classList.toggle('hidden', window.scrollY < 300);
-      });
-    });
-  </script>
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            themeIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            showToast(isDark ? '已切換至夜間護眼模式' : '已切換至日間明亮模式', 'info');
+        });
+
+        // (C) 字體大小調整（13px ~ 24px）
+        const fontDecreaseBtn = document.getElementById('font-decrease');
+        const fontIncreaseBtn = document.getElementById('font-increase');
+        const fontSizeDisplay = document.getElementById('font-size-display');
+
+        function updateFontSize(newSize) {
+            currentFontSize = Math.min(24, Math.max(13, newSize));
+            document.documentElement.style.setProperty('--note-font-size', `${currentFontSize}px`);
+            fontSizeDisplay.textContent = `${currentFontSize}px`;
+        }
+
+        fontDecreaseBtn.addEventListener('click', () => updateFontSize(currentFontSize - 1));
+        fontIncreaseBtn.addEventListener('click', () => updateFontSize(currentFontSize + 1));
+
+        // (D) 背誦遮罩模式切換
+        const toggleClozeBtn = document.getElementById('toggle-cloze-btn');
+        const clozeIcon = document.getElementById('cloze-icon');
+        const clozeLabel = document.getElementById('cloze-label');
+
+        toggleClozeBtn.addEventListener('click', () => {
+            const active = document.body.classList.toggle('cloze-active');
+            // 切換時重置所有已單獨掀開的遮罩
+            notesContainer.querySelectorAll('.cloze.revealed').forEach(el => el.classList.remove('revealed'));
+            
+            if (active) {
+                clozeIcon.className = 'fa-solid fa-eye';
+                clozeLabel.textContent = '顯示全部';
+                showToast('背誦遮罩已開啟！點擊灰色色塊可檢視答案', 'info');
+            } else {
+                clozeIcon.className = 'fa-solid fa-eye-slash';
+                clozeLabel.textContent = '背誦遮罩';
+                showToast('已顯示所有關鍵字', 'info');
+            }
+        });
+
+        // (E) 列印筆記功能
+        document.getElementById('print-btn').addEventListener('click', () => {
+            if (isEditing) {
+                showToast('請先儲存筆記並離開編輯模式再進行列印', 'error');
+                return;
+            }
+            window.print();
+        });
+
+        // (F) 回首頁功能（若無 index.html 或在單頁預覽環境，平滑捲動至頁面最頂端）
+        document.getElementById('home-btn').addEventListener('click', (e) => {
+            // 若當前網址就是預覽 iframe，防止跳轉 404，改為平滑回到頂端並提示
+            if (window.location.protocol === 'about:' || window.location.href.includes('srcdoc')) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                showToast('已回到筆記首頁頂端', 'info');
+            }
+        });
+
+        // (G) 關鍵字即時搜尋過濾
+        const searchInput = document.getElementById('search-input');
+        searchInput.addEventListener('input', (e) => {
+            const keyword = e.target.value.trim().toLowerCase();
+            const cards = notesContainer.querySelectorAll('.module-card');
+            
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (!keyword || text.includes(keyword)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // 啟動應用程式與雲端同步
+        window.addEventListener('DOMContentLoaded', () => {
+            initCloudSync();
+        });
+    </script>
 </body>
 </html>
