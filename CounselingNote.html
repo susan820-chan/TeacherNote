@@ -1,644 +1,1078 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="scroll-smooth">
+<html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>輔導手冊重點｜老花護眼版</title>
-    <!-- 載入適合繁體中文長文閱讀的 Noto Sans TC 字體 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <!-- 載入 Tailwind CSS -->
+    <title>教檢「學生輔導」六大核心模組概念化筆記</title>
+    <!-- 引入 Tailwind CSS 以實現響應式與現代化排版 -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts Noto Sans TC 提升繁體中文閱讀質感 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
     <script>
-        // 設定 Tailwind 字體與自訂護眼色系
+        // 設定 Tailwind 夜間模式為 class 觸發，並定義字體
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Noto Sans TC"', '"Inter"', 'system-ui', 'sans-serif'],
-                    },
-                    colors: {
-                        paper: {
-                            bg: '#FAF7F0',
-                            card: '#FFFFFF',
-                            soft: '#F3EDE0',
-                            border: '#E5DCC8',
-                            ink: '#1F2937',
-                        }
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
-</head>
-<body id="app-body" class="bg-paper-bg text-paper-ink font-sans antialiased leading-relaxed tracking-wide transition-colors duration-300 selection:bg-amber-200 selection:text-gray-900 pb-24">
+    <style>
+        /* 自訂基礎樣式與平滑過渡 */
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
 
-    <!-- 頂部固定護眼控制列：字體大小與模式切換 -->
-    <header id="top-bar" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-paper-border shadow-sm transition-colors duration-300">
-        <div class="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-                <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-amber-600 text-white font-bold text-lg shadow-sm" aria-hidden="true">輔</span>
+        /* 字體大小動態控制變數 */
+        .font-scale-normal { font-size: 16px; line-height: 1.75; }
+        .font-scale-large  { font-size: 18px; line-height: 1.85; }
+        .font-scale-xlarge { font-size: 20px; line-height: 1.95; }
+
+        /* 讓表格內的文字也隨字體大小縮放 */
+        .font-scale-normal table { font-size: 0.92rem; }
+        .font-scale-large table  { font-size: 1.05rem; }
+        .font-scale-xlarge table { font-size: 1.15rem; }
+
+        /* 編輯模式下的可編輯區塊視覺提示 */
+        .editable-active [contenteditable="true"] {
+            outline: 2px dashed #3b82f6;
+            outline-offset: 4px;
+            border-radius: 6px;
+            padding: 4px 8px;
+            background-color: rgba(59, 130, 246, 0.05);
+            transition: all 0.2s;
+        }
+        .dark .editable-active [contenteditable="true"] {
+            outline-color: #60a5fa;
+            background-color: rgba(96, 165, 250, 0.1);
+        }
+
+        /* 列印專用樣式：隱藏導覽列與按鈕，強制白底黑字，最佳化 A4 分頁 */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 12pt !important;
+                line-height: 1.5 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only-block {
+                display: block !important;
+            }
+            .module-card {
+                box-shadow: none !important;
+                border: 1px solid #cccccc !important;
+                break-inside: avoid;
+                margin-bottom: 1.5rem !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+                font-size: 10pt !important;
+            }
+            th, td {
+                border: 1px solid #666666 !important;
+                padding: 6px 8px !important;
+                color: #000000 !important;
+                background-color: transparent !important;
+            }
+            th {
+                background-color: #f0f0f0 !important;
+                font-weight: bold !important;
+            }
+            /* 強制展開所有模組以便一次列印完整筆記（若在首頁按列印） */
+            .print-all-modules .module-section {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- 頂部固定導覽與工具列（列印時隱藏） -->
+    <header class="no-print sticky top-0 z-40 bg-white/90 dark:bg-slate-800/90 backdrop-blur border-b border-slate-200 dark:border-slate-700 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 左側：回首頁與標題 -->
+            <div class="flex items-center gap-3">
+                <button id="btn-home" onclick="navigateTo('home')" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm shadow-sm transition active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    <span>回首頁</span>
+                </button>
                 <div>
-                    <h1 class="font-bold text-base sm:text-lg leading-tight text-gray-900 dark-text">輔導手冊重點</h1>
-                    <p class="text-xs text-gray-600 dark-subtext">CH1–CH10 護眼複習版</p>
+                    <h1 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight">輔導手冊 CH1–CH10 概念化筆記</h1>
+                    <p id="cloud-status" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="status-dot"></span>
+                        <span id="status-text">連線雲端筆記中...</span>
+                    </p>
                 </div>
             </div>
 
-            <!-- 字體大小與護眼主題控制按鈕 -->
-            <div class="flex items-center gap-2">
-                <!-- 字體大小切換組 -->
-                <div class="inline-flex items-center bg-gray-100 rounded-xl p-1 border border-gray-200 dark-control-bg" role="group" aria-label="字體大小設定">
-                    <button type="button" onclick="setFontSize(17, this)" class="font-btn px-3 py-1.5 rounded-lg text-sm font-bold transition-all text-gray-700 hover:bg-white">標準</button>
-                    <button type="button" onclick="setFontSize(19, this)" class="font-btn px-3 py-1.5 rounded-lg text-sm font-bold transition-all bg-amber-600 text-white shadow-sm">放大</button>
-                    <button type="button" onclick="setFontSize(22, this)" class="font-btn px-3 py-1.5 rounded-lg text-sm font-bold transition-all text-gray-700 hover:bg-white">特大</button>
+            <!-- 右側：功能控制群組（字體大小、夜間模式、編輯同步、列印） -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- 字體大小切換 -->
+                <div class="flex items-center bg-slate-100 dark:bg-slate-700 rounded-xl p-1 border border-slate-200 dark:border-slate-600" title="調整閱讀字體大小">
+                    <button onclick="setFontSize('normal')" id="font-normal" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white dark:bg-slate-600 text-indigo-600 dark:text-indigo-300 shadow-sm transition">A</button>
+                    <button onclick="setFontSize('large')" id="font-large" class="px-2.5 py-1 text-sm font-bold rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition">A+</button>
+                    <button onclick="setFontSize('xlarge')" id="font-xlarge" class="px-2.5 py-1 text-base font-bold rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 transition">A++</button>
                 </div>
 
-                <!-- 護眼主題切換按鈕 -->
-                <button type="button" id="theme-toggle-btn" onclick="cycleTheme()" class="px-3 py-2 rounded-xl text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition-all shadow-sm" aria-label="切換護眼主題">
-                    暖黃護眼
+                <!-- 夜間模式切換 -->
+                <button onclick="toggleDarkMode()" id="btn-theme" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-600 transition" title="切換日間/夜間模式">
+                    <!-- 太陽圖示（夜間模式顯示） -->
+                    <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <!-- 月亮圖示（日間模式顯示） -->
+                    <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+
+                <!-- 編輯筆記按鈕 -->
+                <button onclick="toggleEditMode()" id="btn-edit" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm shadow-sm transition active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    <span id="edit-btn-text">修改筆記</span>
+                </button>
+
+                <!-- 還原預設按鈕（僅編輯模式顯示） -->
+                <button onclick="openResetModal()" id="btn-reset" class="hidden flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-medium text-sm transition">
+                    <span>還原預設</span>
+                </button>
+
+                <!-- 列印筆記按鈕 -->
+                <button onclick="printNotes()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-600 dark:hover:bg-slate-500 text-white font-medium text-sm shadow-sm transition active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>列印筆記</span>
                 </button>
             </div>
         </div>
 
-        <!-- 快速單元導覽列 -->
-        <nav class="max-w-3xl mx-auto px-4 pb-2.5 pt-1" aria-label="章節快速導覽">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <a href="#unit-1" class="nav-pill text-center py-2 px-2 rounded-xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-600 hover:text-white transition-colors">一、法規與三級</a>
-                <a href="#unit-2" class="nav-pill text-center py-2 px-2 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-600 hover:text-white transition-colors">二、組織與合作</a>
-                <a href="#unit-3" class="nav-pill text-center py-2 px-2 rounded-xl text-sm font-bold bg-sky-50 text-sky-900 border border-sky-200 hover:bg-sky-600 hover:text-white transition-colors">三、紀錄與轉銜</a>
-                <a href="#unit-4" class="nav-pill text-center py-2 px-2 rounded-xl text-sm font-bold bg-rose-50 text-rose-900 border border-rose-200 hover:bg-rose-600 hover:text-white transition-colors">四、案例與數字</a>
-            </div>
+        <!-- 模組快速切換膠囊導覽列 -->
+        <nav class="max-w-6xl mx-auto px-4 py-2 border-t border-slate-100 dark:border-slate-700/60 overflow-x-auto flex items-center gap-2 no-scrollbar">
+            <button onclick="navigateTo('home')" data-nav="home" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200 transition">總覽首頁</button>
+            <button onclick="navigateTo('mod1')" data-nav="mod1" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300 hover:bg-slate-200 transition">1. 制度演進與法規倫理</button>
+            <button onclick="navigateTo('mod2')" data-nav="mod2" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300 hover:bg-slate-200 transition">2. 組織運作與跨系統協作</button>
+            <button onclick="navigateTo('mod3')" data-nav="mod3" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300 hover:bg-slate-200 transition">3. WISER 三級輔導光譜</button>
+            <button onclick="navigateTo('mod4')" data-nav="mod4" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300 hover:bg-slate-200 transition">4. 生涯與適性輔導脈絡</button>
+            <button onclick="navigateTo('mod5')" data-nav="mod5" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300 hover:bg-slate-200 transition">5. 紀錄規範與效能品保</button>
+            <button onclick="navigateTo('mod6')" data-nav="mod6" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300 hover:bg-slate-200 transition">6. 校園危機與高關懷實務</button>
         </nav>
     </header>
 
-    <!-- 主要閱讀內容區 -->
-    <main class="max-w-3xl mx-auto px-4 pt-6 space-y-10">
-
-        <!-- 閱讀提示卡片 -->
-        <div class="card-surface bg-white rounded-2xl p-5 border-2 border-amber-200 shadow-sm">
-            <p class="font-bold text-amber-900 dark-accent mb-1">💡 手機閱讀小提醒</p>
-            <p class="text-gray-700 dark-subtext text-sm leading-relaxed">
-                上方可隨時切換「<strong>標準 / 放大 / 特大</strong>」字體與「<strong>暖黃護眼 / 清晰白 / 夜間深色</strong>」模式。點擊各單元按鈕可快速跳轉，重點關鍵字皆已加粗標示。
-            </p>
+    <!-- 編輯模式提示橫幅 -->
+    <div id="edit-banner" class="hidden no-print bg-blue-600 text-white text-sm py-2.5 px-4 shadow-inner">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 bg-white/20 rounded text-xs font-bold">編輯模式已開啟</span>
+                <span>點擊下方任意標題、段落、口訣或表格儲存格即可直接修改內容；完成後點擊「儲存並同步雲端」。</span>
+            </div>
+            <button onclick="toggleEditMode()" class="px-3 py-1 bg-white text-blue-700 font-bold rounded-lg text-xs hover:bg-blue-50 transition">完成並儲存</button>
         </div>
+    </div>
 
-        <!-- ========================================================= -->
-        <!-- 單元一：核心法規、發展歷程與三級輔導架構（WISER 2.0） -->
-        <!-- ========================================================= -->
-        <section id="unit-1" class="scroll-mt-36 space-y-6">
-            <div class="flex items-center gap-3 border-b-4 border-amber-500 pb-3">
-                <span class="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white font-black text-base shadow-sm">單元一</span>
-                <h2 class="text-xl sm:text-2xl font-black text-gray-900 dark-text">核心法規、發展歷程與三級輔導</h2>
+    <!-- 主內容區 -->
+    <main id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 font-scale-normal">
+        
+        <!-- ==================== 首頁視圖 ==================== -->
+        <section id="view-home" class="space-y-6">
+            <!-- 首頁歡迎與系統概念總覽卡片 -->
+            <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-3 max-w-2xl">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wider">教師檢定「學生輔導」核心備考架構</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold leading-snug">國民中學學校輔導工作（CH1–CH10）<br>六大概念化複習模組</h2>
+                        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                            打破零散章節記憶，以「法制倫理 → 組織協作 → WISER三級光譜 → 適性生涯 → 紀錄品保 → 高關懷實務」建立完整申論與情境解題體系。
+                        </p>
+                    </div>
+                    <div class="flex flex-col gap-2 shrink-0">
+                        <button onclick="printAllFromHome()" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            <span>一鍵列印全六大模組</span>
+                        </button>
+                        <div id="user-badge" class="text-xs text-indigo-200 text-center bg-black/20 px-3 py-1.5 rounded-lg truncate max-w-[240px]">
+                            雲端同步帳號載入中...
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- 1. 臺灣學校輔導發展六時期 -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border border-paper-border shadow-sm space-y-4">
-                <h3 class="text-lg sm:text-xl font-bold text-amber-900 dark-accent">1. 臺灣學校輔導發展六時期</h3>
-                <div class="bg-amber-50 dark-callout rounded-xl p-4 border-l-4 border-amber-600">
-                    <p class="font-bold text-amber-900 dark-accent">記憶口訣：「萌芽 → 實驗 → 制度 → 全面 → 多元 → 深化」</p>
-                </div>
-
-                <div class="space-y-3">
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-gray-900 dark-text">① 萌芽期（40–50年）</div>
-                        <p class="text-gray-800 dark-subtext mt-1">成立「中國輔導學會」、公布《僑生回國就學及輔導實施辦法》。</p>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-gray-900 dark-text">② 實驗開拓期（51–56年）</div>
-                        <p class="text-gray-800 dark-subtext mt-1">實施輔導實驗方案、師大設輔導組，為九年國教做準備。</p>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-gray-900 dark-text">③ 制度建立期（57–79年）</div>
-                        <p class="text-gray-800 dark-subtext mt-1">實施九年國教、68年《國民教育法》、<span class="bg-amber-200 text-gray-900 font-bold px-1.5 py-0.5 rounded">72年「輔導」正式取代「指導」</span>。</p>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-gray-900 dark-text">④ 全面發展期（80–89年）</div>
-                        <p class="text-gray-800 dark-subtext mt-1">推動「輔導工作六年計畫」、「三合一整合實驗方案」。</p>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-gray-900 dark-text">⑤ 多元發展期（90–100年）</div>
-                        <p class="text-gray-800 dark-subtext mt-1">公布《心理師法》、推動「友善校園」、建立專輔背景制度（ABCD 類）。</p>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-gray-900 dark-text">⑥ 專業深化期（100年以後）</div>
-                        <p class="text-gray-800 dark-subtext mt-1">102年 WISER 模式、<span class="bg-amber-200 text-gray-900 font-bold px-1.5 py-0.5 rounded">103年《學生輔導法》</span>、106年確立專輔設置時程。</p>
-                    </div>
-                </div>
-            </article>
-
-            <!-- 2. 《學生輔導法》五大核心面向 -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border border-paper-border shadow-sm space-y-4">
-                <h3 class="text-lg sm:text-xl font-bold text-amber-900 dark-accent">2. 《學生輔導法》五大核心面向</h3>
-                <ul class="space-y-3">
-                    <li class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <strong class="text-gray-900 dark-text block mb-1">📌 行政機制與責任</strong>
-                        <span class="text-gray-800 dark-subtext">設輔導單位、諮商中心與諮詢會，定期評鑑且經費優先。</span>
-                    </li>
-                    <li class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <strong class="text-gray-900 dark-text block mb-1">📌 三級輔導與轉銜</strong>
-                        <span class="text-gray-800 dark-subtext">明訂發展性、介入性、處遇性輔導與全員輔導責任，建立轉銜服務。</span>
-                    </li>
-                    <li class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <strong class="text-gray-900 dark-text block mb-1">📌 人力編制與職責</strong>
-                        <span class="text-gray-800 dark-subtext">明訂專輔教師與專業輔導人員（心理師、社工師）之員額、授課與職責。</span>
-                    </li>
-                    <li class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <strong class="text-gray-900 dark-text block mb-1">📌 專業倫理與保密</strong>
-                        <span class="text-gray-800 dark-subtext">負有保密義務，但遇<span class="bg-amber-200 text-gray-900 font-bold px-1.5 py-0.5 rounded">法定通報為例外</span>。</span>
-                    </li>
-                    <li class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <strong class="text-gray-900 dark-text block mb-1">📌 專業成長與精進</strong>
-                        <span class="text-gray-800 dark-subtext">推動職前與在職進修，將輔導績效納入考核。</span>
-                    </li>
-                </ul>
-            </article>
-
-            <!-- 3. 三級輔導架構 WISER 2.0 -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border border-paper-border shadow-sm space-y-5">
-                <div>
-                    <h3 class="text-lg sm:text-xl font-bold text-amber-900 dark-accent">3. 學校三級輔導架構（WISER 2.0）</h3>
-                    <p class="text-sm text-gray-600 dark-subtext mt-1">由臺師大<strong>王麗斐教授</strong>研發｜口訣：全校預防、早期介入、整合處遇</p>
-                </div>
-
-                <!-- 第一級 -->
-                <div class="rounded-2xl p-5 bg-emerald-50 border-2 border-emerald-300 dark-tier-1 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-lg font-black text-emerald-900 dark-text">第一級：發展性輔導（W）</span>
-                        <span class="px-3 py-1 rounded-full bg-emerald-700 text-white text-sm font-bold">全體學生約 80%</span>
-                    </div>
-                    <p class="text-gray-800 dark-subtext"><strong>核心理念：</strong>Whole school，預防於先、建立正向校園文化。</p>
-                    <p class="text-gray-800 dark-subtext"><strong>3W 原則：</strong>全校做（Whole school）、聰明做（Working smart）、雙贏做（Win-win）。</p>
-                    <p class="text-gray-800 dark-subtext"><strong>執行重點：</strong><strong>導師班級經營</strong>為核心；全校處室分工（教務補救與課程、學務友善校園、總務無障礙境教、輔導教師增能）。</p>
-                </div>
-
-                <!-- 第二級 -->
-                <div class="rounded-2xl p-5 bg-amber-50 border-2 border-amber-300 dark-tier-2 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-lg font-black text-amber-900 dark-text">第二級：介入性輔導（ISE）</span>
-                        <span class="px-3 py-1 rounded-full bg-amber-700 text-white text-sm font-bold">適應欠佳約 15%</span>
-                    </div>
-                    <p class="text-gray-800 dark-subtext"><strong>核心理念：</strong>Individualized（個別化）、System（系統合作）、Evaluation（持續評估）；早期處理、及早化解。</p>
-                    <p class="text-gray-800 dark-subtext"><strong>四大措施：</strong>個別諮商、小團體輔導（6–8人）、提供諮詢、入班輔導。</p>
-                    <p class="text-gray-800 dark-subtext"><strong>流程：</strong>辨識篩選 → 問題評估與派案 → 輔導計畫與介入 → 成效評估。</p>
-                    <p class="text-gray-800 dark-subtext"><strong>執行重點：</strong><strong>專輔教師</strong>為主，強調<strong>系統合作</strong>（雙師合作、家長、行政、個案會議）。</p>
-                </div>
-
-                <!-- 第三級 -->
-                <div class="rounded-2xl p-5 bg-rose-50 border-2 border-rose-300 dark-tier-3 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-lg font-black text-rose-900 dark-text">第三級：處遇性輔導（R）</span>
-                        <span class="px-3 py-1 rounded-full bg-rose-700 text-white text-sm font-bold">問題嚴重約 5%</span>
-                    </div>
-                    <p class="text-gray-800 dark-subtext"><strong>核心理念：</strong>Resource integration，整合資源、立即處理、打破校園圍牆。</p>
-                    <p class="text-gray-800 dark-subtext"><strong>執行重點：</strong><strong>專業輔導人員</strong>（心理師、社工師）與輔諮中心主導，召開跨專業個案會議並連結社區資源。</p>
-                </div>
-
-                <!-- 四大社區資源系統 -->
-            <!-- 2. 必背數字與機制速查 -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border-2 border-rose-300 shadow-sm space-y-4">
-                <h3 class="text-lg sm:text-xl font-bold text-rose-900 dark-accent-rose">2. 必背數字與機制速查</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                            <div class="font-bold text-amber-900 dark-accent mb-1">1. 教育系統</div>
-                            <p class="text-gray-800 dark-subtext">輔諮中心、特教資源中心、中介教育機構（中輟復學、特教評估）。</p>
+            <!-- 六大模組導覽卡片網格 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- 模組 1 卡片 -->
+                <div onclick="navigateTo('mod1')" class="cursor-pointer group bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 text-xs font-bold">模組 01｜CH1、CH6</span>
+                            <span class="text-slate-400 group-hover:text-indigo-500 transition">進入閱讀 →</span>
                         </div>
-                        <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                            <div class="font-bold text-amber-900 dark-accent mb-1">2. 社政系統</div>
-                            <p class="text-gray-800 dark-subtext">社會局（處）、家防中心、社福機構（兒少保護、脆弱家庭、經濟扶助）。</p>
-                        </div>
-                        <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                            <div class="font-bold text-amber-900 dark-accent mb-1">3. 衛政及醫療</div>
-                            <p class="text-gray-800 dark-subtext">衛生局、社區心衛中心、精神醫療院所（自殺防治、精神治療、藥癮戒治）。</p>
-                        </div>
-                        <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                            <div class="font-bold text-amber-900 dark-accent mb-1">4. 警政及法務</div>
-                            <p class="text-gray-800 dark-subtext">少年隊、少輔會、少年法庭（觸法事件、曝險少年輔導、中輟協尋）。</p>
-                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">制度演進與法規倫理基石</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">歷史六階段口訣、《學生輔導法》五大面向、資料保存 10 年與銷毀、調閱 WHO/WHY/HOW/WHAT 與最少揭露原則。</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 text-xs text-indigo-600 dark:text-indigo-400 font-medium">
+                        核心口訣：萌芽→實驗→制度→全面→多元→深化
                     </div>
                 </div>
-            </article>
-        </section>
 
-        <!-- ========================================================= -->
-        <!-- 單元二：組織運作、人力分工與團隊合作 -->
-        <!-- ========================================================= -->
-        <section id="unit-2" class="scroll-mt-36 space-y-6">
-            <div class="flex items-center gap-3 border-b-4 border-emerald-600 pb-3">
-                <span class="px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white font-black text-base shadow-sm">單元二</span>
-                <h2 class="text-xl sm:text-2xl font-black text-gray-900 dark-text">組織運作、人力分工與合作</h2>
+                <!-- 模組 2 卡片 -->
+                <div onclick="navigateTo('mod2')" class="cursor-pointer group bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-900/40 text-teal-600 dark:text-teal-300 text-xs font-bold">模組 02｜CH2、CH5、CH7</span>
+                            <span class="text-slate-400 group-hover:text-teal-500 transition">進入閱讀 →</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">組織運作與跨系統協作</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">學生輔導工作委員會、五類核心人力職責、學輔 vs. 輔特合作、轉銜評估會議 vs. 轉銜會議、四大校外資源網絡。</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 text-xs text-teal-600 dark:text-teal-400 font-medium">
+                        核心口訣：校統總、主督整、專執介、師識導、專連治
+                    </div>
+                </div>
+
+                <!-- 模組 3 卡片 -->
+                <div onclick="navigateTo('mod3')" class="cursor-pointer group bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-xs font-bold">模組 03｜CH1、CH3–CH5、CH8</span>
+                            <span class="text-slate-400 group-hover:text-amber-500 transition">進入閱讀 →</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">WISER 三級輔導光譜</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">王麗斐教授 WISER 2.0 模式、3W 原則（80%）、介入性四大措施與四大系統合作（15%）、處遇性資源整合（5%）。</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 text-xs text-amber-700 dark:text-amber-400 font-medium">
+                        核心口訣：W-I-SER → 全校預防、早期介入、整合處遇
+                    </div>
+                </div>
+
+                <!-- 模組 4 卡片 -->
+                <div onclick="navigateTo('mod4')" class="cursor-pointer group bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 text-xs font-bold">模組 04｜CH8</span>
+                            <span class="text-slate-400 group-hover:text-sky-500 transition">進入閱讀 →</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">生涯與適性輔導脈絡</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">十二年國教適性揚才融入三級輔導、五大生涯定向困難類型辨識、中輟與長期缺課學生之彈性課程與校外轉介。</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 text-xs text-sky-700 dark:text-sky-400 font-medium">
+                        核心主軸：全人發展 × 適性揚才 × 生涯探索
+                    </div>
+                </div>
+
+                <!-- 模組 5 卡片 -->
+                <div onclick="navigateTo('mod5')" class="cursor-pointer group bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 text-xs font-bold">模組 05｜CH6、CH9</span>
+                            <span class="text-slate-400 group-hover:text-purple-500 transition">進入閱讀 →</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">紀錄規範與效能品保</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">晤談後 10–15 分鐘紀錄、SOAP 四要素辨析、職前 40 小時／在職 18 小時培訓、督導三功能、自我照顧與 PDCA 績效評估。</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 text-xs text-purple-700 dark:text-purple-400 font-medium">
+                        核心架構：SOAP 紀錄 × 督導三功能 × PDCA
+                    </div>
+                </div>
+
+                <!-- 模組 6 卡片 -->
+                <div onclick="navigateTo('mod6')" class="cursor-pointer group bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-bold">模組 06｜CH10</span>
+                            <span class="text-slate-400 group-hover:text-rose-500 transition">進入閱讀 →</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">校園危機與高關懷實務情境</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300">網路沉迷、校園霸凌、心理拒學、精神疾病／自傷、曝險少年（24H通報）、性平事件（24H通報＋8H性平教育）實務處遇。</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 text-xs text-rose-700 dark:text-rose-400 font-medium">
+                        關鍵數字：知悉後 24 小時通報、行為人 8 小時課程
+                    </div>
+                </div>
             </div>
-
-            <!-- 1. 學生輔導工作委員會 -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border border-paper-border shadow-sm space-y-4">
-                <h3 class="text-lg sm:text-xl font-bold text-emerald-900 dark-accent-emerald">1. 學生輔導工作委員會（超高頻考點）</h3>
-                <div class="space-y-3">
-                    <p class="text-gray-800 dark-subtext"><strong>組織定位：</strong>全校輔導工作的最高決策與統整組織。</p>
-                    <p class="text-gray-800 dark-subtext"><strong>主任委員：</strong>由<span class="bg-emerald-200 text-gray-900 font-bold px-1.5 py-0.5 rounded">校長</span>擔任。</p>
-                    <p class="text-gray-800 dark-subtext"><strong>成員組成：</strong>行政主管、輔導教師、教師代表、職員工代表、學生代表、家長代表。</p>
-                    <p class="text-gray-800 dark-subtext"><strong>主要任務：</strong>統整校內外資源、擬定與檢視輔導工作計畫、辦理親師生輔導活動、結合家長與社區民間資源。</p>
-                </div>
-            </article>
-
-            <!-- 2. 校內核心人力定位 -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border border-paper-border shadow-sm space-y-4">
-                <h3 class="text-lg sm:text-xl font-bold text-emerald-900 dark-accent-emerald">2. 校內核心人力定位</h3>
-                <div class="space-y-3">
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <strong class="text-gray-900 dark-text">校長：</strong>
-                        <span class="text-gray-800 dark-subtext">統籌者（發展性）、支持者（介入性）、決策者（處遇性）。</span>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <strong class="text-gray-900 dark-text">輔導主任：</strong>
-                        <span class="text-gray-800 dark-subtext">跨三級行政協調與資源整合者、主持個案會議。</span>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <strong class="text-gray-900 dark-text">專任輔導教師：</strong>
-                        <span class="text-gray-800 dark-subtext">介入性與處遇性主執行者，兼顧發展性。</span>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <strong class="text-gray-900 dark-text">導師：</strong>
-                        <span class="text-gray-800 dark-subtext">發展性核心推手（班級經營與辨識高關懷學生）、介入性合作者。</span>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <strong class="text-gray-900 dark-text">專業輔導人員（心理師／社工師）：</strong>
-                        <span class="text-gray-800 dark-subtext">處遇性主執行者、連結醫療與社區資源之橋樑。</span>
-                    </div>
-                </div>
-            </article>
-
-            <!-- 3. 兩大跨處室合作模式 -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border border-paper-border shadow-sm space-y-4">
-                <h3 class="text-lg sm:text-xl font-bold text-emerald-900 dark-accent-emerald">3. 兩大跨處室合作模式（常考配對）</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="rounded-2xl p-5 bg-emerald-50 border-2 border-emerald-300 dark-tier-1 space-y-2">
-                        <div class="font-black text-lg text-emerald-900 dark-text">學輔合作（學務 × 輔導）</div>
-                        <p class="font-bold text-emerald-800 dark-accent-emerald">核心理念：管教與輔導並重</p>
-                        <p class="text-gray-800 dark-subtext"><strong>適用：</strong>中輟、霸凌、違規、性平事件。</p>
-                        <p class="text-gray-800 dark-subtext"><strong>分工：</strong>學務處依法調查處理行為；輔導室釐清心理成因並進行心理處遇。</p>
-                    </div>
-                    <div class="rounded-2xl p-5 bg-sky-50 border-2 border-sky-300 dark-tier-sky space-y-2">
-                        <div class="font-black text-lg text-sky-900 dark-text">輔特合作（輔導 × 特教）</div>
-                        <p class="font-bold text-sky-800 dark-accent-sky">核心理念：融合支持、共同評估</p>
-                        <p class="text-gray-800 dark-subtext"><strong>適用：</strong>同時兼具輔導與特教需求的學生。</p>
-                        <p class="text-gray-800 dark-subtext"><strong>分工：</strong>共同評估需求、參與 IEP 會議並共同擬定輔導策略。</p>
-                    </div>
-                </div>
-            </article>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- 單元三：資料管理、轉銜輔導與適性輔導 -->
-        <!-- ========================================================= -->
-        <section id="unit-3" class="scroll-mt-36 space-y-6">
-            <div class="flex items-center gap-3 border-b-4 border-sky-600 pb-3">
-                <span class="px-3.5 py-1.5 rounded-xl bg-sky-700 text-white font-black text-base shadow-sm">單元三</span>
-                <h2 class="text-xl sm:text-2xl font-black text-gray-900 dark-text">資料管理、轉銜與適性輔導</h2>
-            </div>
+        <!-- ==================== 動態筆記模組容器（六大模組內容將渲染於此） ==================== -->
+        <div id="modules-container" class="space-y-8"></div>
 
-            <!-- 1. 資料管理、紀錄與倫理（CH6） -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border border-paper-border shadow-sm space-y-4">
-                <h3 class="text-lg sm:text-xl font-bold text-sky-900 dark-accent-sky">1. 輔導資料管理、紀錄與倫理（CH6）</h3>
-
-                <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                    <strong class="text-gray-900 dark-text block mb-1">四大管理原則</strong>
-                    <p class="text-gray-800 dark-subtext">法定職權、符合目的、最少揭露、保密例外。</p>
-                </div>
-
-                <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                    <strong class="text-gray-900 dark-text block mb-1">紀錄撰寫要領</strong>
-                    <p class="text-gray-800 dark-subtext">客觀具體描述人、事、時、地、物（避免情緒用語與流水帳），當次晤談後儘量於 <span class="bg-sky-200 text-gray-900 font-bold px-1.5 py-0.5 rounded">10–15 分鐘內</span> 完成。</p>
-                </div>
-
-                <!-- SOAP 必考卡片 -->
-                <div class="rounded-2xl p-5 bg-sky-50 border-2 border-sky-300 dark-tier-sky space-y-2.5">
-                    <div class="font-black text-lg text-sky-900 dark-text">📝 SOAP 紀錄格式（必考）</div>
-                    <ul class="space-y-2 text-gray-800 dark-subtext">
-                        <li><strong>S（主訴 Subjective）：</strong>學生自述的困擾與想法。</li>
-                        <li><strong>O（觀察 Objective）：</strong>客觀外顯行為、情緒與傷痕等。</li>
-                        <li><strong>A（評估 Assessment）：</strong>風險評估、心理成因與需求分析。</li>
-                        <li><strong>P（處遇計畫 Plan）：</strong>後續介入策略、聯繫導師與家長等。</li>
-                    </ul>
-                </div>
-
-                <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border space-y-2">
-                    <p class="text-gray-800 dark-subtext"><strong>資料調閱與函索：</strong>確認身分與目的，採「機構對機構」正式公文；僅提供<strong>摘要式資料</strong>（最小揭露）；當事人調閱時須安排<strong>輔導人員陪同</strong>閱覽。</p>
-                    <p class="text-gray-800 dark-subtext"><strong>倫理最高原則：</strong>遇倫理兩難時，以<span class="bg-sky-200 text-gray-900 font-bold px-1.5 py-0.5 rounded">維護學生福祉（最佳利益）</span>為最高原則；尊重知後同意、避免多重關係、將法定通報視為資源介入。</p>
-                </div>
-            </article>
-
-            <!-- 2. 學生轉銜輔導工作（CH7） -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border border-paper-border shadow-sm space-y-4">
-                <h3 class="text-lg sm:text-xl font-bold text-sky-900 dark-accent-sky">2. 學生轉銜輔導工作（CH7）</h3>
-                <p class="text-gray-800 dark-subtext"><strong>核心對象：</strong>畢業或轉學等學籍改變，且原已接受介入／處遇性輔導、中輟、長期缺課、身心障礙或特殊境遇而需持續協助的學生。</p>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-sky-900 dark-accent-sky mb-1">📄 轉銜學生基本資料通報表</div>
-                        <p class="text-gray-800 dark-subtext">用於<strong>法定線上通報</strong>，標示身分與基本狀況，提醒現就讀學校承接。</p>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-sky-900 dark-accent-sky mb-1">📄 個案輔導資料轉銜表</div>
-                        <p class="text-gray-800 dark-subtext">須<strong>徵求學生本人或法定代理人同意</strong>後移交，詳載輔導摘要、評估與策略。</p>
-                    </div>
-                </div>
-
-                <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border space-y-2">
-                    <strong class="text-gray-900 dark-text block">流程差異比較</strong>
-                    <p class="text-gray-800 dark-subtext">• <strong>轉銜學生：</strong>原校主動召開評估會議 → 線上通報 → 經同意後移交資料 → 新校主動承接。</p>
-                    <p class="text-gray-800 dark-subtext">• <strong>非轉銜學生：</strong>新校入學後觀察評估有需求 → 再主動向原校請求提供輔導資料。</p>
-                </div>
-            </article>
-
-            <!-- 3. 適性輔導：四類生涯困難學生（CH8） -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border border-paper-border shadow-sm space-y-4">
-                <h3 class="text-lg sm:text-xl font-bold text-sky-900 dark-accent-sky">3. 適性輔導：介入性四類生涯困難學生（CH8）</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-gray-900 dark-text mb-1">1. 生涯未分化型</div>
-                        <p class="text-gray-800 dark-subtext">方向感模糊，缺乏探索動機與成熟度。</p>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-gray-900 dark-text mb-1">2. 生涯猶豫型</div>
-                        <p class="text-gray-800 dark-subtext">面臨選擇衝突難以取捨，呈現焦慮與逃避。</p>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-gray-900 dark-text mb-1">3. 生涯不確定型</div>
-                        <p class="text-gray-800 dark-subtext">缺乏資訊或信心而無法決定，需更多探索。</p>
-                    </div>
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="font-bold text-gray-900 dark-text mb-1">4. 生涯不切實際型</div>
-                        <p class="text-gray-800 dark-subtext">對自我或職業認知不清，選擇目標過於理想。</p>
-                    </div>
-                </div>
-            </article>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- 單元四：高頻實務案例與必背數字總整理 -->
-        <!-- ========================================================= -->
-        <section id="unit-4" class="scroll-mt-36 space-y-6">
-            <div class="flex items-center gap-3 border-b-4 border-rose-600 pb-3">
-                <span class="px-3.5 py-1.5 rounded-xl bg-rose-700 text-white font-black text-base shadow-sm">單元四</span>
-                <h2 class="text-xl sm:text-2xl font-black text-gray-900 dark-text">實務案例與必背數字速查</h2>
-            </div>
-
-            <!-- 1. 校園六大常見案例（CH10） -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border border-paper-border shadow-sm space-y-4">
-                <h3 class="text-lg sm:text-xl font-bold text-rose-900 dark-accent-rose">1. 校園六大常見輔導案例（CH10）</h3>
-
-                <div class="space-y-3">
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                            <span class="font-black text-gray-900 dark-text">① 網路沉迷</span>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">介入性／系統合作</span>
-                        </div>
-                        <p class="text-gray-800 dark-subtext">評估上網動機（如逃避課業）；會同導師家訪、召開個案會議調整親職教養；連結家庭教育中心。</p>
-                    </div>
-
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                            <span class="font-black text-gray-900 dark-text">② 校園霸凌</span>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900">學輔合作／WISER</span>
-                        </div>
-                        <p class="text-gray-800 dark-subtext">啟動危機處理小組；學務調查懲處、輔導提供雙方個別諮商；對班級排擠實施<strong>入班輔導</strong>。</p>
-                    </div>
-
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                            <span class="font-black text-gray-900 dark-text">③ 拒學／長期缺課</span>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900">介入與處遇／學輔法</span>
-                        </div>
-                        <p class="text-gray-800 dark-subtext">列冊追蹤與家訪；個案會議討論<strong>彈性出缺席與彈性成績評量</strong>；引進<strong>中介教育</strong>或多元學習管道。</p>
-                    </div>
-
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                            <span class="font-black text-gray-900 dark-text">④ 精神疾病</span>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900">處遇性／保密例外</span>
-                        </div>
-                        <p class="text-gray-800 dark-subtext">轉介身心科、連結社區心衛中心與自殺防治中心評估風險；處理診斷證明與醫療紀錄須謹守隱私倫理。</p>
-                    </div>
-
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                            <span class="font-black text-gray-900 dark-text">⑤ 曝險少年</span>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900">處遇性／警政法務</span>
-                        </div>
-                        <p class="text-gray-800 dark-subtext">知悉觸法或曝險之虞須於 <span class="bg-rose-200 text-gray-900 font-bold px-1.5 py-0.5 rounded">24 小時內責任通報</span>；偏差未觸法轉介<strong>少輔會</strong>、觸法聯繫少年隊、保護管束聯繫<strong>少年保護官</strong>。</p>
-                    </div>
-
-                    <div class="sub-card bg-paper-soft rounded-xl p-4 border border-paper-border">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                            <span class="font-black text-gray-900 dark-text">⑥ 性平事件</span>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900">性平法／學輔合作</span>
-                        </div>
-                        <p class="text-gray-800 dark-subtext"><span class="bg-rose-200 text-gray-900 font-bold px-1.5 py-0.5 rounded">24 小時內完成校安與責任通報</span>；學輔分工調查與諮商；調查成立後命行為人接受 <span class="bg-rose-200 text-gray-900 font-bold px-1.5 py-0.5 rounded">8 小時性平教育課程</span>。</p>
-                    </div>
-                </div>
-            </article>
-
-            <!-- 2. 教檢必背數字與機制速查 -->
-            <article class="card-surface bg-white rounded-2xl p-5 sm:p-6 border-2 border-rose-300 shadow-sm space-y-4">
-                <h3 class="text-lg sm:text-xl font-bold text-rose-900 dark-accent-rose">2. 教檢必背數字與機制速查</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="sub-card bg-rose-50 dark-tier-3 rounded-xl p-4 border border-rose-200">
-                        <div class="text-2xl font-black text-rose-800 dark-accent-rose">40 小時</div>
-                        <p class="text-gray-800 dark-subtext mt-1">初任輔導主任、組長及輔導教師之<strong>職前培訓</strong>時數。</p>
-                    </div>
-                    <div class="sub-card bg-rose-50 dark-tier-3 rounded-xl p-4 border border-rose-200">
-                        <div class="text-2xl font-black text-rose-800 dark-accent-rose">18 小時</div>
-                        <p class="text-gray-800 dark-subtext mt-1">在職輔導主任、組長及輔導教師每年至少之<strong>在職進修</strong>時數。</p>
-                    </div>
-                    <div class="sub-card bg-rose-50 dark-tier-3 rounded-xl p-4 border border-rose-200">
-                        <div class="text-2xl font-black text-rose-800 dark-accent-rose">10 年</div>
-                        <p class="text-gray-800 dark-subtext mt-1">學生輔導資料於畢業或離校後之<strong>法定保存年限</strong>，逾期銷毀。</p>
-                    </div>
-                    <div class="sub-card bg-rose-50 dark-tier-3 rounded-xl p-4 border border-rose-200">
-                        <div class="text-2xl font-black text-rose-800 dark-accent-rose">24 小時內</div>
-                        <p class="text-gray-800 dark-subtext mt-1">曝險少年、性平事件等法定<strong>校安與責任通報</strong>時限。</p>
-                    </div>
-                    <div class="sub-card bg-rose-50 dark-tier-3 rounded-xl p-4 border border-rose-200">
-                        <div class="text-2xl font-black text-rose-800 dark-accent-rose">8 小時</div>
-                        <p class="text-gray-800 dark-subtext mt-1">《性平法》調查成立後，行為人須接受之<strong>性平教育課程</strong>時數。</p>
-                    </div>
-                    <div class="sub-card bg-rose-50 dark-tier-3 rounded-xl p-4 border border-rose-200">
-                        <div class="text-2xl font-black text-rose-800 dark-accent-rose">6–8 人</div>
-                        <p class="text-gray-800 dark-subtext mt-1">介入性輔導中<strong>小團體輔導</strong>的建議人數規模。</p>
-                    </div>
-                    <div class="sub-card bg-rose-50 dark-tier-3 rounded-xl p-4 border border-rose-200">
-                        <div class="text-2xl font-black text-rose-800 dark-accent-rose">10–15 分鐘內</div>
-                        <p class="text-gray-800 dark-subtext mt-1">當次晤談後建議完成<strong>輔導紀錄</strong>的時間。</p>
-                    </div>
-                    <div class="sub-card bg-rose-50 dark-tier-3 rounded-xl p-4 border border-rose-200">
-                        <div class="text-2xl font-black text-rose-800 dark-accent-rose">PDCA 循環</div>
-                        <p class="text-gray-800 dark-subtext mt-1">績效評估（計畫、執行、檢核、行動）搭配質性與量化資料。</p>
-                    </div>
-                </div>
-            </article>
-        </section>
-
-        <!-- 頁尾 -->
-        <footer class="text-center text-sm text-gray-500 dark-subtext pt-4 pb-6">
-            <p>國民中學學校輔導工作手冊 CH1–CH10 重點整理</p>
-            <p class="mt-1">祝您教檢準備順利，金榜題名！</p>
-        </footer>
     </main>
 
-    <!-- 右下角「回到頂部」大按鈕（方便拇指點擊） -->
-    <button type="button" id="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
-        class="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-amber-600 text-white font-bold shadow-lg border-2 border-white flex items-center justify-center text-base opacity-0 pointer-events-none transition-all duration-300 hover:bg-amber-700 active:scale-95"
-        aria-label="回到頁面頂部">
-        頂部
-    </button>
+    <!-- 底部模組上下頁切換列（檢視單一模組時顯示） -->
+    <footer id="module-footer" class="hidden no-print bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 py-4 px-4 mt-8">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <button id="btn-prev-mod" onclick="prevModule()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium text-sm transition">
+                ← 上一模組
+            </button>
+            <button onclick="navigateTo('home')" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-medium text-sm transition">
+                返回總覽首頁
+            </button>
+            <button id="btn-next-mod" onclick="nextModule()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm transition">
+                下一模組 →
+            </button>
+        </div>
+    </footer>
 
-    <!-- 互動控制腳本：字體縮放、護眼主題切換與捲動偵測 -->
-    <script>
-        // 預設啟動「放大 (19px)」字體，特別適合手機老花眼閱讀
-        let currentThemeIndex = 0;
-        const themes = ['warm', 'light', 'dark'];
+    <!-- 自訂提示訊息框（取代 alert） -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 dark:bg-slate-700 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium border border-slate-700 dark:border-slate-600">
+            <span id="toast-icon">✅</span>
+            <span id="toast-message">操作成功</span>
+        </div>
+    </div>
 
-        /**
-         * 動態調整根節點字體大小（等比例放大全頁 Tailwind rem 單位）
-         * @param {number} px - 目標根字體大小（px）
-         * @param {HTMLElement|null} clickedBtn - 被點擊的按鈕元素
-         */
-        function setFontSize(px, clickedBtn) {
+    <!-- 自訂確認重設對話框（取代 confirm） -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">確定要還原為原始筆記內容嗎？</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300">這將會清除您目前在雲端儲存的所有手動修改內容，並將六大模組恢復成系統預設的精緻化整理版本。</p>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium transition">取消</button>
+                <button onclick="confirmResetNotes()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition">確定還原並同步</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK 與應用程式核心邏輯 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. 預設六大概念化模組資料結構（完整收錄您提供的手冊精華）
+        // =========================================================================
+        const DEFAULT_MODULES = [
+            {
+                id: 'mod1',
+                badge: '模組 01｜涵蓋原章節：CH1、CH6',
+                title: '一、制度演進與法規倫理基石',
+                coreConcept: '學校輔導工作的運作，建構在「歷史法制演進」與「資料治理倫理」雙重基石之上。歷史脈絡說明輔導從早期的「指導、實驗與制度奠基」走向「法制化、三級分工與專業深化」；資料治理與專業倫理則界定輔導人員在蒐集、保存、運用與揭露學生資料時的權責邊界，以維護學生最佳利益與權益為最高指導原則。',
+                mnemonic: '發展歷程口訣：「萌芽 → 實驗 → 制度 → 全面 → 多元 → 深化」｜法規關鍵詞：機制責任、三級輔導、人力倫理、專業進修',
+                sections: [
+                    {
+                        heading: '1. 輔導工作發展歷程（六大階段）',
+                        type: 'table',
+                        headers: ['發展階段', '年代', '關鍵事件與制度特徵'],
+                        rows: [
+                            ['萌芽期', '40–50 年', '赴美進修；47 年成立「中國輔導學會」；公布《僑生回國就學及輔導實施辦法》'],
+                            ['實驗開拓期', '51–56 年', '實施輔導實驗方案；師大設輔導組；為九年國教做準備'],
+                            ['制度建立期', '57–79 年', '實施九年國教；設「指導工作推行委員會」；68 年《國民教育法》；72 年「輔導」正式取代「指導」'],
+                            ['全面發展期', '80–89 年', '推動「輔導工作六年計畫」、「青少年輔導計畫」與三合一整合實驗方案'],
+                            ['多元發展期', '90–100 年', '公布《心理師法》；推動「友善校園」；成立心理諮商中心；建立專輔背景制度（ABCD 類）'],
+                            ['專業深化期', '100 年以後', '修《國民教育法》第 10 條；102 年 WISER 模式；103 年《學生輔導法》；106 年確立專輔設置時程']
+                        ]
+                    },
+                    {
+                        heading: '2. 核心法規與資料治理規範',
+                        type: 'table',
+                        headers: ['面向', '主要法規', '核心規定與實務要點'],
+                        rows: [
+                            ['行政機制與責任', '《學生輔導法》', '各級主管機關設輔導單位、諮商中心與諮詢會；定期評鑑與經費優先'],
+                            ['三級輔導與轉銜', '《學生輔導法》', '明確發展性、介入性、處遇性輔導與全員輔導責任；建立轉銜服務'],
+                            ['人力編制與職責', '《學生輔導法》', '明訂專輔教師與專業輔導人員員額、授課及責任區分'],
+                            ['專業倫理與保密', '《學生輔導法》', '負有保密義務，但遇法定通報例外'],
+                            ['專業成長與精進', '《學生輔導法》', '推動職前與在職進修；輔導績效納入考核'],
+                            ['資料建置與運用', '《學生輔導法》《個資法》等', '由專責單位或人員依職權掌理；以學生為中心採累加式建置發展、介入、處遇資料；明確告知當事人，不得逾越教育輔導目的之必要範圍'],
+                            ['資料保存與銷毀', '《學生輔導法》《施行細則》', '指定場所（書面或電子）保存，自學生畢業或離校後保存 10 年；逾保存年限者定期銷毀（原則上每年一次）']
+                        ]
+                    },
+                    {
+                        heading: '3. 專業倫理原則與資料調閱四步驟（WHO / WHY / HOW / WHAT）',
+                        type: 'list',
+                        items: [
+                            '學生權益維護：尊重自主權與知後同意、維護受益權（學生最佳利益為最高考量）、保障公平待遇權、維護隱私權。',
+                            '輔導人員責任與兩難決策：覺察個人價值觀與能力限制；依法通報並視為資源介入；維持專業界線避免多重關係；遇倫理兩難時以「維護學生福祉」為最高指導原則，必要時尋求督導或諮詢。',
+                            'WHO（確認對象）：校內人員須在業務範圍內；學生本人調閱須獲法定代理人同意（並安排輔導人員陪同閱覽釐清疑慮）；校外單位須透過「機構對機構」正式公文函索。',
+                            'WHY（釐清目的）：確認符合教育輔導目的，以學生最佳利益為優先。',
+                            'HOW（程序化）：依校內管理辦法填寫申請表單，完成行政程序。',
+                            'WHAT（內容控制）：恪守「訊息最少揭露原則」，僅提供與調閱目的直接相關的摘要性資訊。'
+                        ]
+                    },
+                    {
+                        heading: '4. 教檢易混淆點與申論答題模板',
+                        type: 'callout',
+                        items: [
+                            '易混淆辨析（保密 vs. 法定通報）：一般輔導資料需保密，但涉及自傷／自殺、受虐、觸法或曝險等法定通報情形時，依法通報為優先責任，並嚴守最少揭露原則。',
+                            '易混淆辨析（轉銜移轉 vs. 一般調閱）：轉銜須經轉銜評估會議與線上通報，並徵求學生或法定代理人同意後移交「個案輔導資料轉銜表」；校外函索則需正式公文。',
+                            '申論答題三步驟：① 定調《學生輔導法》《個資法》之權責規範與學生最佳利益原則 → ② 說明身分確認、正式程序、知後同意或通報時限與專業界線 → ③ 兼顧安全與信任關係並尋求督導或跨系統合作。'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'mod2',
+                badge: '模組 02｜涵蓋原章節：CH2、CH5、CH7',
+                title: '二、組織運作與跨系統協作',
+                coreConcept: '學校輔導工作要有效落地，必須同時打通「校內組織決策與人力分工」、「校際轉銜連續機制」與「跨系統外部支持網絡」三個軸線。內部以學生輔導工作委員會為決策中樞、各處室與輔導人力分工協作；跨校透過標準化轉銜流程防止服務斷裂；跨系統則打破校園圍牆，形成「團隊協作 × 資源整合 × 系統支持」的立體網絡。',
+                mnemonic: '委員會任務：「主整計劃、辦活資源、推展校務」｜人力分工口訣：「校統總、主督整、專執介、師識導、專連治」',
+                sections: [
+                    {
+                        heading: '1. 學生輔導工作委員會與五類核心人力職責',
+                        type: 'table',
+                        headers: ['角色／組織', '主要職責與成員組成', '三級輔導定位與運作重點'],
+                        rows: [
+                            ['學生輔導工作委員會', '最高決策與統整組織；主任委員為「校長」，成員含行政主管、輔導教師、教師、職員工、學生及家長代表', '任務：①統整校內外資源 ②擬定檢視工作計畫 ③規劃學生/教職員/家長活動 ④結合家長社區資源 ⑤推展輔導事項'],
+                            ['校長', '擔任委員會主委、營造友善校園、統籌決策與支持輔導工作', '發展性統籌者、介入性支持者、處遇性決策者'],
+                            ['輔導主任', '擬定與督導輔導計畫、主持個案會議、整合資源', '行政協調與資源整合者（跨三級）'],
+                            ['專任輔導教師', '個別諮商、小團體輔導、危機處理、個案管理、系統合作', '介入性與處遇性主執行者，兼顧發展性'],
+                            ['導師', '班級經營、建立良好師生關係、辨識高關懷學生', '發展性核心推手、介入性合作者'],
+                            ['專業輔導人員（心理師／社工師）', '執行心理治療、家庭輔導、連結社區與醫療資源', '處遇性主執行者、跨專業合作橋樑']
+                        ]
+                    },
+                    {
+                        heading: '2. 校內協作模式與學生轉銜輔導機制',
+                        type: 'table',
+                        headers: ['機制／階段', '適用對象與核心理念', '具體作法與任務分工'],
+                        rows: [
+                            ['學輔合作（學務 × 輔導）', '學生中輟、霸凌、違規、性平事件｜「管教 × 輔導並重」', '學務處依法處理行為；輔導室釐清心理成因、協同擬處遇策略'],
+                            ['輔特合作（輔導 × 特教）', '同時具輔導與特教需求學生｜「融合支持、共同評估」', '共同評估需求、參與 IEP 會議，共同擬定輔導策略，確保身心照顧完整'],
+                            ['轉銜前（原就讀學校）', '初評五大類指標（基本資料、學習、行為人際、身心、其他）', '辨識需轉銜學生 → 召開「轉銜評估會議」（原校校長主持） → 線上填報「轉銜學生基本資料通報表」 → 備妥紀錄'],
+                            ['轉銜中（新舊校交接）', '確保升學、轉學等學籍異動時輔導服務不中斷', '新校接收通報、取得學生及法定代理人同意後發函索取；原校移轉「個案輔導資料轉銜表」；新校召開「轉銜會議」（含家長）訂定輔導方案'],
+                            ['轉銜後（現就讀學校）', '持續追蹤與非轉銜學生彈性補救', '新校指派主責人員執行計畫並定期追蹤；原校配合補充諮詢（非轉銜學生入學後若發現需求，可依簡化流程函索資料）']
+                        ]
+                    },
+                    {
+                        heading: '3. 跨系統外部輔導資源網絡（輔諮中心為橋樑）',
+                        type: 'table',
+                        headers: ['資源系統', '合作單位舉例', '核心功能與適用情境'],
+                        rows: [
+                            ['教育系統', '學生輔導諮商中心、特殊教育資源中心、中介教育機構', '提供深度心理評估與高強度輔導支援、特教評估服務、中輟復學與中介教育'],
+                            ['社政系統', '社會局（處）、家暴暨性侵害防治中心、家庭教育中心、社福機構', '兒少保護通報、高風險／脆弱家庭服務、經濟扶助、親職教育或諮詢'],
+                            ['衛政及醫療', '衛生局、社區心理衛生中心、精神醫療院所、自殺防治中心', '自殺防治、精神疾患評估與治療、藥物濫用戒治、兒童心智科／身心科諮詢'],
+                            ['警政及法務', '警察局少年隊、少年輔導委員會、少年法庭（保護官）、婦幼隊', '少年觸法事件處理、曝險少年輔導、中輟生協尋、保護管束在校適應']
+                        ]
+                    },
+                    {
+                        heading: '4. 教檢易混淆點與申論答題模板',
+                        type: 'callout',
+                        items: [
+                            '易混淆辨析（轉銜評估會議 vs. 轉銜會議）：「轉銜評估會議」由原就讀學校召開，決定是否轉銜並線上通報；「轉銜會議」由現就讀學校召開（邀集家長），訂定後續輔導方案。',
+                            '易混淆辨析（學輔 vs. 輔特）：偏差與違規行為找「學輔合作」；特教與身心障礙需求找「輔特合作」。',
+                            '申論答題三步驟：① 說明委員會統籌與校內協作分工（學輔／輔特） → ② 依轉銜前後中順序或跨系統網絡（教育/社政/衛政/警政）連結資源並召開個案會議 → ③ 落實法定同意、最少揭露與持續追蹤。'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'mod3',
+                badge: '模組 03｜涵蓋原章節：CH1、CH3–CH5、CH8',
+                title: '三、WISER 三級輔導光譜',
+                coreConcept: '學校三級輔導是由國立臺灣師範大學王麗斐教授研發的 WISER（2.0）運作模式，代表從預防到處遇的連續支持光譜（continuum of support）。三級並非彼此割裂，而是「發展性 → 介入性 → 處遇性」環環相扣、彈性互補的系統：依學生需求強度加深介入，改善可回流，未改善則向上銜接。',
+                mnemonic: '核心口訣：「W-I-SER → 全校預防、早期介入、整合處遇」｜發展性 3W 原則：全校做、聰明做、雙贏做',
+                sections: [
+                    {
+                        heading: '1. WISER 三級輔導橫向對照總表',
+                        type: 'table',
+                        headers: ['輔導層級', '英文與核心理念', '核心原則與主軸', '目標對象比例', '具體措施與紀錄表單'],
+                        rows: [
+                            ['第一級：發展性輔導', 'W (Whole school)｜「預防於先」，建立正向校園文化', '3W 原則：全校做、聰明做、雙贏做；「導師與班級經營」為核心', '全體學生（約 80%，至少 80% 參與者受益）', '生活、學習、生涯輔導；教務（補救教學、適性分班）、學務（友善校園、品德/生命/性平宣導）、輔導（教師知能、資料分析）、總務（安全環境、境教）｜紀錄：A、B 卡、心理測驗、生涯手冊'],
+                            ['第二級：介入性輔導', 'ISE (Individualized, System, Evaluation)｜「早期處理、及早化解」', '個別化介入、系統合作、持續性評估；防止問題惡化進入處遇', '適應欠佳、重複問題行為、重大創傷學生（約 15%）', '四大措施：個別諮商、小團體（6–8人）、提供諮詢（給導師/家長/教師）、入班輔導｜四大合作：雙師、家長、行政、個案會議｜紀錄：服務申請單、輔導與會議紀錄'],
+                            ['第三級：處遇性輔導', 'R (Resource integration)｜「整合資源、立即處理」', '資源整合、跨專業合作；打破校園圍牆形成支持網絡', '問題嚴重、嚴重適應困難、觸法/物質濫用/重大創傷（約 5%）', '心理治療、社工、家庭輔導、職能治療、法律服務、精神醫療；透過輔諮中心轉介組跨專業團隊與定期會議｜紀錄：個案轉介單、法定通報單、專業人員紀錄']
+                        ]
+                    },
+                    {
+                        heading: '2. 介入性輔導四步驟與系統合作四大支柱',
+                        type: 'list',
+                        items: [
+                            '步驟① 辨識與篩選：導師、教師、同儕或家長發現異常行為或情緒 → 通報輔導室。',
+                            '步驟② 問題評估與派案：由輔導主任／教師評估問題性質與嚴重度 → 指派輔導教師或專業人員。',
+                            '步驟③ 輔導計畫與介入：擬定個別輔導計畫（含目標、策略、時程） → 施行輔導措施。',
+                            '步驟④ 成效評估：檢視改善情形 → 若改善回發展性輔導；若未改善轉處遇性輔導。',
+                            '系統合作四大支柱：雙師合作（輔導教師＋導師，核心合作關係）、家長合作（親職諮詢、家訪）、行政合作（教務/學務調整課業與出缺席規範）、個案會議（多方整合與決策平台）。'
+                        ]
+                    },
+                    {
+                        heading: '3. 教檢易混淆點與申論答題模板',
+                        type: 'callout',
+                        items: [
+                            '易混淆辨析（入班輔導歸屬）：「入班輔導」屬於第二級「介入性輔導」的四大措施之一，用於班級發生霸凌、哀傷等事件後的團體輔導以重建班級氛圍。',
+                            '易混淆辨析（諮詢 vs. 諮商）：「提供諮詢」對象是導師、家長或任課教師（間接支持學生）；「個別諮商」與「小團體輔導」則是直接服務學生。',
+                            '申論答題三步驟：① 定位問題所處之 WISER 層級與核心理念 → ② 擬定對應措施（個別諮商/小團體/諮詢/入班或跨專業轉介）與雙師、親師、行政合作 → ③ 說明追蹤評估與向上轉介／向下回流機制。'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'mod4',
+                badge: '模組 04｜涵蓋原章節：CH8',
+                title: '四、生涯與適性輔導脈絡',
+                coreConcept: '「適性輔導」是十二年國教「適性揚才」理念在輔導工作中的具體實踐，以全人發展為目標，協助學生自我覺察、生涯探索與未來規劃。這項工作並非獨立運作，而是深度融入發展性、介入性與處遇性三級輔導之中，依不同學生需求提供差異化與連續性的支持。',
+                mnemonic: '核心理念：「全人發展 × 適性揚才 × 融入三級輔導」',
+                sections: [
+                    {
+                        heading: '1. 三級輔導中的適性輔導架構',
+                        type: 'table',
+                        headers: ['輔導層級', '核心目標', '重點工作項目與輔導做法'],
+                        rows: [
+                            ['發展性輔導（全體學生）', '促進全體學生自我覺察、生涯探索與規劃能力，奠定基礎知能', '① 辦理全校性心理測驗與解釋 ② 融入十二年國教各領域課程教學 ③ 運用彈性學習與選修課實施生涯覺察探索 ④ 辦理升學博覽會、職業參訪等生涯試探 ⑤ 建置管理學生生涯發展紀錄手冊、善用課綱網站資源'],
+                            ['介入性輔導（生涯定向／學習困難）', '協助生涯定向困難或學習適應困難學生，提供個別化支持', '① 辦理個別諮商或小團體處理生涯抉擇與焦慮 ② 針對學習低成就提供學習策略輔導 ③ 辦理技藝教育課程提供多元試探 ④ 引導自我覺察、提供職業試探資訊、澄清並挑戰非理性生涯信念'],
+                            ['處遇性輔導（中輟／長期缺課）', '協助中輟、長期缺課等嚴重適應困難學生，亟需跨系統資源介入', '① 依法進行中輟通報與復學追蹤 ② 安排彈性課程或轉介中介教育、多元教育輔導措施 ③ 連結社政、警政、法務系統（社福、醫療、少輔會、少年隊、少年法庭）召開跨網絡個案會議與曝險預防']
+                        ]
+                    },
+                    {
+                        heading: '2. 常見生涯定向困難類型與中輟校外資源配對',
+                        type: 'table',
+                        headers: ['分類維度', '具體類型／狀況', '特徵辨識與對應策略／資源單位'],
+                        rows: [
+                            ['生涯定向困難', '資訊不足型／生涯不確定型', '缺乏對自我（興趣、能力、信心）及外在升學職業世界的了解 → 加強自我探索與生涯資訊提供'],
+                            ['生涯定向困難', '猶豫不決型／生涯猶豫型', '雖有資訊或面臨選擇衝突，但難以取捨、呈現焦慮與逃避 → 透過諮商或小團體協助決策釐清'],
+                            ['生涯定向困難', '非理性思考型／生涯不切實際型', '受錯誤信念、完美主義、他人期望或認知不清影響 → 協助澄清並挑戰非理性生涯信念'],
+                            ['生涯定向困難', '缺乏動機型／生涯未分化型', '未來方向感模糊，對規劃抱持消極、被動、無所謂態度 → 從引發動機與基礎自我覺察切入'],
+                            ['生涯定向困難', '多重潛力衝突型', '擁有多方面興趣與能力，反而難以聚焦與抉擇 → 協助統整優勢並建立抉擇優先順序'],
+                            ['中輟／長期缺課資源', '家庭變故／經濟困難 vs. 拒學／觸法／物質濫用', '家庭與經濟連結社會局、家防中心、家庭教育中心、慈善團體；拒學連結輔諮中心、兒童心智科、特教中心；觸法連結少輔會、少年隊、少年法庭；物質濫用連結衛生局、毒防中心']
+                        ]
+                    },
+                    {
+                        heading: '3. 教檢易混淆點與申論答題模板',
+                        type: 'callout',
+                        items: [
+                            '易混淆辨析（定向困難判斷）：題幹描述「多才多藝、興趣廣泛卻不知選哪一個」屬「多重潛力衝突型」；若因「害怕不符合父母期待或非理性完美主義」卡關，則屬「非理性思考／生涯不切實際型」。',
+                            '申論答題三步驟：① 扣合十二年國教「適性揚才」與三級輔導定位 → ② 診斷生涯定向困難類型或中輟成因，提出課程融入、技藝／中介教育或個別諮商策略 → ③ 運用生涯手冊與跨網絡會議持續追蹤。'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'mod5',
+                badge: '模組 05｜涵蓋原章節：CH6、CH9',
+                title: '五、紀錄規範與效能品保',
+                coreConcept: '學校輔導工作要兼顧專業性與問責性，必須建立「精確紀錄 × 專業支持 × 循環品保」的品質管理機制。客觀即時的紀錄既是後續評估、轉銜與倫理防護的依據；專業增能、督導與自我照顧則維繫輔導人員的專業能力與身心韌性；最後透過績效評估與 PDCA 循環檢核成效，形成持續精進的系統閉環。',
+                mnemonic: '關鍵數字：晤談後 10–15 分鐘內完成紀錄｜初任職前 40 小時、在職每年至少 18 小時｜督導三功能：行政、教育、支持',
+                sections: [
+                    {
+                        heading: '1. 輔導紀錄撰寫原則與 SOAP 結構化格式',
+                        type: 'table',
+                        headers: ['紀錄類型／要素', '核心定義與撰寫原則', '實務範例與注意事項'],
+                        rows: [
+                            ['撰寫四大原則', '① 預想潛在閱覽者（主管、家長）審慎用詞 ② 訊息最少揭露原則，避免流水帳 ③ 客觀具體描述人事時地物，避免情緒用語 ④ 立即記錄（10–15 分鐘內完成）', '另可運用 Excel 統計個案類型、性別、議題製作圖表，作為調整新學年度輔導計畫之依據'],
+                            ['B 卡／認輔紀錄 & 團體紀錄', 'B 卡與認輔採勾選與簡化表格降低負擔；團體紀錄需分別記錄「團體歷程動力」與「個別成員參與歷程」', '確保核心資訊被完整保留，同時兼顧實務效率'],
+                            ['S（Subjective）主觀陳述', '記錄學生對自身問題困擾的主觀看法、感受與描述', '範例：自述因人際困擾有情緒起伏，在意好友評價並為負向評價難過，曾看醫院心智科'],
+                            ['O（Objective）客觀觀察', '記錄輔導人員對外觀、非語言行為、情緒表達、生理心理狀態等事實觀察', '範例：談及人際衝突時難過、緩緩流淚；左手腕有多道新舊傷痕，刀痕較屬規律線條'],
+                            ['A（Assessment）專業評估', '基於主客觀資訊，對問題本質、成因與危機風險進行專業分析判斷', '範例：評估自傷自殺意念與行動風險，面對衝突較採情緒壓抑，渴望他人關心'],
+                            ['P（Plan）處遇計畫', '根據專業評估，擬定具體輔導目標、策略、步驟與後續追蹤計畫', '範例：持續評估自傷風險，聯繫導師與家長追蹤身心狀況，釐清過去就醫史與人際互動模式']
+                        ]
+                    },
+                    {
+                        heading: '2. 專業增能、督導三功能、自我照顧與績效評估',
+                        type: 'list',
+                        items: [
+                            '專業增能法定時數：初任輔導主任、組長及輔導教師應完成「40 小時」職前培訓；在職人員每年應參與至少「18 小時」在職進修。',
+                            '專業督導三大功能：① 行政性功能（確保符合機構政策、法規與倫理標準） ② 教育性功能（增進專業知識、諮商技巧與個案概念化） ③ 支持性功能（提供情緒支持，處理壓力與預防職業倦怠）。分「團體督導」與「個別督導」，並評量督導後精進成效。',
+                            '專業自我照顧：輔導屬高情緒勞動，需透過規律運動、健康作息、發展個人興趣、同儕支持、設定工作界線與接受個人諮商／督導來預防職業倦怠（burnout）。',
+                            '績效評估與 PDCA 循環：依據《學生輔導法》定期辦理，結合量化與質性資料，運用 PDCA（Plan 計畫、Do 執行、Check 檢核、Act 行動）系統檢視目標達成、發現問題、持續改進並向校內外展現專業價值。'
+                        ]
+                    },
+                    {
+                        heading: '3. 教檢易混淆點與申論答題模板',
+                        type: 'callout',
+                        items: [
+                            '易混淆辨析（SOAP 中 S 與 O 的區分）：凡出現「學生自述、覺得、認為」屬於 S；凡出現「緩緩流淚、左手腕有規律刀痕」等可直接觀察的事實行為屬於 O。',
+                            '易混淆辨析（督導三功能）：重「法規程序」是行政性；重「諮商技巧與概念化」是教育性；重「情緒支持防倦怠」是支持性。',
+                            '申論答題三步驟：① 說明客觀即時紀錄（SOAP）與最少揭露原則 → ② 運用個別/團體督導（三功能）、在職進修（18H）與自我照顧維繫專業品質 → ③ 結合 PDCA 與質量化資料進行績效評估與方案優化。'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'mod6',
+                badge: '模組 06｜涵蓋原章節：CH10',
+                title: '六、校園危機與高關懷實務情境',
+                coreConcept: '面對校園危機與高關懷學生，實務運作必須跳脫單點式處置，改以「三級輔導層級分流 × 校內外系統合作 × 法規通報與倫理界線」整合應對。先辨識問題性質、嚴重度與急迫性，再決定是強化全校預防與班級介入，或是啟動危機小組與跨專業網絡，確保學生安全與輔導連續性。',
+                mnemonic: '關鍵時限數字：曝險少年與性平事件均為知悉後「24 小時內」通報｜性平事件調查成立後命行為人接受「8 小時」性別平等教育課程',
+                sections: [
+                    {
+                        heading: '1. 六大校園高關懷與危機情境處遇總表',
+                        type: 'table',
+                        headers: ['情境主題', '核心理論與定位', '具體輔導技巧與處遇策略', '關鍵法規與適用情境'],
+                        rows: [
+                            ['1. 迷「網」少年：網路沉迷', '介入性個別化方案、生態系統合作、親師師合作', '評估上網動機釐清核心問題 → 會同導師與家長家訪 → 召開個案會議調整親職教養 → 連結家庭教育中心', '逃避課業壓力過度上網、家庭功能不彰或權威/忽視教養引發之適應問題'],
+                            ['2. 看見沉默的聲音：校園霸凌', 'WISER 學輔合作、發展性正向環境、介入性入班輔導', '啟動校園危機處理小組 → 學務處調查懲處、輔導處個別諮商 → 期初反霸凌宣導、班級排擠時實施入班輔導 → 定期學輔聯繫會議', '適用於校園霸凌、排擠事件（期初交流高關懷名單、期末評估成效）'],
+                            ['3. 破繭而出：拒學輔導', '介入性個案管理、《學生輔導法》彈性評量、校外多元教育', '列冊追蹤輔導 → 召開個案會議討論彈性出缺席、課業協助與彈性處理學籍 → 會同導師家訪 → 引進中介教育或多元教育資源', '心理因素拒學、無故長期缺課、無法適應原班級需替代性教育者'],
+                            ['4. 飛越困境：精神疾病', '處遇性整合精神醫療、WISER 的 R 原則、自殺防治網絡', '轉介身心科醫師諮詢 → 連結社區心理衛生中心專業評估 → 諮詢自殺防治中心共評風險 → 嚴守診斷與醫療敏感資料隱私', '出現幻聽、持續憂鬱/躁鬱症狀、明確自殺意念或自傷行為（注意保密例外）'],
+                            ['5. 重返常軌：曝險少年', '法定責任通報義務、處遇性整合警政及法務系統', '知悉後「24 小時內」執行法定責任通報 → 聯繫少年隊/婦幼隊處理觸法行為 → 連結少年輔導委員會輔導偏差行為 → 聯繫少年保護官', '觸法、性交易、曝險之虞、參加不良組織或法院裁定保護管束學生'],
+                            ['6. 變調的青春：性平事件', '《性平法》規範、學輔雙軌合作、防治教育與發展性融入', '知悉後「24 小時內」完成校安與責任通報 → 評估雙方當事人需求提供個別諮商（兼顧調查與輔導） → 調查成立後命行為人接受「8 小時」性平教育課程 → 平日辦理性平宣導', '校園性侵害、性騷擾或性霸凌事件之調查處置、行為人教育與全校預防']
+                        ]
+                    },
+                    {
+                        heading: '2. 教檢易混淆點與申論答題模板',
+                        type: 'callout',
+                        items: [
+                            '易混淆辨析（霸凌 vs. 性平事件）：兩者皆啟動危機小組與學輔合作，但性平事件須依《性平法》於 24 小時內完成校安與責任通報，且調查成立後命行為人接受 8 小時性平教育課程。',
+                            '系統分流速記：偏班級與管教心理雙軌（霸凌、性平）；偏家庭與彈性學制（網癮、拒學）；偏醫療衛政與警政法務網絡（精神疾病/自傷、曝險少年）。',
+                            '申論答題三步驟：① 安全評估與依法通報（確認自傷風險與 24 小時法定通報） → ② 三級分工與系統合作（學輔/雙師/親師與社政、衛政、警政法務跨專業會議） → ③ 持續追蹤、彈性學業調整與輔導人員督導自我照顧。'
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. 應用程式狀態管理
+        // =========================================================================
+        let modulesData = JSON.parse(JSON.stringify(DEFAULT_MODULES)); // 當前顯示與編輯的模組資料
+        let currentRoute = 'home'; // 當前頁面 ('home' 或 'mod1' ~ 'mod6')
+        let isEditMode = false;    // 是否處於修改筆記模式
+        let currentUser = null;    // Firebase 登入使用者
+        let db = null;
+        let auth = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'counseling-notes-app';
+        let saveTimeout = null;    // 自動儲存防抖計時器
+
+        // =========================================================================
+        // 3. Firebase 雲端驗證與資料同步初始化（嚴格遵循三項規範）
+        // =========================================================================
+        async function initCloudSync() {
             try {
-                document.documentElement.style.fontSize = px + 'px';
-                const buttons = document.querySelectorAll('.font-btn');
-                buttons.forEach(btn => {
-                    btn.classList.remove('bg-amber-600', 'text-white', 'shadow-sm');
-                    btn.classList.add('text-gray-700');
-                });
-                if (clickedBtn) {
-                    clickedBtn.classList.add('bg-amber-600', 'text-white', 'shadow-sm');
-                    clickedBtn.classList.remove('text-gray-700');
-                }
-            } catch (err) {
-                console.error('調整字體大小時發生錯誤:', err);
-            }
-        }
+                // 若環境有提供 __firebase_config 則初始化雲端同步
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
 
-        /**
-         * 循環切換三種護眼閱讀主題：暖黃護眼 -> 清晰高對比白 -> 夜間深色
-         */
-        function cycleTheme() {
-            try {
-                currentThemeIndex = (currentThemeIndex + 1) % themes.length;
-                applyTheme(themes[currentThemeIndex]);
-            } catch (err) {
-                console.error('切換主題時發生錯誤:', err);
-            }
-        }
+                    // 規則 3：優先使用自訂 Token 登入，否則匿名登入，並等待完成
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
 
-        /**
-         * 套用指定的護眼主題樣式
-         * @param {string} mode - 'warm' | 'light' | 'dark'
-         */
-        function applyTheme(mode) {
-            const body = document.getElementById('app-body');
-            const topBar = document.getElementById('top-bar');
-            const toggleBtn = document.getElementById('theme-toggle-btn');
-            const cards = document.querySelectorAll('.card-surface');
-            const subCards = document.querySelectorAll('.sub-card');
-            const darkTexts = document.querySelectorAll('.dark-text');
-            const darkSubtexts = document.querySelectorAll('.dark-subtext');
-            const tier1 = document.querySelectorAll('.dark-tier-1');
-            const tier2 = document.querySelectorAll('.dark-tier-2');
-            const tier3 = document.querySelectorAll('.dark-tier-3');
-            const tierSky = document.querySelectorAll('.dark-tier-sky');
-
-            // 清除舊有主題 class
-            body.classList.remove('bg-paper-bg', 'bg-gray-100', 'bg-gray-950', 'text-paper-ink', 'text-gray-100');
-            topBar.classList.remove('bg-white/95', 'bg-gray-900/95', 'border-paper-border', 'border-gray-800');
-
-            if (mode === 'warm') {
-                body.classList.add('bg-paper-bg', 'text-paper-ink');
-                topBar.classList.add('bg-white/95', 'border-paper-border');
-                toggleBtn.textContent = '暖黃護眼';
-                toggleBtn.className = 'px-3 py-2 rounded-xl text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition-all shadow-sm';
-                resetLightSurface(cards, subCards, darkTexts, darkSubtexts, tier1, tier2, tier3, tierSky, 'warm');
-            } else if (mode === 'light') {
-                body.classList.add('bg-gray-100', 'text-gray-900');
-                topBar.classList.add('bg-white/95', 'border-gray-200');
-                toggleBtn.textContent = '清晰高對比';
-                toggleBtn.className = 'px-3 py-2 rounded-xl text-sm font-bold bg-gray-200 text-gray-900 border border-gray-400 hover:bg-gray-300 transition-all shadow-sm';
-                resetLightSurface(cards, subCards, darkTexts, darkSubtexts, tier1, tier2, tier3, tierSky, 'light');
-            } else if (mode === 'dark') {
-                body.classList.add('bg-gray-950', 'text-gray-100');
-                topBar.classList.add('bg-gray-900/95', 'border-gray-800');
-                toggleBtn.textContent = '夜間深色';
-                toggleBtn.className = 'px-3 py-2 rounded-xl text-sm font-bold bg-gray-800 text-amber-300 border border-gray-600 hover:bg-gray-700 transition-all shadow-sm';
-
-                cards.forEach(el => {
-                    el.classList.remove('bg-white', 'border-paper-border', 'border-gray-200');
-                    el.classList.add('bg-gray-900', 'border-gray-700');
-                });
-                subCards.forEach(el => {
-                    el.classList.remove('bg-paper-soft', 'bg-gray-50', 'bg-rose-50', 'border-paper-border', 'border-rose-200');
-                    el.classList.add('bg-gray-800', 'border-gray-700');
-                });
-                darkTexts.forEach(el => {
-                    el.classList.remove('text-gray-900', 'text-emerald-900', 'text-amber-900', 'text-rose-900', 'text-sky-900');
-                    el.classList.add('text-gray-100');
-                });
-                darkSubtexts.forEach(el => {
-                    el.classList.remove('text-gray-800', 'text-gray-700', 'text-gray-600');
-                    el.classList.add('text-gray-200');
-                });
-                [...tier1, ...tier2, ...tier3, ...tierSky].forEach(el => {
-                    el.classList.remove('bg-emerald-50', 'bg-amber-50', 'bg-rose-50', 'bg-sky-50');
-                    el.classList.add('bg-gray-800');
-                });
-            }
-        }
-
-        /**
-         * 還原淺色系（暖黃或清晰白）的卡片與文字對比
-         */
-        function resetLightSurface(cards, subCards, darkTexts, darkSubtexts, tier1, tier2, tier3, tierSky, variant) {
-            cards.forEach(el => {
-                el.classList.remove('bg-gray-900', 'border-gray-700');
-                el.classList.add('bg-white', variant === 'warm' ? 'border-paper-border' : 'border-gray-200');
-            });
-            subCards.forEach(el => {
-                el.classList.remove('bg-gray-800', 'border-gray-700');
-                if (el.classList.contains('dark-tier-3')) {
-                    el.classList.add('bg-rose-50', 'border-rose-200');
+                    onAuthStateChanged(auth, async (user) => {
+                        if (user) {
+                            currentUser = user;
+                            updateStatusUI('connected', `雲端已連線（ID: ${user.uid}）`);
+                            document.getElementById('user-badge').textContent = `雲端帳號：${user.uid}`;
+                            await loadNotesFromCloud();
+                        }
+                    });
                 } else {
-                    el.classList.add(variant === 'warm' ? 'bg-paper-soft' : 'bg-gray-50', variant === 'warm' ? 'border-paper-border' : 'border-gray-200');
+                    // 離線預覽環境降級處理
+                    updateStatusUI('offline', '本機預覽模式（無雲端設定）');
+                    document.getElementById('user-badge').textContent = '本機預覽模式';
                 }
-            });
-            darkTexts.forEach(el => {
-                el.classList.remove('text-gray-100');
-                el.classList.add('text-gray-900');
-            });
-            darkSubtexts.forEach(el => {
-                el.classList.remove('text-gray-200');
-                el.classList.add('text-gray-800');
-            });
-            tier1.forEach(el => { el.classList.remove('bg-gray-800'); el.classList.add('bg-emerald-50'); });
-            tier2.forEach(el => { el.classList.remove('bg-gray-800'); el.classList.add('bg-amber-50'); });
-            tier3.forEach(el => { el.classList.remove('bg-gray-800'); el.classList.add('bg-rose-50'); });
-            tierSky.forEach(el => { el.classList.remove('bg-gray-800'); el.classList.add('bg-sky-50'); });
+            } catch (error) {
+                console.error("雲端初始化失敗:", error);
+                updateStatusUI('error', '雲端連線異常，已切換本機檢視');
+            }
         }
 
-        // 初始化：套用老花友善的預設「放大」字體並監聽捲動顯示回到頂部按鈕
+        // 更新頂部雲端連線狀態指示燈
+        function updateStatusUI(state, text) {
+            const dot = document.getElementById('status-dot');
+            const label = document.getElementById('status-text');
+            label.textContent = text;
+
+            dot.className = 'inline-block w-2 h-2 rounded-full ';
+            if (state === 'connected') dot.className += 'bg-emerald-500';
+            else if (state === 'saving') dot.className += 'bg-blue-500 animate-ping';
+            else if (state === 'error') dot.className += 'bg-rose-500';
+            else dot.className += 'bg-amber-400';
+        }
+
+        // 從雲端讀取使用者修改過的筆記（規則 1 嚴格路徑：/artifacts/{appId}/users/{userId}/counseling_notes/main_doc）
+        async function loadNotesFromCloud() {
+            if (!db || !currentUser) return;
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'counseling_notes', 'main_doc');
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists() && docSnap.data().modulesJson) {
+                    // 因為表格巢狀結構序列化儲存，讀取時反序列化
+                    const parsed = JSON.parse(docSnap.data().modulesJson);
+                    if (Array.isArray(parsed) && parsed.length === 6) {
+                        modulesData = parsed;
+                        renderModules();
+                        showToast('已從雲端載入您的最新筆記');
+                    }
+                }
+            } catch (error) {
+                console.error("讀取雲端筆記失敗:", error);
+                showToast('雲端筆記讀取失敗，顯示預設版本');
+            }
+        }
+
+        // 將修改後的筆記儲存至雲端 Firestore
+        async function saveNotesToCloud(silent = false) {
+            if (!db || !currentUser) {
+                if (!silent) showToast('目前為本機預覽模式，無法寫入雲端');
+                return;
+            }
+            try {
+                updateStatusUI('saving', '正在同步至雲端...');
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'counseling_notes', 'main_doc');
+                // 將複雜巢狀物件序列化為 JSON 字串儲存，避免巢狀陣列限制
+                await setDoc(docRef, {
+                    modulesJson: JSON.stringify(modulesData),
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+
+                updateStatusUI('connected', `已同步雲端（${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}）`);
+                if (!silent) showToast('筆記修改已成功更新到雲端！');
+            } catch (error) {
+                console.error("儲存雲端筆記失敗:", error);
+                updateStatusUI('error', '雲端同步失敗');
+                showToast('儲存至雲端時發生錯誤，請稍後再試');
+            }
+        }
+
+        // =========================================================================
+        // 4. 畫面渲染引擎（將模組資料渲染為高對比、可編輯 HTML）
+        // =========================================================================
+        function renderModules() {
+            const container = document.getElementById('modules-container');
+            container.innerHTML = '';
+
+            modulesData.forEach((mod, mIdx) => {
+                const sectionEl = document.createElement('article');
+                sectionEl.id = `view-${mod.id}`;
+                sectionEl.className = `module-section module-card bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6 ${currentRoute === mod.id ? 'block' : 'hidden'}`;
+
+                // 模組標頭與核心概念
+                let html = `
+                    <div class="border-b border-slate-200 dark:border-slate-700 pb-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+                                ${escapeHtml(mod.badge)}
+                            </span>
+                            <span class="no-print text-xs text-slate-400">可點擊右上角「修改筆記」編輯並同步雲端</span>
+                        </div>
+                        <h2 data-edit="title" data-m="${mIdx}" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                            ${escapeHtml(mod.title)}
+                        </h2>
+                        <!-- 核心概念升維區塊 -->
+                        <div class="bg-slate-50 dark:bg-slate-900/60 rounded-xl p-4 border-l-4 border-indigo-500 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">核心概念升維</div>
+                            <p data-edit="coreConcept" data-m="${mIdx}" class="text-slate-700 dark:text-slate-200 leading-relaxed">
+                                ${escapeHtml(mod.coreConcept)}
+                            </p>
+                        </div>
+                        <!-- 記憶口訣橫幅 -->
+                        <div class="bg-amber-50 dark:bg-amber-900/20 rounded-xl px-4 py-3 border border-amber-200 dark:border-amber-800/50 flex items-start gap-2.5">
+                            <span class="text-amber-600 dark:text-amber-400 font-bold shrink-0">💡 記憶口訣：</span>
+                            <p data-edit="mnemonic" data-m="${mIdx}" class="text-amber-900 dark:text-amber-200 font-medium">
+                                ${escapeHtml(mod.mnemonic)}
+                            </p>
+                        </div>
+                    </div>
+                `;
+
+                // 渲染各子章節（表格、條列、重點提示框）
+                mod.sections.forEach((sec, sIdx) => {
+                    html += `<div class="space-y-3">`;
+                    html += `<h3 data-edit="secHeading" data-m="${mIdx}" data-s="${sIdx}" class="text-lg sm:text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                <span class="w-1.5 h-5 rounded-full bg-indigo-500 inline-block"></span>
+                                <span>${escapeHtml(sec.heading)}</span>
+                             </h3>`;
+
+                    if (sec.type === 'table') {
+                        html += `
+                            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-100 dark:bg-slate-700/80 text-slate-800 dark:text-slate-100 border-b border-slate-200 dark:border-slate-600">
+                                            ${sec.headers.map((h, hIdx) => `
+                                                <th data-edit="th" data-m="${mIdx}" data-s="${sIdx}" data-h="${hIdx}" class="py-3 px-4 font-bold whitespace-nowrap">${escapeHtml(h)}</th>
+                                            `).join('')}
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                                        ${sec.rows.map((row, rIdx) => `
+                                            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition">
+                                                ${row.map((cell, cIdx) => `
+                                                    <td data-edit="td" data-m="${mIdx}" data-s="${sIdx}" data-r="${rIdx}" data-c="${cIdx}" class="py-3 px-4 align-top ${cIdx === 0 ? 'font-bold text-slate-900 dark:text-white bg-slate-50/40 dark:bg-slate-800/40' : 'text-slate-700 dark:text-slate-300'}">${escapeHtml(cell)}</td>
+                                                `).join('')}
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                    } else if (sec.type === 'list') {
+                        html += `
+                            <ul class="space-y-2.5 pl-1">
+                                ${sec.items.map((item, iIdx) => `
+                                    <li class="flex items-start gap-2.5 text-slate-700 dark:text-slate-200">
+                                        <span class="w-2 h-2 rounded-full bg-indigo-500 mt-2.5 shrink-0"></span>
+                                        <span data-edit="listItem" data-m="${mIdx}" data-s="${sIdx}" data-i="${iIdx}" class="flex-1">${escapeHtml(item)}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        `;
+                    } else if (sec.type === 'callout') {
+                        html += `
+                            <div class="bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/50 rounded-xl p-4 sm:p-5 space-y-3">
+                                ${sec.items.map((item, iIdx) => `
+                                    <div class="flex items-start gap-2.5 text-slate-800 dark:text-slate-200">
+                                        <span class="text-emerald-600 dark:text-emerald-400 font-bold shrink-0">✔</span>
+                                        <p data-edit="listItem" data-m="${mIdx}" data-s="${sIdx}" data-i="${iIdx}" class="flex-1">${escapeHtml(item)}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+
+                    html += `</div>`;
+                });
+
+                sectionEl.innerHTML = html;
+                container.appendChild(sectionEl);
+            });
+
+            // 若目前處於編輯模式，重新套用 contenteditable 屬性
+            applyEditModeAttributes();
+        }
+
+        // =========================================================================
+        // 5. 編輯模式與即時資料同步邏輯
+        // =========================================================================
+        window.toggleEditMode = async function() {
+            isEditMode = !isEditMode;
+            const btnEdit = document.getElementById('btn-edit');
+            const btnText = document.getElementById('edit-btn-text');
+            const banner = document.getElementById('edit-banner');
+            const btnReset = document.getElementById('btn-reset');
+            const appContent = document.getElementById('app-content');
+
+            if (isEditMode) {
+                // 進入編輯模式
+                btnEdit.classList.replace('bg-emerald-600', 'bg-blue-600');
+                btnEdit.classList.replace('hover:bg-emerald-700', 'hover:bg-blue-700');
+                btnText.textContent = '儲存並同步雲端';
+                banner.classList.remove('hidden');
+                btnReset.classList.remove('hidden');
+                appContent.classList.add('editable-active');
+                applyEditModeAttributes();
+                showToast('已開啟編輯模式，點擊文字即可修改');
+            } else {
+                // 結束編輯並寫入雲端
+                btnEdit.classList.replace('bg-blue-600', 'bg-emerald-600');
+                btnEdit.classList.replace('hover:bg-blue-700', 'hover:bg-emerald-700');
+                btnText.textContent = '修改筆記';
+                banner.classList.add('hidden');
+                btnReset.classList.add('hidden');
+                appContent.classList.remove('editable-active');
+                applyEditModeAttributes();
+                syncDomToData();
+                await saveNotesToCloud(false);
+            }
+        };
+
+        // 為所有標記 data-edit 的元素加上或移除 contenteditable
+        function applyEditModeAttributes() {
+            const editables = document.querySelectorAll('[data-edit]');
+            editables.forEach(el => {
+                if (isEditMode) {
+                    el.setAttribute('contenteditable', 'true');
+                    el.oninput = () => {
+                        // 輸入時同步更新記憶體資料，並設定 1.5 秒自動儲存防抖
+                        syncSingleElementToData(el);
+                        clearTimeout(saveTimeout);
+                        saveTimeout = setTimeout(() => {
+                            saveNotesToCloud(true);
+                        }, 1500);
+                    };
+                } else {
+                    el.removeAttribute('contenteditable');
+                    el.oninput = null;
+                }
+            });
+        }
+
+        // 將單一 DOM 元素的修改同步回 modulesData 陣列
+        function syncSingleElementToData(el) {
+            const type = el.dataset.edit;
+            const m = parseInt(el.dataset.m, 10);
+            const s = el.dataset.s !== undefined ? parseInt(el.dataset.s, 10) : null;
+            const text = el.innerText.trim();
+
+            if (type === 'title') modulesData[m].title = text;
+            else if (type === 'coreConcept') modulesData[m].coreConcept = text;
+            else if (type === 'mnemonic') modulesData[m].mnemonic = text;
+            else if (type === 'secHeading') modulesData[m].sections[s].heading = text;
+            else if (type === 'th') {
+                const h = parseInt(el.dataset.h, 10);
+                modulesData[m].sections[s].headers[h] = text;
+            } else if (type === 'td') {
+                const r = parseInt(el.dataset.r, 10);
+                const c = parseInt(el.dataset.c, 10);
+                modulesData[m].sections[s].rows[r][c] = text;
+            } else if (type === 'listItem') {
+                const i = parseInt(el.dataset.i, 10);
+                modulesData[m].sections[s].items[i] = text;
+            }
+        }
+
+        // 全面掃描並同步所有可編輯元素
+        function syncDomToData() {
+            document.querySelectorAll('[data-edit]').forEach(el => syncSingleElementToData(el));
+        }
+
+        // 開啟與確認還原預設筆記對話框
+        window.openResetModal = function() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        };
+        window.closeResetModal = function() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        };
+        window.confirmResetNotes = async function() {
+            closeResetModal();
+            modulesData = JSON.parse(JSON.stringify(DEFAULT_MODULES));
+            renderModules();
+            await saveNotesToCloud(false);
+            showToast('已還原為系統預設筆記並同步雲端');
+        };
+
+        // =========================================================================
+        // 6. 頁面導覽（回首頁、切換模組、上下頁）
+        // =========================================================================
+        const ROUTE_ORDER = ['home', 'mod1', 'mod2', 'mod3', 'mod4', 'mod5', 'mod6'];
+
+        window.navigateTo = function(route) {
+            currentRoute = route;
+            const homeView = document.getElementById('view-home');
+            const modSections = document.querySelectorAll('.module-section');
+            const footer = document.getElementById('module-footer');
+
+            // 切換首頁與模組顯示
+            if (route === 'home') {
+                homeView.classList.remove('hidden');
+                modSections.forEach(sec => sec.classList.add('hidden'));
+                footer.classList.add('hidden');
+            } else {
+                homeView.classList.add('hidden');
+                modSections.forEach(sec => {
+                    if (sec.id === `view-${route}`) sec.classList.remove('hidden');
+                    else sec.classList.add('hidden');
+                });
+                footer.classList.remove('hidden');
+                updateFooterButtons();
+            }
+
+            // 更新膠囊導覽列高亮狀態
+            document.querySelectorAll('.nav-pill').forEach(pill => {
+                if (pill.dataset.nav === route) {
+                    pill.className = 'nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm transition';
+                } else {
+                    pill.className = 'nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition';
+                }
+            });
+
+            // 捲動回頂部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        function updateFooterButtons() {
+            const idx = ROUTE_ORDER.indexOf(currentRoute);
+            const btnPrev = document.getElementById('btn-prev-mod');
+            const btnNext = document.getElementById('btn-next-mod');
+
+            btnPrev.disabled = idx <= 1;
+            btnPrev.classList.toggle('opacity-40', idx <= 1);
+            btnPrev.classList.toggle('cursor-not-allowed', idx <= 1);
+
+            btnNext.disabled = idx >= ROUTE_ORDER.length - 1;
+            btnNext.classList.toggle('opacity-40', idx >= ROUTE_ORDER.length - 1);
+            btnNext.classList.toggle('cursor-not-allowed', idx >= ROUTE_ORDER.length - 1);
+        }
+
+        window.prevModule = function() {
+            const idx = ROUTE_ORDER.indexOf(currentRoute);
+            if (idx > 1) navigateTo(ROUTE_ORDER[idx - 1]);
+        };
+
+        window.nextModule = function() {
+            const idx = ROUTE_ORDER.indexOf(currentRoute);
+            if (idx < ROUTE_ORDER.length - 1) navigateTo(ROUTE_ORDER[idx + 1]);
+        };
+
+        // =========================================================================
+        // 7. 夜間模式、字體大小調整與列印控制
+        // =========================================================================
+        window.toggleDarkMode = function() {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.toggle('dark');
+            document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+            document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+            showToast(isDark ? '已切換至夜間護眼模式' : '已切換至日間閱讀模式');
+        };
+
+        window.setFontSize = function(size) {
+            const contentEl = document.getElementById('app-content');
+            contentEl.classList.remove('font-scale-normal', 'font-scale-large', 'font-scale-xlarge');
+            contentEl.classList.add(`font-scale-${size}`);
+
+            // 更新按鈕啟用樣式
+            ['normal', 'large', 'xlarge'].forEach(s => {
+                const btn = document.getElementById(`font-${s}`);
+                if (s === size) {
+                    btn.classList.add('bg-white', 'dark:bg-slate-600', 'text-indigo-600', 'dark:text-indigo-300', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+                } else {
+                    btn.classList.remove('bg-white', 'dark:bg-slate-600', 'text-indigo-600', 'dark:text-indigo-300', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'dark:text-slate-300');
+                }
+            });
+        };
+
+        // 列印當前檢視的筆記（若在首頁則自動展開全部六模組列印）
+        window.printNotes = function() {
+            if (currentRoute === 'home') {
+                printAllFromHome();
+            } else {
+                window.print();
+            }
+        };
+
+        window.printAllFromHome = function() {
+            const container = document.getElementById('modules-container');
+            const homeView = document.getElementById('view-home');
+            homeView.classList.add('hidden');
+            container.classList.add('print-all-modules');
+
+            window.print();
+
+            // 列印視窗關閉後恢復原本首頁視圖
+            setTimeout(() => {
+                container.classList.remove('print-all-modules');
+                if (currentRoute === 'home') {
+                    homeView.classList.remove('hidden');
+                }
+            }, 300);
+        };
+
+        // =========================================================================
+        // 8. 輔助函式（防 XSS 轉義與自訂 Toast 提示）
+        // =========================================================================
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // =========================================================================
+        // 9. 網頁載入啟動入口
+        // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
-            document.documentElement.style.fontSize = '19px';
-
-            const backToTopBtn = document.getElementById('back-to-top');
-            window.addEventListener('scroll', () => {
-                if (window.scrollY > 300) {
-                    backToTopBtn.classList.remove('opacity-0', 'pointer-events-none');
-                    backToTopBtn.classList.add('opacity-100');
-                } else {
-                    backToTopBtn.classList.add('opacity-0', 'pointer-events-none');
-                    backToTopBtn.classList.remove('opacity-100');
-                }
-            });
+            renderModules();
+            initCloudSync();
         });
     </script>
 </body>
