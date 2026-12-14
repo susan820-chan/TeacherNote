@@ -245,6 +245,20 @@
       border-bottom: 1.5px solid #000000 !important;
       padding: 0 !important;
     }
+
+    /* ==================== 筆記編輯模式樣式 ==================== */
+    .module-card.is-editing {
+      outline: 2.5px dashed #10B981;
+      outline-offset: 2px;
+    }
+    .module-card.is-editing:focus {
+      outline-color: #2563EB;
+    }
+    .module-card.is-editing .mask {
+      cursor: text;
+      user-select: text;
+      -webkit-user-select: text;
+    }
   </style>
 </head>
 
@@ -264,10 +278,21 @@
             <span>回首頁</span>
           </a>
           <h1 class="text-base sm:text-lg font-bold tracking-wide">教育心理學｜五大核心模組</h1>
+          <!-- 雲端同步狀態標籤 -->
+          <span id="cloudStatusBadge"
+                class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-emerald-200 border border-white/20">
+            ☁️ 雲端連線中...
+          </span>
         </div>
 
-        <!-- 工具列：背誦遮罩、夜間模式、字體縮放、列印筆記 -->
+        <!-- 工具列：編輯筆記、背誦遮罩、夜間模式、字體縮放、列印筆記 -->
         <div class="flex flex-wrap items-center gap-1.5">
+          <button id="editModeBtn" type="button" onclick="toggleEditMode()"
+                  class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+                  title="開啟編輯模式並可寫入雲端">
+            ✏️ 編輯筆記
+          </button>
+
           <button id="toggleMaskBtn" type="button" onclick="toggleAllMasks()"
                   class="px-2.5 py-1.5 rounded-lg bg-white text-[#1E3A5F] hover:bg-slate-100 active:scale-95 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
             👁️ 開啟遮罩
@@ -328,12 +353,47 @@
     </div>
   </header>
 
+  <!-- ==================== 編輯模式專用工具列（進入編輯模式時顯示） ==================== -->
+  <div id="editToolbar" class="no-print hidden sticky top-[96px] sm:top-[92px] z-40 bg-emerald-50 dark:bg-slate-800 border-b-2 border-emerald-500 shadow-md px-3 py-2">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
+        <span class="font-bold text-emerald-800 dark:text-emerald-300">✏️ 編輯模式：</span>
+        <span class="text-slate-700 dark:text-slate-300 hidden md:inline">直接點擊文字或表格即可修改（停止輸入後自動寫入雲端）</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onmousedown="event.preventDefault()" onclick="toggleSelectionMask()"
+                class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-bold transition cursor-pointer"
+                title="將選取的文字設為考點遮罩，或取消現有遮罩">
+          🎯 標記/取消考點
+        </button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="execFormatBold()"
+                class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold transition cursor-pointer"
+                title="將選取文字設為粗體">
+          B 粗體
+        </button>
+        <button id="saveCloudBtn" type="button" onclick="saveAllNotesToCloud(true)"
+                class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+          ☁️ 立即寫入雲端
+        </button>
+        <button type="button" onclick="openResetModal()"
+                class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/50 dark:hover:bg-rose-900 text-rose-700 dark:text-rose-200 text-xs font-bold transition cursor-pointer"
+                title="清除雲端修改並還原為原始預設筆記">
+          ↩️ 還原預設
+        </button>
+        <button type="button" onclick="toggleEditMode()"
+                class="px-3 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 active:scale-95 text-xs font-bold transition cursor-pointer">
+          ✅ 完成編輯
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 主內容區 ==================== -->
-  <main class="max-w-5xl mx-auto px-3 pt-4 pb-20">
+  <main id="notesMain" class="max-w-5xl mx-auto px-3 pt-4 pb-20">
 
     <!-- 操作說明提示橫幅（列印時隱藏） -->
     <div class="tip-banner no-print mb-4 px-3.5 py-2.5 rounded-xl bg-blue-50 dark:bg-slate-900 border-l-4 border-blue-600 dark:border-blue-400 text-blue-950 dark:text-slate-200 text-sm shadow-sm">
-      💡 <strong>使用提示</strong>：點選「<strong>開啟遮罩</strong>」即可遮住關鍵考點進行自我測驗，點擊單一色塊可個別揭曉；支援<strong>夜間模式</strong>與 <strong>A- / A+</strong> 字體記憶；點選「<strong>列印</strong>」將自動展開全部五大模組與答案，轉為黑白 A4 排版。
+      💡 <strong>使用提示</strong>：點選「<strong>✏️ 編輯筆記</strong>」可直接修改內容、標記考點並自動<strong>寫入雲端保存</strong>；點選「<strong>開啟遮罩</strong>」可進行自我測驗；支援<strong>夜間模式</strong>、<strong>A- / A+</strong> 字體縮放與黑白 A4 <strong>列印</strong>。
     </div>
 
     <!-- ==================== 模組 1：發展理論 ==================== -->
@@ -1318,7 +1378,7 @@
   </div>
 
   <!-- ==================== 列印小幫手對話框（當預覽視窗封鎖自動列印時顯示） ==================== -->
-  <div id="printHelperModal" class="no-print hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
+  <div id="printHelperModal" class="no-print hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
     <div class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
       <h3 id="printModalTitle" class="text-lg font-bold text-[#1E3A5F] dark:text-blue-300 mb-2">🖨️ 列印小幫手</h3>
       <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
@@ -1341,111 +1401,160 @@
     </div>
   </div>
 
-  <!-- ==================== 互動功能 JavaScript ==================== -->
-  <script>
-    /**
-     * 安全讀取與寫入 localStorage（避免在無痕模式或受限 iFrame 中拋出例外）
-     */
-    function safeGetStorage(key, fallback) {
-      try {
-        const val = localStorage.getItem(key);
-        return val !== null ? val : fallback;
-      } catch (err) {
-        return fallback;
+  <!-- ==================== 還原預設筆記確認對話框 ==================== -->
+  <div id="resetConfirmModal" class="no-print hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <h3 id="resetModalTitle" class="text-lg font-bold text-rose-600 dark:text-rose-400 mb-2">⚠️ 還原為原始預設筆記？</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+        此操作將會清除你在雲端儲存的所有修改紀錄，並將五大模組恢復為最初的預設內容。確定要繼續嗎？
+      </p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeResetModal()"
+                class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition cursor-pointer">
+          取消
+        </button>
+        <button type="button" onclick="confirmResetNotes()"
+                class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition cursor-pointer">
+          確定還原
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 浮動狀態提示訊息（Toast） ==================== -->
+  <div id="toastNotification"
+       class="no-print fixed left-1/2 -translate-x-1/2 bottom-6 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold shadow-xl transition-opacity duration-200">
+  </div>
+
+  <!-- ==================== 互動功能與雲端同步 JavaScript ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== 0. 雲端儲存初始化狀態與常數 ====================
+    const MODULE_IDS = ['mod1', 'mod2', 'mod3', 'mod4', 'mod5'];
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const rawFirebaseConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudReady = false;
+
+    // 備份原始預設 HTML，供「還原預設」功能使用
+    const defaultModulesHtml = {};
+    MODULE_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) defaultModulesHtml[id] = el.innerHTML;
+    });
+
+    // ==================== 輔助工具：Toast 提示與雲端狀態標籤 ====================
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function updateCloudStatus(text, tone = 'ok') {
+      const badge = document.getElementById('cloudStatusBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.classList.remove('text-emerald-200', 'text-amber-200', 'text-rose-200');
+      if (tone === 'warn') {
+        badge.classList.add('text-amber-200');
+      } else if (tone === 'error') {
+        badge.classList.add('text-rose-200');
+      } else {
+        badge.classList.add('text-emerald-200');
       }
     }
 
-    function safeSetStorage(key, value) {
-      try {
-        localStorage.setItem(key, value);
-      } catch (err) {
-        // 儲存空間不可用時靜默略過，不影響頁面互動
-      }
-    }
-
-    // ==================== 1. 夜間模式（Dark Mode）切換與記憶 ====================
+    // ==================== 1. 夜間模式（Dark Mode）切換與雲端偏好同步 ====================
     const htmlEl = document.documentElement;
     const themeToggleBtn = document.getElementById('themeToggleBtn');
+    let currentFontSize = 17;
 
-    /**
-     * 更新夜間模式按鈕的圖示與文字
-     */
     function updateThemeButton(isDark) {
       if (!themeToggleBtn) return;
       themeToggleBtn.textContent = isDark ? '☀️ 日間' : '🌙 夜間';
     }
 
-    /**
-     * 初始化主題：優先讀取上次記憶的偏好，否則依系統深色模式設定
-     */
     function initTheme() {
-      const savedTheme = safeGetStorage('psy_theme', '');
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
-
-      if (isDark) {
+      if (prefersDark) {
         htmlEl.classList.add('dark');
       } else {
         htmlEl.classList.remove('dark');
       }
-      updateThemeButton(isDark);
+      updateThemeButton(prefersDark);
     }
 
-    /**
-     * 切換日間／夜間模式並儲存設定
-     */
     function toggleDarkMode() {
       const isDark = htmlEl.classList.toggle('dark');
-      safeSetStorage('psy_theme', isDark ? 'dark' : 'light');
       updateThemeButton(isDark);
+      saveUserPreferencesToCloud();
     }
 
-    // ==================== 2. 字體大小調整（14px ~ 24px 並記憶設定） ====================
-    let currentFontSize = parseInt(safeGetStorage('psy_font_size', '17'), 10);
-    if (Number.isNaN(currentFontSize)) currentFontSize = 17;
-
-    /**
-     * 套用目前字體大小至 CSS 變數與工具列數值顯示
-     */
+    // ==================== 2. 字體大小調整（14px ~ 24px） ====================
     function applyFontSize() {
       htmlEl.style.setProperty('--base-font', currentFontSize + 'px');
       const label = document.getElementById('fontSizeLabel');
       if (label) label.textContent = currentFontSize;
     }
 
-    /**
-     * 依增減量調整字體大小並寫入記憶
-     */
     function changeFontSize(delta) {
       currentFontSize = Math.min(24, Math.max(14, currentFontSize + delta));
-      safeSetStorage('psy_font_size', String(currentFontSize));
       applyFontSize();
+      saveUserPreferencesToCloud();
     }
 
-    // ==================== 3. 背誦遮罩功能（單點揭曉／全頁切換） ====================
-    let isAllMasked = false;
-    const masks = document.querySelectorAll('.mask');
+    async function saveUserPreferencesToCloud() {
+      if (!currentUser || !db) return;
+      try {
+        const prefRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'preferences', 'ui');
+        await setDoc(prefRef, {
+          theme: htmlEl.classList.contains('dark') ? 'dark' : 'light',
+          fontSize: currentFontSize,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        // 偏好同步失敗時不干擾使用者操作
+      }
+    }
 
-    // 為每個考點關鍵字綁定點擊事件，可個別揭曉或重新遮蓋
-    masks.forEach(el => {
-      el.addEventListener('click', () => {
-        if (el.classList.contains('is-hidden')) {
-          el.classList.remove('is-hidden');
-          el.classList.add('is-revealed');
+    // ==================== 3. 背誦遮罩功能（事件委派：支援動態編輯與雲端載入） ====================
+    let isAllMasked = false;
+    let isEditMode = false;
+    const notesMain = document.getElementById('notesMain');
+
+    if (notesMain) {
+      notesMain.addEventListener('click', (event) => {
+        if (isEditMode) return; // 編輯模式下不觸發遮罩開關，方便游標編輯文字
+        const maskEl = event.target.closest('.mask');
+        if (!maskEl) return;
+
+        if (maskEl.classList.contains('is-hidden')) {
+          maskEl.classList.remove('is-hidden');
+          maskEl.classList.add('is-revealed');
         } else {
-          el.classList.remove('is-revealed');
-          el.classList.add('is-hidden');
+          maskEl.classList.remove('is-revealed');
+          maskEl.classList.add('is-hidden');
         }
       });
-    });
+    }
 
-    /**
-     * 一鍵切換全頁考點遮罩顯示或隱藏
-     */
-    function toggleAllMasks() {
-      isAllMasked = !isAllMasked;
-      const btn = document.getElementById('toggleMaskBtn');
-
+    function applyMaskStateToAll() {
+      const masks = document.querySelectorAll('.mask');
       masks.forEach(el => {
         el.classList.remove('is-revealed');
         if (isAllMasked) {
@@ -1454,24 +1563,339 @@
           el.classList.remove('is-hidden');
         }
       });
+    }
 
-      if (btn) {
+    function updateMaskToggleButton() {
+      const btn = document.getElementById('toggleMaskBtn');
+      if (!btn) return;
+      if (isAllMasked) {
+        btn.textContent = '📖 顯示全部';
+        btn.classList.remove('bg-white', 'text-[#1E3A5F]', 'hover:bg-slate-100');
+        btn.classList.add('bg-amber-400', 'text-slate-900', 'hover:bg-amber-300');
+      } else {
+        btn.textContent = '👁️ 開啟遮罩';
+        btn.classList.remove('bg-amber-400', 'text-slate-900', 'hover:bg-amber-300');
+        btn.classList.add('bg-white', 'text-[#1E3A5F]', 'hover:bg-slate-100');
+      }
+    }
+
+    function toggleAllMasks() {
+      if (isEditMode) {
+        showToast('💡 請先完成編輯，再開啟背誦遮罩');
+        return;
+      }
+      isAllMasked = !isAllMasked;
+      applyMaskStateToAll();
+      updateMaskToggleButton();
+    }
+
+    // ==================== 4. 筆記編輯模式與雲端寫入 ====================
+    const dirtyModules = new Set();
+    let autoSaveTimer = null;
+
+    /**
+     * 取得乾淨的模組 HTML（移除暫時性的遮罩互動 class，確保寫入雲端的結構乾淨）
+     */
+    function getCleanModuleHtml(cardEl) {
+      const clone = cardEl.cloneNode(true);
+      clone.querySelectorAll('.mask').forEach(m => {
+        m.classList.remove('is-hidden', 'is-revealed');
+      });
+      return clone.innerHTML;
+    }
+
+    /**
+     * 切換筆記編輯模式
+     */
+    async function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const editBtn = document.getElementById('editModeBtn');
+      const toolbar = document.getElementById('editToolbar');
+
+      if (isEditMode) {
+        // 進入編輯模式前，自動解除全部遮罩，避免編輯到透明文字
         if (isAllMasked) {
-          btn.textContent = '📖 顯示全部';
-          btn.classList.remove('bg-white', 'text-[#1E3A5F]', 'hover:bg-slate-100');
-          btn.classList.add('bg-amber-400', 'text-slate-900', 'hover:bg-amber-300');
-        } else {
-          btn.textContent = '👁️ 開啟遮罩';
-          btn.classList.remove('bg-amber-400', 'text-slate-900', 'hover:bg-amber-300');
-          btn.classList.add('bg-white', 'text-[#1E3A5F]', 'hover:bg-slate-100');
+          isAllMasked = false;
+          applyMaskStateToAll();
+          updateMaskToggleButton();
+        }
+
+        MODULE_IDS.forEach(id => {
+          const card = document.getElementById(id);
+          if (card) {
+            card.setAttribute('contenteditable', 'true');
+            card.classList.add('is-editing');
+          }
+        });
+
+        if (toolbar) toolbar.classList.remove('hidden');
+        if (editBtn) {
+          editBtn.textContent = '✅ 完成編輯';
+          editBtn.classList.remove('bg-sky-500', 'hover:bg-sky-600');
+          editBtn.classList.add('bg-emerald-500', 'hover:bg-emerald-600');
+        }
+        showToast('✏️ 已進入編輯模式，點擊任意文字即可修改');
+      } else {
+        // 離開編輯模式前，若有未儲存的修改則自動寫入雲端
+        clearTimeout(autoSaveTimer);
+        if (dirtyModules.size > 0) {
+          await saveAllNotesToCloud(false);
+        }
+
+        MODULE_IDS.forEach(id => {
+          const card = document.getElementById(id);
+          if (card) {
+            card.removeAttribute('contenteditable');
+            card.classList.remove('is-editing');
+          }
+        });
+
+        if (toolbar) toolbar.classList.add('hidden');
+        if (editBtn) {
+          editBtn.textContent = '✏️ 編輯筆記';
+          editBtn.classList.remove('bg-emerald-500', 'hover:bg-emerald-600');
+          editBtn.classList.add('bg-sky-500', 'hover:bg-sky-600');
         }
       }
     }
 
-    // ==================== 4. 五大模組分頁切換 ====================
+    // 監聽編輯輸入，自動標記已修改模組並在停止輸入 1.8 秒後自動寫入雲端
+    if (notesMain) {
+      notesMain.addEventListener('input', (event) => {
+        if (!isEditMode) return;
+        const card = event.target.closest('.module-card');
+        if (!card || !card.id) return;
+
+        dirtyModules.add(card.id);
+        updateCloudStatus('✏️ 修改中...', 'warn');
+
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+          saveAllNotesToCloud(false);
+        }, 1800);
+      });
+    }
+
     /**
-     * 依所選模組 ID 顯示對應卡片，或顯示全部模組
+     * 將已修改（或全部）模組寫入雲端
      */
+    async function saveAllNotesToCloud(manualTrigger = false) {
+      if (!cloudReady || !currentUser || !db) {
+        if (manualTrigger) {
+          showToast('⚠️ 目前為離線環境，無法連線雲端；可改用列印小幫手下載 HTML 保存');
+        }
+        return;
+      }
+
+      const targets = dirtyModules.size > 0 ? Array.from(dirtyModules) : MODULE_IDS;
+      updateCloudStatus('☁️ 寫入雲端中...', 'warn');
+
+      try {
+        await Promise.all(targets.map(async (modId) => {
+          const card = document.getElementById(modId);
+          if (!card) return;
+          const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', modId);
+          await setDoc(noteRef, {
+            html: getCleanModuleHtml(card),
+            updatedAt: Date.now()
+          });
+        }));
+
+        dirtyModules.clear();
+        updateCloudStatus('☁️ 雲端已同步', 'ok');
+        showToast('☁️ 筆記已成功寫入雲端！');
+      } catch (err) {
+        updateCloudStatus('⚠️ 雲端寫入失敗', 'error');
+        showToast('⚠️ 寫入雲端時發生錯誤，請稍後再試');
+      }
+    }
+
+    /**
+     * 將目前選取的文字設為考點遮罩，若已在考點遮罩內則取消標記
+     */
+    function toggleSelectionMask() {
+      if (!isEditMode) return;
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) {
+        showToast('請先反白選取要標記的文字');
+        return;
+      }
+
+      const range = sel.getRangeAt(0);
+      const containerEl = range.commonAncestorContainer.nodeType === 1
+        ? range.commonAncestorContainer
+        : range.commonAncestorContainer.parentElement;
+
+      const parentCard = containerEl ? containerEl.closest('.module-card') : null;
+      if (!parentCard) {
+        showToast('請在筆記模組內容中選取文字');
+        return;
+      }
+
+      // 若游標或選取區位於現有 .mask 標籤內，則解除該考點遮罩
+      const existingMask = containerEl.closest('.mask');
+      if (existingMask) {
+        const textNode = document.createTextNode(existingMask.textContent);
+        existingMask.replaceWith(textNode);
+        dirtyModules.add(parentCard.id);
+        updateCloudStatus('✏️ 修改中...', 'warn');
+        showToast('已取消考點遮罩標記');
+        return;
+      }
+
+      if (sel.isCollapsed) {
+        showToast('請先反白選取要設為考點的文字');
+        return;
+      }
+
+      try {
+        const span = document.createElement('span');
+        span.className = 'mask';
+        const fragment = range.extractContents();
+        span.appendChild(fragment);
+        range.insertNode(span);
+        sel.removeAllRanges();
+
+        dirtyModules.add(parentCard.id);
+        updateCloudStatus('✏️ 修改中...', 'warn');
+        showToast('🎯 已標記為考點遮罩');
+      } catch (err) {
+        showToast('請避免跨越多個表格儲存格選取文字');
+      }
+    }
+
+    /**
+     * 粗體快速格式化
+     */
+    function execFormatBold() {
+      if (!isEditMode) return;
+      document.execCommand('bold', false, null);
+    }
+
+    // ==================== 還原預設筆記對話框與雲端清除 ====================
+    function openResetModal() {
+      const modal = document.getElementById('resetConfirmModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetConfirmModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    async function confirmResetNotes() {
+      closeResetModal();
+      clearTimeout(autoSaveTimer);
+      dirtyModules.clear();
+
+      // 還原畫面上的預設內容
+      MODULE_IDS.forEach(id => {
+        const card = document.getElementById(id);
+        if (card && defaultModulesHtml[id]) {
+          card.innerHTML = defaultModulesHtml[id];
+        }
+      });
+
+      // 同步清除雲端儲存的修改版本
+      if (cloudReady && currentUser && db) {
+        updateCloudStatus('☁️ 還原中...', 'warn');
+        try {
+          await Promise.all(MODULE_IDS.map(id => {
+            const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', id);
+            return deleteDoc(noteRef);
+          }));
+          updateCloudStatus('☁️ 雲端已同步', 'ok');
+          showToast('↩️ 已還原為原始預設筆記並清除雲端紀錄');
+        } catch (err) {
+          updateCloudStatus('⚠️ 雲端同步異常', 'error');
+          showToast('已還原畫面內容，但清除雲端紀錄失敗');
+        }
+      } else {
+        showToast('↩️ 已還原為原始預設筆記');
+      }
+    }
+
+    // ==================== 5. 雲端認證與即時資料監聽 ====================
+    async function initCloudSync() {
+      if (!rawFirebaseConfig) {
+        updateCloudStatus('☁️ 離線模式', 'warn');
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(rawFirebaseConfig);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // 先完成身分驗證，再進行任何雲端讀寫操作
+        if (initialAuthToken) {
+          const cred = await signInWithCustomToken(auth, initialAuthToken);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) {
+          updateCloudStatus('⚠️ 驗證失敗', 'error');
+          return;
+        }
+
+        cloudReady = true;
+        updateCloudStatus('☁️ 雲端已同步', 'ok');
+
+        // 監聽雲端筆記集合，自動套用已保存的個人修改內容
+        const notesColRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'notes');
+        onSnapshot(notesColRef, (snapshot) => {
+          snapshot.forEach(docSnap => {
+            const modId = docSnap.id;
+            const data = docSnap.data();
+            // 避免使用者正在編輯該模組時覆寫游標位置
+            if (isEditMode && dirtyModules.has(modId)) return;
+            const card = document.getElementById(modId);
+            if (card && data && typeof data.html === 'string') {
+              card.innerHTML = data.html;
+            }
+          });
+          if (!isEditMode && isAllMasked) {
+            applyMaskStateToAll();
+          }
+        }, () => {
+          updateCloudStatus('⚠️ 雲端讀取受限', 'error');
+        });
+
+        // 監聽雲端介面偏好（夜間模式、字體大小）
+        const prefRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'preferences', 'ui');
+        onSnapshot(prefRef, (docSnap) => {
+          if (!docSnap.exists()) return;
+          const pref = docSnap.data();
+          if (pref.theme === 'dark') {
+            htmlEl.classList.add('dark');
+            updateThemeButton(true);
+          } else if (pref.theme === 'light') {
+            htmlEl.classList.remove('dark');
+            updateThemeButton(false);
+          }
+          if (typeof pref.fontSize === 'number' && pref.fontSize >= 14 && pref.fontSize <= 24) {
+            currentFontSize = pref.fontSize;
+            applyFontSize();
+          }
+        }, () => {
+          // 偏好讀取失敗時保留預設外觀
+        });
+      } catch (err) {
+        updateCloudStatus('☁️ 離線模式', 'warn');
+      }
+    }
+
+    // ==================== 6. 五大模組分頁切換 ====================
     function filterModule(modId, clickedBtn) {
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.remove('bg-white', 'text-[#1E3A5F]', 'border-white', 'font-bold');
@@ -1494,7 +1918,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== 5. 列印筆記功能（含沙盒偵測與備援方案） ====================
+    // ==================== 7. 列印筆記功能（含沙盒偵測與備援方案） ====================
     let wasDarkBeforePrint = false;
 
     function openPrintHelperModal() {
@@ -1513,9 +1937,6 @@
       }
     }
 
-    /**
-     * 進入手動純淨列印版面：展開全部模組、移除夜間底色並顯示 Ctrl+P 提示
-     */
     function enterPrintPreviewMode() {
       closePrintHelperModal();
       wasDarkBeforePrint = htmlEl.classList.contains('dark');
@@ -1527,9 +1948,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    /**
-     * 結束純淨列印版面，恢復原本的互動與夜間模式設定
-     */
     function exitPrintPreviewMode() {
       document.body.classList.remove('print-preview-mode');
       const exitBar = document.getElementById('exitPrintModeBar');
@@ -1539,17 +1957,26 @@
       }
     }
 
-    /**
-     * 下載完整單一 HTML 檔，使用者可於本機瀏覽器開啟後自由列印
-     */
     function downloadStandaloneHtml() {
       try {
         closePrintHelperModal();
         const clonedDoc = document.documentElement.cloneNode(true);
-        // 匯出時確保還原乾淨初始狀態
         clonedDoc.classList.remove('dark');
         const bodyClone = clonedDoc.querySelector('body');
         if (bodyClone) bodyClone.classList.remove('print-preview-mode');
+
+        // 匯出時移除編輯狀態與暫時彈窗
+        clonedDoc.querySelectorAll('.module-card').forEach(card => {
+          card.removeAttribute('contenteditable');
+          card.classList.remove('is-editing');
+        });
+        ['editToolbar', 'printHelperModal', 'resetConfirmModal', 'toastNotification'].forEach(id => {
+          const el = clonedDoc.querySelector('#' + id);
+          if (el) {
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+          }
+        });
 
         const htmlString = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
         const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
@@ -1566,9 +1993,6 @@
       }
     }
 
-    /**
-     * 觸發列印：先嘗試原生 window.print()，若遭預覽 iFrame 沙盒封鎖則自動開啟列印小幫手
-     */
     function printNotes() {
       let printDialogOpened = false;
       const restoreDark = htmlEl.classList.contains('dark');
@@ -1585,16 +2009,14 @@
       window.addEventListener('beforeprint', onBeforePrint, { once: true });
       window.addEventListener('afterprint', onAfterPrint, { once: true });
 
-      // 列印前暫時切回淺色，避免部分瀏覽器印出深色背景
       if (restoreDark) htmlEl.classList.remove('dark');
 
       try {
         window.print();
       } catch (err) {
-        // 若直接拋出例外，交由下方備援彈窗處理
+        // 交由備援彈窗處理
       }
 
-      // 若 400ms 內未觸發 beforeprint，代表環境封鎖了 window.print()，改顯示列印小幫手
       setTimeout(() => {
         if (!printDialogOpened) {
           if (restoreDark) htmlEl.classList.add('dark');
@@ -1605,21 +2027,53 @@
       }, 400);
     }
 
-    // ==================== 6. 回到頂部按鈕顯示控制 ====================
+    // ==================== 8. 回到頂部按鈕顯示控制 ====================
     const backToTopBtn = document.getElementById('backToTop');
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 280) {
-        backToTopBtn.classList.remove('hidden');
-        backToTopBtn.classList.add('flex');
-      } else {
-        backToTopBtn.classList.add('hidden');
-        backToTopBtn.classList.remove('flex');
-      }
-    });
+    if (backToTopBtn) {
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 280) {
+          backToTopBtn.classList.remove('hidden');
+          backToTopBtn.classList.add('flex');
+        } else {
+          backToTopBtn.classList.add('hidden');
+          backToTopBtn.classList.remove('flex');
+        }
+      });
+    }
+
+    // ==================== 9. 掛載互動函式至全域 window ====================
+    window.initTheme = initTheme;
+    window.toggleDarkMode = toggleDarkMode;
+    window.changeFontSize = changeFontSize;
+    window.applyFontSize = applyFontSize;
+    window.toggleAllMasks = toggleAllMasks;
+    window.toggleEditMode = toggleEditMode;
+    window.saveAllNotesToCloud = saveAllNotesToCloud;
+    window.toggleSelectionMask = toggleSelectionMask;
+    window.execFormatBold = execFormatBold;
+    window.openResetModal = openResetModal;
+    window.closeResetModal = closeResetModal;
+    window.confirmResetNotes = confirmResetNotes;
+    window.filterModule = filterModule;
+    window.printNotes = printNotes;
+    window.openPrintHelperModal = openPrintHelperModal;
+    window.closePrintHelperModal = closePrintHelperModal;
+    window.enterPrintPreviewMode = enterPrintPreviewMode;
+    window.exitPrintPreviewMode = exitPrintPreviewMode;
+    window.downloadStandaloneHtml = downloadStandaloneHtml;
 
     // ==================== 頁面初始化 ====================
-    initTheme();
-    applyFontSize();
+    function bootstrapApp() {
+      initTheme();
+      applyFontSize();
+      initCloudSync();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
   </script>
 </body>
 </html>
