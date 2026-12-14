@@ -1,113 +1,41 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>教育心理學重點整理｜護眼記憶版</title>
-  <!-- 載入 Tailwind CSS -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>教育心理學｜五大核心模組重點筆記</title>
+
+  <!-- 載入 Google Fonts：Inter 與 Noto Sans TC 確保中英文閱讀清晰 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- 載入 Tailwind CSS CDN 並啟用 class 切換式夜間模式 -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入清晰易讀的繁體中文字型 Noto Sans TC 與 Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
 
+  <!-- 自訂樣式：動態字體變數、背誦遮罩互動狀態、隱藏分頁捲軸與 A4 列印最佳化 -->
   <style>
-    /* 基礎字體設定：預設 18px 讓手機與老花眼閱讀不費力，可透過上方按鈕動態調整 */
     :root {
-      font-size: 18px;
-      --bg-page: #F9F6F0;        /* 柔和暖紙色，減少白底眩光 */
-      --bg-card: #FFFFFF;        /* 卡片純白高對比 */
-      --bg-subcard: #F3EFE6;     /* 次要區塊暖灰 */
-      --text-main: #1F2937;      /* 深炭灰，柔和但高對比 */
-      --text-muted: #4B5563;     /* 次要文字 */
-      --border-color: #E5DFD3;   /* 溫暖邊框 */
-      --accent-primary: #0F766E; /* 沉穩青綠色 */
-      --accent-soft: #CCFBF1;    /* 淺青綠底 */
-      --key-bg: #FEF3C7;         /* 關鍵字螢光暖黃 */
-      --key-text: #92400E;       /* 關鍵字深棕文字 */
-      --key-border: #F59E0B;     /* 關鍵字底線 */
+      --base-font: 17px;
     }
 
-    /* 夜間護眼模式變數 */
-    body.dark-mode {
-      --bg-page: #16191D;
-      --bg-card: #21262D;
-      --bg-subcard: #2B313A;
-      --text-main: #F3F4F6;
-      --text-muted: #D1D5DB;
-      --border-color: #374151;
-      --accent-primary: #2DD4BF;
-      --accent-soft: #134E4A;
-      --key-bg: #451A03;
-      --key-text: #FDE68A;
-      --key-border: #D97706;
+    html {
+      font-size: var(--base-font);
     }
 
-    body {
-      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.8;
-      letter-spacing: 0.02em;
-      transition: background-color 0.25s ease, color 0.25s ease;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* 自訂主題輔助類別 */
-    .theme-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .theme-subcard {
-      background-color: var(--bg-subcard);
-      border: 1px solid var(--border-color);
-    }
-
-    .theme-text-muted {
-      color: var(--text-muted);
-    }
-
-    .theme-accent {
-      color: var(--accent-primary);
-    }
-
-    /* 關鍵字標示樣式 */
-    .key-term {
-      display: inline;
-      background-color: var(--key-bg);
-      color: var(--key-text);
-      font-weight: 700;
-      padding: 0.08rem 0.35rem;
-      border-radius: 0.35rem;
-      border-bottom: 2px solid var(--key-border);
-      transition: all 0.2s ease;
-      cursor: pointer;
-    }
-
-    /* 背誦遮罩模式：隱藏關鍵字，點擊後顯示 */
-    body.memory-mode .key-term {
-      background-color: #374151;
-      color: transparent;
-      border-bottom-color: #6B7280;
-      user-select: none;
-      position: relative;
-    }
-
-    body.dark-mode.memory-mode .key-term {
-      background-color: #4B5563;
-      border-bottom-color: #9CA3AF;
-    }
-
-    body.memory-mode .key-term.revealed {
-      background-color: var(--key-bg);
-      color: var(--key-text);
-      border-bottom-color: var(--key-border);
-      user-select: auto;
-    }
-
-    /* 隱藏橫向捲軸但保留滑動功能 */
+    /* 隱藏行動裝置分頁列的橫向捲軸 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -116,685 +44,1582 @@
       scrollbar-width: none;
     }
 
-    /* 確保觸控按鈕足夠大，適合手機操作 */
-    .touch-btn {
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    /* ==================== 背誦遮罩樣式（日間 / 夜間） ==================== */
+    .mask {
+      display: inline;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      background-color: #E0E7FF;
+      color: #1E3A8A;
+      border-bottom: 1.5px dashed #3B82F6;
+    }
+
+    .dark .mask {
+      background-color: rgba(59, 130, 246, 0.22);
+      color: #93C5FD;
+      border-bottom-color: #60A5FA;
+    }
+
+    /* 遮罩隱藏狀態：文字透明、底色加深 */
+    .mask.is-hidden {
+      background-color: #1E3A5F !important;
+      color: transparent !important;
+      border-bottom: 1.5px solid #1E3A5F !important;
+    }
+
+    .dark .mask.is-hidden {
+      background-color: #334155 !important;
+      color: transparent !important;
+      border-bottom: 1.5px solid #475569 !important;
+    }
+
+    .mask.is-hidden:hover {
+      background-color: #2B548A !important;
+    }
+
+    .dark .mask.is-hidden:hover {
+      background-color: #475569 !important;
+    }
+
+    /* 單點擊揭曉狀態：亮黃底色提示已檢視 */
+    .mask.is-revealed {
+      background-color: #FEF08A !important;
+      color: #111827 !important;
+      border-bottom: 1.5px solid #CA8A04 !important;
+    }
+
+    .dark .mask.is-revealed {
+      background-color: #CA8A04 !important;
+      color: #FFFFFF !important;
+      border-bottom: 1.5px solid #FDE047 !important;
+    }
+
+    /* 表格基礎邊框與間距（確保所有儲存格一致且緊湊） */
+    .note-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+    .note-table th,
+    .note-table td {
+      padding: 0.55rem 0.65rem;
+      border: 1px solid #CBD5E1;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    .dark .note-table th,
+    .dark .note-table td {
+      border-color: #334155;
+    }
+    .note-table th {
+      background-color: #E8EEF5;
+      color: #0F172A;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .dark .note-table th {
+      background-color: #1E293B;
+      color: #F1F5F9;
+    }
+    .note-table tbody tr:nth-child(even) {
+      background-color: #F8FAFC;
+    }
+    .dark .note-table tbody tr:nth-child(even) {
+      background-color: rgba(30, 41, 59, 0.45);
+    }
+
+    /* ==================== 黑白 A4 列印最佳化樣式 ==================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      /* 隱藏導覽列、提示條、回到頂部按鈕與非列印元素 */
+      .no-print {
+        display: none !important;
+      }
+
+      html, body {
+        font-size: 10.5pt !important;
+        line-height: 1.45 !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+
+      main {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* 列印時強制展開所有模組（即使目前只篩選單一分頁） */
+      .module-card {
+        display: block !important;
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin-bottom: 14pt !important;
+      }
+
+      .mod-title {
+        color: #000000 !important;
+        border-bottom: 2px solid #000000 !important;
+        page-break-after: avoid;
+      }
+
+      .sec-title {
+        background: #F0F0F0 !important;
+        color: #000000 !important;
+        border-left: 3px solid #000000 !important;
+        page-break-after: avoid;
+      }
+
+      .note-box {
+        background: #F5F5F5 !important;
+        color: #000000 !important;
+        border-left: 3px solid #000000 !important;
+      }
+
+      /* 列印時自動解除所有背誦遮罩並加上底線強調 */
+      .mask,
+      .mask.is-hidden,
+      .mask.is-revealed {
+        background: transparent !important;
+        color: #000000 !important;
+        border-bottom: 1px solid #000000 !important;
+        padding: 0 !important;
+      }
+
+      .table-wrap {
+        overflow: visible !important;
+        border: none !important;
+      }
+
+      .note-table th,
+      .note-table td {
+        border: 1px solid #444444 !important;
+        color: #000000 !important;
+        background: transparent !important;
+      }
+
+      .note-table th {
+        background: #EAEAEA !important;
+      }
+
+      .note-table tr {
+        page-break-inside: avoid;
+      }
+    }
+
+    /* ==================== 手動純淨列印預覽模式（供 iFrame 預覽環境搭配 Ctrl+P 使用） ==================== */
+    body.print-preview-mode {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+    }
+    body.print-preview-mode header,
+    body.print-preview-mode .tip-banner,
+    body.print-preview-mode #backToTop {
+      display: none !important;
+    }
+    body.print-preview-mode .module-card {
+      display: block !important;
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      border: 1px solid #CBD5E1 !important;
+      box-shadow: none !important;
+    }
+    body.print-preview-mode .mask,
+    body.print-preview-mode .mask.is-hidden,
+    body.print-preview-mode .mask.is-revealed {
+      background: transparent !important;
+      color: #000000 !important;
+      border-bottom: 1.5px solid #000000 !important;
+      padding: 0 !important;
     }
   </style>
 </head>
-<body class="pb-24">
 
-  <!-- 頂部固定導覽與閱讀控制列 -->
-  <header class="sticky top-0 z-40 shadow-sm backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-card) 94%, transparent); border-bottom: 1px solid var(--border-color);">
-    <div class="max-w-3xl mx-auto px-4 py-3">
-      <!-- 標題與快捷工具 -->
+<body class="bg-[#F6F5F0] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans leading-relaxed transition-colors duration-200">
+
+  <!-- ==================== 頂部固定導覽與控制列 ==================== -->
+  <header class="no-print sticky top-0 z-50 bg-[#1E3A5F] dark:bg-slate-900 text-white shadow-md border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-3 py-2.5">
+      <!-- 第一列：回首頁、標題與功能按鈕 -->
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 class="text-lg font-bold tracking-tight flex items-center gap-2">
-            <span class="inline-block w-2.5 h-6 rounded-full bg-teal-600"></span>
-            教育心理學重點
-          </h1>
+        <div class="flex items-center gap-2.5">
+          <!-- 回首頁連結：如需變更首頁目標檔案，請修改 href="index.html" -->
+          <a href="index.html"
+             class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 border border-white/25 text-sm font-bold transition"
+             title="返回首頁">
+            <span>🏠</span>
+            <span>回首頁</span>
+          </a>
+          <h1 class="text-base sm:text-lg font-bold tracking-wide">教育心理學｜五大核心模組</h1>
         </div>
 
-        <!-- 字體大小與護眼模式控制 -->
-        <div class="flex items-center gap-1.5">
-          <div class="flex items-center rounded-xl p-1 theme-subcard" role="group" aria-label="字體大小調整">
-            <button onclick="setFontSize(16)" id="btn-font-16" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="標準字體">小</button>
-            <button onclick="setFontSize(18)" id="btn-font-18" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="適中護眼（預設）">中</button>
-            <button onclick="setFontSize(21)" id="btn-font-21" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="大字體">大</button>
-            <button onclick="setFontSize(24)" id="btn-font-24" class="px-2.5 py-1.5 text-xs font-bold rounded-lg transition" title="特大字體">特大</button>
+        <!-- 工具列：背誦遮罩、夜間模式、字體縮放、列印筆記 -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="toggleMaskBtn" type="button" onclick="toggleAllMasks()"
+                  class="px-2.5 py-1.5 rounded-lg bg-white text-[#1E3A5F] hover:bg-slate-100 active:scale-95 text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+            👁️ 開啟遮罩
+          </button>
+
+          <button id="themeToggleBtn" type="button" onclick="toggleDarkMode()"
+                  class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 border border-white/25 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+                  title="切換日間／夜間模式">
+            🌙 夜間
+          </button>
+
+          <!-- 字體大小控制群組 -->
+          <div class="inline-flex items-center rounded-lg overflow-hidden border border-white/25 bg-white/10">
+            <button type="button" onclick="changeFontSize(-1)"
+                    class="px-2.5 py-1.5 hover:bg-white/20 active:bg-white/30 text-xs sm:text-sm font-bold transition cursor-pointer"
+                    title="縮小字體">A-</button>
+            <span id="fontSizeLabel" class="px-1.5 text-xs font-semibold text-white/90 select-none">17</span>
+            <button type="button" onclick="changeFontSize(1)"
+                    class="px-2.5 py-1.5 hover:bg-white/20 active:bg-white/30 text-xs sm:text-sm font-bold transition cursor-pointer"
+                    title="放大字體">A+</button>
           </div>
 
-          <button onclick="toggleDarkMode()" id="btn-dark" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-bold theme-subcard hover:opacity-80 transition" aria-label="切換日夜間模式">
-            🌙 夜間
+          <button type="button" onclick="printNotes()"
+                  class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+                  title="列印或另存 PDF（自動展開全部模組與遮罩）">
+            🖨️ 列印
           </button>
         </div>
       </div>
 
-      <!-- 第二排：搜尋框 + 背誦遮罩開關 -->
-      <div class="mt-2.5 flex items-center gap-2">
-        <div class="relative flex-1">
-          <input
-            type="text"
-            id="search-input"
-            oninput="filterContent()"
-            placeholder="搜尋關鍵字（如：皮亞傑、歸因、代幣...）"
-            class="w-full rounded-xl pl-3.5 pr-9 py-2 text-sm theme-subcard focus:outline-none focus:ring-2 focus:ring-teal-600"
-            style="color: var(--text-main);"
-          />
-          <button onclick="clearSearch()" id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-sm font-bold px-1.5 py-0.5 rounded-full theme-text-muted" aria-label="清除搜尋">✕</button>
-        </div>
-
-        <button onclick="toggleMemoryMode()" id="btn-memory" class="touch-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-700 text-white shadow-sm active:scale-95 transition">
-          👁️ 背誦遮罩
+      <!-- 第二列：五大模組快速切換分頁 -->
+      <nav class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2.5 pb-0.5" aria-label="模組分頁切換">
+        <button type="button" onclick="filterModule('all', this)"
+                class="tab-btn flex-none px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold bg-white text-[#1E3A5F] border border-white transition cursor-pointer">
+          全部模組
         </button>
-      </div>
-
-      <!-- 第三排：五大模組快速切換（橫向滑動） -->
-      <nav class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" aria-label="模組導覽">
-        <button onclick="selectModule('all')" data-mod="all" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">全部</button>
-        <button onclick="selectModule('mod1')" data-mod="mod1" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">一、發展心理</button>
-        <button onclick="selectModule('mod2')" data-mod="mod2" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">二、學習理論</button>
-        <button onclick="selectModule('mod3')" data-mod="mod3" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">三、學習動機</button>
-        <button onclick="selectModule('mod4')" data-mod="mod4" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">四、個別差異</button>
-        <button onclick="selectModule('mod5')" data-mod="mod5" class="mod-tab touch-btn shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold transition">五、教學評量</button>
+        <button type="button" onclick="filterModule('mod1', this)"
+                class="tab-btn flex-none px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-white/15 text-slate-100 border border-white/25 hover:bg-white/25 transition cursor-pointer">
+          1. 發展理論
+        </button>
+        <button type="button" onclick="filterModule('mod2', this)"
+                class="tab-btn flex-none px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-white/15 text-slate-100 border border-white/25 hover:bg-white/25 transition cursor-pointer">
+          2. 學習理論
+        </button>
+        <button type="button" onclick="filterModule('mod3', this)"
+                class="tab-btn flex-none px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-white/15 text-slate-100 border border-white/25 hover:bg-white/25 transition cursor-pointer">
+          3. 訊息處理
+        </button>
+        <button type="button" onclick="filterModule('mod4', this)"
+                class="tab-btn flex-none px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-white/15 text-slate-100 border border-white/25 hover:bg-white/25 transition cursor-pointer">
+          4. 學習動機
+        </button>
+        <button type="button" onclick="filterModule('mod5', this)"
+                class="tab-btn flex-none px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold bg-white/15 text-slate-100 border border-white/25 hover:bg-white/25 transition cursor-pointer">
+          5. 個別差異
+        </button>
       </nav>
     </div>
   </header>
 
-  <!-- 背誦模式提示橫幅（開啟時顯示） -->
-  <div id="memory-banner" class="hidden max-w-3xl mx-auto px-4 mt-4">
-    <div class="rounded-2xl p-3.5 bg-amber-100 text-amber-900 border border-amber-300 flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
-      <span>🧠 <strong>背誦模式已開啟</strong>：點擊深色遮罩即可顯示答案！</span>
-      <button onclick="revealAllTerms()" class="px-3 py-1 rounded-lg bg-amber-800 text-white text-xs font-bold">全部翻開 / 蓋回</button>
-    </div>
-  </div>
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="max-w-5xl mx-auto px-3 pt-4 pb-20">
 
-  <!-- 主內容區 -->
-  <main class="max-w-3xl mx-auto px-4 mt-5 space-y-8" id="content-root">
-
-    <!-- ==================== 模組一：發展心理學 ==================== -->
-    <section data-module="mod1" class="module-section space-y-5">
-      <div class="flex items-center gap-3 pb-1 border-b-2 border-teal-600/30">
-        <span class="px-3 py-1 rounded-xl bg-teal-700 text-white font-bold text-sm">模組一</span>
-        <h2 class="text-xl font-bold">發展心理學（學生如何成長？）</h2>
-      </div>
-
-      <!-- 卡片 1-1：認知發展 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">1. 認知發展：Piaget vs. Vygotsky</h3>
-
-        <div class="space-y-3">
-          <p class="font-bold">📌 Piaget 皮亞傑（<span class="key-term">發展先於學習</span>）</p>
-          <p class="text-sm theme-text-muted">核心機制：<span class="key-term">基模</span>、<span class="key-term">同化</span>、<span class="key-term">調適</span>。</p>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="theme-subcard rounded-xl p-3.5">
-              <div class="font-bold text-teal-700 dark:text-teal-300">① 感覺動作期（0–2歲）</div>
-              <p class="mt-1 text-sm">感官探索，末期發展出<span class="key-term">物體恆存性</span>（會尋找被遮蔽的玩具）。</p>
-            </div>
-            <div class="theme-subcard rounded-xl p-3.5">
-              <div class="font-bold text-teal-700 dark:text-teal-300">② 前運思期（2–7歲）</div>
-              <p class="mt-1 text-sm">符號思考。限制：<span class="key-term">自我中心</span>（三山實驗）、不可逆、無保留概念、知覺集中、泛靈論。</p>
-            </div>
-            <div class="theme-subcard rounded-xl p-3.5">
-              <div class="font-bold text-teal-700 dark:text-teal-300">③ 具體運思期（7–11/12歲）</div>
-              <p class="mt-1 text-sm">具<span class="key-term">去中心化</span>、<span class="key-term">可逆性</span>、<span class="key-term">保留概念</span>（質量不變）、序列化與<span class="key-term">遞移推理</span>（甲&gt;乙且乙&gt;丙）。限制：仍須依賴具體實物，無假設檢定能力。</p>
-            </div>
-            <div class="theme-subcard rounded-xl p-3.5">
-              <div class="font-bold text-teal-700 dark:text-teal-300">④ 形式運思期（11歲以上）</div>
-              <p class="mt-1 text-sm">具備<span class="key-term">假設演繹推理</span>（若A則B）、<span class="key-term">抽象與命題思考</span>、<span class="key-term">組合思維</span>、想像觀眾。</p>
-            </div>
-          </div>
-        </div>
-
-        <hr style="border-color: var(--border-color);" />
-
-        <div class="space-y-2">
-          <p class="font-bold">📌 Vygotsky 維高斯基（<span class="key-term">學習引導發展</span>）</p>
-          <ul class="list-disc pl-5 space-y-1.5 text-sm">
-            <li>強調社會文化互動，核心概念：<span class="key-term">最近發展區（ZPD）</span>、<span class="key-term">鷹架作用</span>、學徒制訓練。</li>
-            <li><span class="key-term">自我中心語言</span>（自言自語）：不是不成熟，而是調和思想與行動、解決困難並促進認知發展的重要工具。</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 卡片 1-2：心理社會與認同 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">2. 心理社會與認同：Erikson &amp; Marcia</h3>
-
-        <div class="space-y-2">
-          <p class="font-bold">📌 Erikson 三大高頻考點階段</p>
-          <ul class="list-disc pl-5 space-y-2 text-sm">
-            <li><strong>學齡前兒童</strong>：<span class="key-term">自發 vs. 內疚</span>（主動好奇、制定並執行計畫）。</li>
-            <li><strong>學齡兒童（國小）</strong>：<span class="key-term">勤勉 vs. 自卑</span>（對應具體運思期；學習讀寫算獲得成就感，美德為<span class="key-term">勝任感</span>）。</li>
-            <li><strong>青少年時期</strong>：<span class="key-term">自我認同 vs. 角色混淆</span>（建立明確自我觀念與追尋方向）。</li>
-          </ul>
-        </div>
-
-        <hr style="border-color: var(--border-color);" />
-
-        <div class="space-y-3">
-          <p class="font-bold">📌 Marcia 青少年認同四狀態（探索 × 承諾）</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            <div class="theme-subcard rounded-xl p-3.5">
-              <div class="flex items-center justify-between font-bold">
-                <span><span class="key-term">定向型認同</span></span>
-                <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-600 text-white">有探索＋有承諾</span>
-              </div>
-              <p class="mt-1.5">自主做出清醒明確決定，最堅實統整。</p>
-            </div>
-            <div class="theme-subcard rounded-xl p-3.5">
-              <div class="flex items-center justify-between font-bold">
-                <span><span class="key-term">未定型認同</span></span>
-                <span class="text-xs px-2 py-0.5 rounded-full bg-sky-600 text-white">有探索＋無承諾</span>
-              </div>
-              <p class="mt-1.5">正在試驗與檢驗不同方向，屬健康狀態。</p>
-            </div>
-            <div class="theme-subcard rounded-xl p-3.5">
-              <div class="flex items-center justify-between font-bold">
-                <span><span class="key-term">早閉型認同</span></span>
-                <span class="text-xs px-2 py-0.5 rounded-full bg-amber-600 text-white">無探索＋有承諾</span>
-              </div>
-              <p class="mt-1.5">未探索就服從父母或權威，屬於「假認同」。</p>
-            </div>
-            <div class="theme-subcard rounded-xl p-3.5">
-              <div class="flex items-center justify-between font-bold">
-                <span><span class="key-term">迷失型認同</span></span>
-                <span class="text-xs px-2 py-0.5 rounded-full bg-rose-600 text-white">無探索＋無承諾</span>
-              </div>
-              <p class="mt-1.5">對未來沒想法，可能冷漠、退縮或叛逆。</p>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- 卡片 1-3：道德發展 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3">
-        <h3 class="text-lg font-bold theme-accent">3. 道德發展與價值教育</h3>
-        <ul class="space-y-2.5 text-sm">
-          <li><strong>Piaget 道德認知</strong>：<span class="key-term">無律 → 他律 → 自律</span>。</li>
-          <li>
-            <strong>Kohlberg 六階段（口訣：<span class="key-term">罰、利、乖、法、契、原</span>）</strong>：
-            <div class="mt-1.5 theme-subcard rounded-xl p-3 space-y-1">
-              <div>1. 規避懲罰與服從 → 2. 工具性相對主義</div>
-              <div>3. 人際和諧（乖孩子）→ 4. 法律與秩序</div>
-              <div>5. 社會契約 → 6. 普遍倫理原則</div>
-            </div>
-          </li>
-          <li><strong>Gilligan</strong>：男性偏向普遍原則的<span class="key-term">正義倫理</span>；女性偏向關係、依附與責任的<span class="key-term">關懷倫理</span>。</li>
-          <li><strong>Noddings 關懷道德教育四內涵</strong>：<span class="key-term">身教、對話、實踐、確信</span>。</li>
-          <li><strong>價值澄清法（L. Raths）</strong>：<span class="key-term">選擇 → 珍視 → 行動</span>。</li>
-        </ul>
-      </article>
-    </section>
-
-    <!-- ==================== 模組二：學習理論四大派 ==================== -->
-    <section data-module="mod2" class="module-section space-y-5">
-      <div class="flex items-center gap-3 pb-1 border-b-2 border-teal-600/30">
-        <span class="px-3 py-1 rounded-xl bg-teal-700 text-white font-bold text-sm">模組二</span>
-        <h2 class="text-xl font-bold">學習理論四大派（如何習得？）</h2>
-      </div>
-
-      <!-- 卡片 2-1：行為學習論 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold theme-accent">1. 行為學習論（刺激與後果）</h3>
-
-        <div class="space-y-2 text-sm">
-          <p class="font-bold text-base">📌 古典制約（被動情緒／生理反射）</p>
-          <p>中性刺激（NS）與非制約刺激（UCS）配對，變成<span class="key-term">制約刺激（CS）</span>引發<span class="key-term">制約反應（CR）</span>。</p>
-          <ul class="list-disc pl-5 space-y-1">
-            <li><span class="key-term">刺激類化</span>：一朝被蛇咬，十年怕草繩（教師可將正向情緒類化至類似情境）。</li>
-            <li><span class="key-term">次級制約</span>：數學難→不安，進而「聽到數學課鈴聲」也焦慮。</li>
-          </ul>
-        </div>
-
-        <hr style="border-color: var(--border-color);" />
-
-        <div class="space-y-2.5 text-sm">
-          <p class="font-bold text-base">📌 操作制約（主動行為與後果）</p>
-          <p><strong>Thorndike 聯結主義（試誤）</strong>：<span class="key-term">準備律、練習律、效果律</span>。</p>
-          <p><strong>Skinner 四象限</strong>：<span class="key-term">正增強</span>（給喜歡的）、<span class="key-term">負增強</span>（移除厭惡的）、<span class="key-term">處罰</span>（給厭惡的）、<span class="key-term">剝奪</span>（拿掉原有增強物）。</p>
-
-          <div class="theme-subcard rounded-xl p-3.5 space-y-1.5">
-            <div class="font-bold">🎯 區別性增強五口訣</div>
-            <div>• <span class="key-term">DRO</span>（Zero）：完全不犯就給獎</div>
-            <div>• <span class="key-term">DRL</span>（Low）：壞事少做就給獎</div>
-            <div>• <span class="key-term">DRH</span>（High）：好事多做就給獎</div>
-            <div>• <span class="key-term">DRA</span>（Alternative）：換個好招就給獎</div>
-            <div>• <span class="key-term">DRI</span>（Incompatible）：做A就不能做B（<span class="key-term">增強相對立／不相容行為</span>，如當風紀就不能搗蛋）</div>
-          </div>
-
-          <ul class="list-disc pl-5 space-y-1.5">
-            <li><strong>消退法兩大陷阱</strong>：初期會出現<span class="key-term">消退激增</span>（鬧得更兇更大聲），停止後仍可能出現<span class="key-term">自發恢復</span>（故態復萌），教師須堅持不理會。</li>
-            <li><strong>代幣制退場策略（Fading）</strong>：連續增強 → 間歇／隨機回饋 → 加入後設認知自評 → 轉化為<span class="key-term">個人技能樹／自我紀錄表</span>。</li>
-          </ul>
-        </div>
-
-        <!-- 申論題萬用模板 -->
-        <div class="rounded-xl p-4 bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 space-y-2 text-sm">
-          <div class="font-bold text-teal-800 dark:text-teal-300 text-base">📝 申論萬用模板（拒學／怕數學情境：巧巧、小羽）</div>
-          <div><strong>1. 成因分析：</strong>① <span class="key-term">古典制約</span>（學校/數學課變 CS，引發腹痛焦慮 CR）；② <span class="key-term">操作制約負增強</span>（請假/去健康中心成功移除厭惡刺激，強化逃避行為）。</div>
-          <div><strong>2. 輔導策略：</strong>① <span class="key-term">系統減敏感法</span>（放鬆訓練＋焦慮階層表，交互抑制去制約）；② <span class="key-term">消退法＋區別性正增強（DRA）／塑造法</span>（不再讓請假免除任務，切小任務給予成功經驗與獎勵）。</div>
-          <div><strong>3. 班級經營：</strong>推行<span class="key-term">同儕小天使／學伴制度</span>，建立歸屬感。</div>
-        </div>
-      </article>
-
-      <!-- 卡片 2-2：社會學習論 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3 text-sm">
-        <h3 class="text-lg font-bold theme-accent">2. 社會學習論（Bandura）</h3>
-        <ul class="space-y-2">
-          <li><strong>觀察學習四歷程（口訣：<span class="key-term">注、保、再、動</span>）</strong>：注意（突顯重點）→ 保留（心像符號內化）→ 動作再生（練習回饋）→ 動機（直接／替代增強、自我期望）。</li>
-          <li><strong>模仿四層次</strong>：直接模仿、綜合模仿、象徵模仿（媒體角色）、<span class="key-term">抽象模仿</span>（最高層次：習得背後通則與原則並類推應用）。</li>
-          <li><strong>自我效能四來源</strong>：<span class="key-term">先前成功經驗</span>（最強）、<span class="key-term">替代經驗</span>、口語激勵說服、情緒與生理狀態。</li>
-        </ul>
-      </article>
-
-      <!-- 卡片 2-3：人本學習論 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3 text-sm">
-        <h3 class="text-lg font-bold theme-accent">3. 人本學習論（Rogers &amp; Maslow &amp; SEL）</h3>
-        <ul class="space-y-2.5">
-          <li><strong>Rogers 學生中心三態度</strong>：<span class="key-term">真誠一致</span>、<span class="key-term">無條件積極關注</span>、<span class="key-term">同理心</span>。</li>
-          <li><strong>Maslow 八階段需求</strong>：
-            <div class="mt-1 theme-subcard rounded-xl p-3 space-y-1">
-              <div>• <span class="key-term">匱乏需求（D-需求）</span>：生理 → 安全 → 歸屬與愛 → 自尊（滿足後動力消失）。</div>
-              <div>• <span class="key-term">成長需求（B-需求）</span>：認知 → 審美 → 自我實現 → 超越需求（開始便持續推動）。</div>
-            </div>
-          </li>
-          <li><strong>超越體驗比較</strong>：<span class="key-term">高峰體驗</span>（短暫、狂喜）vs. <span class="key-term">高原經驗</span>（持久、寧靜知性與靈性合一）。</li>
-          <li><strong>社會情緒學習（SEL 五核心）</strong>：<span class="key-term">自我覺察、自我管理、社會覺察、人際技巧、負責任的決策</span>（做法：心情點點名、角色扮演、情境引導）。</li>
-        </ul>
-      </article>
-
-      <!-- 卡片 2-4：認知學習論 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4 text-sm">
-        <h3 class="text-lg font-bold theme-accent">4. 認知學習論（大腦、記憶與後設認知）</h3>
-
-        <div class="space-y-2">
-          <p class="font-bold text-base">🧠 大腦機制與可塑性</p>
-          <ul class="list-disc pl-5 space-y-1.5">
-            <li><strong>神經結構</strong>：灰質（神經元，樹突收、軸突傳）、白質（膠質細胞，<span class="key-term">髓鞘化</span>加速傳導）、<span class="key-term">突觸修剪</span>（用進廢退；多巴胺鞏固聯結）、海馬迴終生具神經新生能力。</li>
-            <li><strong>青少年大腦</strong>：<span class="key-term">邊緣系統</span>（情緒、酬賞冒險）早熟；<span class="key-term">前額葉皮質</span>（決策、計畫、情緒調節）20多歲才完全成熟。</li>
-            <li><strong>教檢陷阱</strong>：<span class="key-term">經驗預期型</span>（共同敏感期，如視覺聽覺）vs. <span class="key-term">經驗依賴型</span>（一生皆可，個別後天學習如外語、樂器）。</li>
-          </ul>
-        </div>
-
-        <hr style="border-color: var(--border-color);" />
-
-        <div class="space-y-2">
-          <p class="font-bold text-base">💾 訊息處理與記憶效應</p>
-          <ul class="list-disc pl-5 space-y-1.5">
-            <li><strong>三階段</strong>：感覺記憶（視覺&lt;1秒、聽覺5–10秒，須靠注意力篩選）→ 短期／工作記憶（<span class="key-term">7±2 意元</span>、20–30秒，用編序教學與<span class="key-term">意元集組</span>減負）→ 長期記憶（語意編碼、無限容量、靠線索提取）。</li>
-            <li><strong>認知負荷</strong>：<span class="key-term">內在</span>（教材難度）、<span class="key-term">外在</span>（設計排版混亂）、<span class="key-term">增生／有效</span>（建構基模）。</li>
-            <li><strong>遺忘與效應</strong>：<span class="key-term">順攝抑制</span>（舊干擾新）、<span class="key-term">倒攝抑制</span>（新干擾舊）；<span class="key-term">序列位置效應</span>（中間最易忘：初始入長期、新進入短期）；<span class="key-term">萊斯托夫效應</span>（獨特性粗體變色易記）。</li>
-          </ul>
-        </div>
-
-        <!-- 三類知識卡片 -->
-        <div class="space-y-2">
-          <p class="font-bold text-base">📚 長期記憶三類知識與增進法</p>
-          <div class="grid grid-cols-1 gap-2.5">
-            <div class="theme-subcard rounded-xl p-3">
-              <strong>① <span class="key-term">陳述性知識</span>（What 事實概念）</strong>：精緻化（連結舊經驗/類比）、組織化（心智圖/表格）、視覺化（雙通道）、間隔重複、檢索練習。
-            </div>
-            <div class="theme-subcard rounded-xl p-3">
-              <strong>② <span class="key-term">程序性知識</span>（How 步驟技能）</strong>：專家示範回饋、分解練習（切小步驟）、過度學習至自動化。
-            </div>
-            <div class="theme-subcard rounded-xl p-3">
-              <strong>③ <span class="key-term">條件性／自我調節知識</span>（When &amp; Why 時機策略）</strong>：後設認知監控、情境化學習、策略比較與反思日誌。
-            </div>
-          </div>
-        </div>
-
-        <hr style="border-color: var(--border-color);" />
-
-        <!-- 策略與後設認知 -->
-        <div class="space-y-2.5">
-          <p class="font-bold text-base">🧭 學習策略、問題解決與後設認知</p>
-          <ul class="list-disc pl-5 space-y-1.5">
-            <li><strong>認知策略（直接處理訊息）</strong>：演練、精緻化、組織化；閱讀 <span class="key-term">READS</span>（回顧、檢查、提問、執行、總結）、<span class="key-term">LINCS</span>（字彙聯想）；雙通道理論（圖像＋語文）。</li>
-            <li><strong>問題解決 <span class="key-term">IDEAL</span></strong>：Identify 辨識 → Define 界定 → Explore 探索 → Anticipate &amp; Act 預測行動 → Look back &amp; Learn 回顧。阻礙：<span class="key-term">功能固著</span>、<span class="key-term">反應心向</span>。</li>
-          </ul>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
-            <div class="theme-subcard rounded-xl p-3.5">
-              <div class="font-bold text-teal-700 dark:text-teal-300">後設認知（Metacognition）</div>
-              <p class="mt-1"><strong>範圍較窄</strong>（對認知的認知）。</p>
-              <p class="mt-1">• <strong>Flavell（知識）</strong>：<span class="key-term">人、工作、策略</span>。<br>• <strong>Brown（調節）</strong>：<span class="key-term">計畫、監控、評估、反思</span>。</p>
-            </div>
-            <div class="theme-subcard rounded-xl p-3.5">
-              <div class="font-bold text-teal-700 dark:text-teal-300">自我調節學習（SRL）</div>
-              <p class="mt-1"><strong>範圍較廣</strong>（含認知、後設認知、動機情緒與環境資源管理）。</p>
-              <p class="mt-1">• <strong>Zimmerman</strong>：<span class="key-term">前思 → 表現／監控 → 自我反思</span>。<br>• <strong>Bandura</strong>：自我觀察 → 評價 → 增強。</p>
-            </div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== 模組三：學習動機 ==================== -->
-    <section data-module="mod3" class="module-section space-y-5">
-      <div class="flex items-center gap-3 pb-1 border-b-2 border-teal-600/30">
-        <span class="px-3 py-1 rounded-xl bg-teal-700 text-white font-bold text-sm">模組三</span>
-        <h2 class="text-xl font-bold">學習動機（為何願意學？）</h2>
-      </div>
-
-      <!-- 卡片 3-1：必考動機理論 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4 text-sm">
-        <h3 class="text-lg font-bold theme-accent">1. 四大必考動機理論</h3>
-
-        <ul class="space-y-3">
-          <li>
-            <strong>① <span class="key-term">自我決定理論（SDT）</span>（Deci &amp; Ryan）</strong>
-            <div class="mt-1">三大基本心理需求：<span class="key-term">自主性、勝任感、關係感</span>（可用於改進代幣制：共同訂契約、歷程導向計分、團隊共好與感謝卡）。</div>
-            <div class="mt-1">⚠️ <span class="key-term">過度辯證效應</span>：對原本有內在興趣的活動給額外獎勵，反而削弱內在動機。</div>
-          </li>
-          <li>
-            <strong>② <span class="key-term">成就目標理論（2×2）</span></strong>
-            <div class="mt-1"><span class="key-term">精熟目標</span>（與自己比，重進步）vs. <span class="key-term">表現目標</span>（與他人比，重證明能力），各分為「趨向（追求勝任）」與「迴避（避免無能）」。</div>
-          </li>
-          <li>
-            <strong>③ <span class="key-term">期望－價值理論</span></strong>：動機 ＝ <span class="key-term">成功期望 × 任務價值</span>。
-          </li>
-          <li>
-            <strong>④ <span class="key-term">Weiner 歸因理論</span></strong>
-            <div class="mt-1.5 theme-subcard rounded-xl p-3 space-y-1">
-              <div>• <span class="key-term">努力</span>：內在、不穩定、<strong>可控制</strong>、特定（最理想歸因）。</div>
-              <div>• <span class="key-term">能力</span>：內在、穩定、不可控、廣泛（失敗歸因於此易致<span class="key-term">習得無助</span>）。</div>
-              <div>• <strong>歸因偏誤</strong>：<span class="key-term">自利／享樂偏誤</span>（保護自尊）；<span class="key-term">基本歸因錯誤</span>（看自己歸因情境，看別人歸因性格）。</div>
-            </div>
-          </li>
-        </ul>
-
-        <hr style="border-color: var(--border-color);" />
-
-        <div class="space-y-2">
-          <p class="font-bold text-base">⚖️ 組織激勵：內容論 vs. 過程論</p>
-          <ul class="list-disc pl-5 space-y-1.5">
-            <li><strong>內容論（問「什麼」能激勵）</strong>：Maslow 需求層次、Herzberg 雙因素、ERG、McClelland 成就動機。</li>
-            <li><strong>過程論（問動機「如何」運作）</strong>：<span class="key-term">Adams 公平／公道理論</span>（比較自身與他人「產出／投入」比率；口訣：給少生氣、給多心虛，調投入改產出或離職）、Vroom 期望理論（M＝E×I×V）。</li>
-          </ul>
-        </div>
-      </article>
-
-      <!-- 卡片 3-2：課堂動機設計口訣 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4 text-sm">
-        <h3 class="text-lg font-bold theme-accent">2. 課堂動機設計兩大口訣</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
-            <div class="font-bold text-base text-teal-700 dark:text-teal-300"><span class="key-term">TARGET</span> 模式</div>
-            <div><strong>T</strong>ask：真實適中任務</div>
-            <div><strong>A</strong>utonomy：給予選擇權</div>
-            <div><strong>R</strong>ecognition：讚美努力與策略</div>
-            <div><strong>G</strong>rouping：合作減少競爭</div>
-            <div><strong>E</strong>valuation：多元避免排名</div>
-            <div><strong>T</strong>ime：提供彈性時間</div>
-          </div>
-          <div class="theme-subcard rounded-xl p-4 space-y-1.5">
-            <div class="font-bold text-base text-teal-700 dark:text-teal-300"><span class="key-term">ARCS-V</span> 模式</div>
-            <div><strong>A</strong>ttention：引起注意與好奇</div>
-            <div><strong>R</strong>elevance：切身相關經驗</div>
-            <div><strong>C</strong>onfidence：建立信心與標準</div>
-            <div><strong>S</strong>atisfaction：公平回饋獲滿足</div>
-            <div><strong>V</strong>olition：意志強度與自我監控</div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== 模組四：個別差異與融合教育 ==================== -->
-    <section data-module="mod4" class="module-section space-y-5">
-      <div class="flex items-center gap-3 pb-1 border-b-2 border-teal-600/30">
-        <span class="px-3 py-1 rounded-xl bg-teal-700 text-white font-bold text-sm">模組四</span>
-        <h2 class="text-xl font-bold">個別差異、心理效應與融合教育</h2>
-      </div>
-
-      <!-- 卡片 4-1：智力理論 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3 text-sm">
-        <h3 class="text-lg font-bold theme-accent">1. 智力理論演進</h3>
-        <div class="space-y-2.5">
-          <div>• <strong>Spearman 二因論</strong>：g（普通因素）＋ s（特殊因素）。</div>
-          <div>• <strong>Thurstone 群因論</strong>：7 種基本心理能力。</div>
-          <div>• <strong>Cattell 雙智力</strong>：<span class="key-term">流體智力（Gf）</span>（推理新題，成年後緩慢衰退）vs. <span class="key-term">晶體智力（Gc）</span>（知識文化，隨年齡增長不衰退）。</div>
-          <div>• <strong>Carroll CHC 理論</strong>：三層次（狹窄 → 廣泛 → 普通 g），現代魏氏測驗基礎。</div>
-          <div>• <strong>Guilford 智力結構論</strong>：內容(5)×運作(6)×產物(6)＝180種；<span class="key-term">擴散思維</span>（創造力）含<span class="key-term">流暢力、變通力、獨創力、精進力</span>。</div>
-          <div>• <strong>Sternberg <span class="key-term">智力三元論</span></strong>：<span class="key-term">組合性</span>（分析）、<span class="key-term">經驗性</span>（創造、自動化）、<span class="key-term">肆應性</span>（實踐／街頭智慧：適應、選擇、創造環境）。運作三歷程：選擇性編碼、結合、比較。</div>
-          <div>• <strong>Gardner <span class="key-term">多元智力論</span></strong>：8 種獨立智力（語文、數理、空間、音樂、體能、人際、內省、自然），強調大腦可塑性與因材施教。</div>
-        </div>
-      </article>
-
-      <!-- 卡片 4-2：教師期待與心理效應 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-3 text-sm">
-        <h3 class="text-lg font-bold theme-accent">2. 教師期待與心理效應</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold"><span class="key-term">畢馬龍／羅森塔爾效應</span>（自證預言）</div>
-            <p class="mt-1">標籤化是起點，高期待內化後讓表現真實提升。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold"><span class="key-term">戈侖效應</span>（Golem）</div>
-            <p class="mt-1">負面標籤與低期待，削弱自我效能形成惡性循環。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold"><span class="key-term">霍桑效應</span>（Hawthorne）</div>
-            <p class="mt-1">知道自己被觀察與關注，主動改善表現（適度巡視關懷有效）。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold"><span class="key-term">強亨利效應</span>（John Henry）</div>
-            <p class="mt-1">控制組不服輸而補償性超常努力，易使實驗結果失真。</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- 卡片 4-3：非智力差異與融合教育 -->
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4 text-sm">
-        <h3 class="text-lg font-bold theme-accent">3. 認知風格、挫折容忍力與融合教育</h3>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold text-teal-700 dark:text-teal-300"><span class="key-term">場獨立型（FI）</span></div>
-            <p class="mt-1">自主性高、非人際導向、愛獨立作業、分析結構力強（見樹又見林）。</p>
-          </div>
-          <div class="theme-subcard rounded-xl p-3.5">
-            <div class="font-bold text-teal-700 dark:text-teal-300"><span class="key-term">場依賴型（FD）</span></div>
-            <p class="mt-1">注意社會線索、人際導向、愛小組合作、思考偏整體易受場域干擾。</p>
-          </div>
-        </div>
-
-        <ul class="list-disc pl-5 space-y-1.5">
-          <li><strong>自我概念 vs. 自尊</strong>：自我概念是綜合認識與信念；自尊是對自我形象的情感評價與自信驕傲。</li>
-          <li><strong>培養挫折容忍力五法</strong>：累積成功經驗、積極歸因訓練、串聯支持網絡、充實文化資本、實施<span class="key-term">挫折免疫訓練</span>（溫和挫折→調適→克服）。</li>
-          <li><strong>融合教育六原則</strong>：<span class="key-term">零拒絕</span>、<span class="key-term">IEP</span>（確認障礙一個月內擬定、至少一年修訂一次）、<span class="key-term">最少限制環境（LRE）</span>、無歧視評量、法律保障程序、家長參與。</li>
-        </ul>
-      </article>
-    </section>
-
-    <!-- ==================== 模組五：教學原理與評量陷阱 ==================== -->
-    <section data-module="mod5" class="module-section space-y-5">
-      <div class="flex items-center gap-3 pb-1 border-b-2 border-teal-600/30">
-        <span class="px-3 py-1 rounded-xl bg-teal-700 text-white font-bold text-sm">模組五</span>
-        <h2 class="text-xl font-bold">教學原理與評量陷阱</h2>
-      </div>
-
-      <article class="study-card theme-card rounded-2xl p-5 shadow-sm space-y-4 text-sm">
-        <ul class="space-y-3">
-          <li>
-            <strong>📌 <span class="key-term">PCK 學科教學知識</span></strong>：教學知識（PK，我教孩子）與學科知識（CK，我教數學）的交集（<span class="key-term">我教孩子數學</span>）。
-          </li>
-          <li>
-            <strong>📌 Bloom 教育目標分類</strong>：認知六層次為<span class="key-term">記憶 → 理解 → 應用 → 分析 → 評價 → 創造</span>（另含情意、心理動作領域，具階層性；批評：過於線性、忽略社會面向）。
-          </li>
-          <li>
-            <strong>📌 Gagné 學習條件理論</strong>：
-            <div class="mt-1.5 theme-subcard rounded-xl p-3 space-y-1.5">
-              <div>• <strong>學習 8 階層</strong>：訊號 → 刺激反應 → 連鎖 → 言語聯想 → 多重辨別 → 概念 → 原則 → 問題解決。</div>
-              <div>• <strong>教學 9 事項</strong>：引起注意 → 告知目標 → 激起舊經驗 → 呈現教材 → 提供指導 → 引發表現 → 即時回饋 → 評量表現 → 增進保留與遷移。</div>
-            </div>
-          </li>
-          <li>
-            <strong>📌 閱卷評分兩大偏誤</strong>：
-            <div class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="theme-subcard rounded-xl p-3">
-                <strong><span class="key-term">遺留效應（順序效應）</span></strong>：受前一份試卷強烈對比影響，導致下一份評分失準。
-              </div>
-              <div class="theme-subcard rounded-xl p-3">
-                <strong><span class="key-term">溜滑梯效應</span></strong>：隨批改時間拉長疲勞，標準單向漂移（越改越寬或越嚴）。
-              </div>
-            </div>
-          </li>
-        </ul>
-      </article>
-    </section>
-
-    <!-- 搜尋無結果提示 -->
-    <div id="empty-state" class="hidden text-center py-12 theme-card rounded-2xl">
-      <p class="text-lg font-bold">🔍 找不到相關重點</p>
-      <p class="text-sm theme-text-muted mt-1">試試看輸入其他關鍵字，或點此清除搜尋。</p>
-      <button onclick="clearSearch()" class="mt-4 px-5 py-2.5 rounded-xl bg-teal-700 text-white text-sm font-bold">顯示全部重點</button>
+    <!-- 操作說明提示橫幅（列印時隱藏） -->
+    <div class="tip-banner no-print mb-4 px-3.5 py-2.5 rounded-xl bg-blue-50 dark:bg-slate-900 border-l-4 border-blue-600 dark:border-blue-400 text-blue-950 dark:text-slate-200 text-sm shadow-sm">
+      💡 <strong>使用提示</strong>：點選「<strong>開啟遮罩</strong>」即可遮住關鍵考點進行自我測驗，點擊單一色塊可個別揭曉；支援<strong>夜間模式</strong>與 <strong>A- / A+</strong> 字體記憶；點選「<strong>列印</strong>」將自動展開全部五大模組與答案，轉為黑白 A4 排版。
     </div>
 
+    <!-- ==================== 模組 1：發展理論 ==================== -->
+    <section id="mod1" class="module-card bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 mb-5 shadow-sm border border-slate-200 dark:border-slate-800">
+      <h2 class="mod-title text-xl sm:text-2xl font-bold text-[#1E3A5F] dark:text-blue-300 pb-2 mb-3 border-b-[3px] border-[#1E3A5F] dark:border-blue-400">
+        模組 1｜發展理論（認知、心理社會、道德）
+      </h2>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-4 mb-2">
+        一、認知發展論：Piaget vs. Vygotsky
+      </h3>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>比較向度</th><th>Piaget（認知發展論）</th><th>Vygotsky（社會文化認知發展論）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>發展與學習</strong></td>
+              <td><span class="mask">發展先於學習</span>（生理成熟為基礎）</td>
+              <td><span class="mask">學習引導發展</span>（社會互動帶動認知）</td>
+            </tr>
+            <tr>
+              <td><strong>核心機制</strong></td>
+              <td><span class="mask">基模、同化、調適</span></td>
+              <td><span class="mask">最近發展區（ZPD）、鷹架、學徒制訓練</span></td>
+            </tr>
+            <tr>
+              <td><strong>自我中心語言</strong></td>
+              <td>兒童思維受限的表現</td>
+              <td>兒童「自言自語」能<span class="mask">調和思想與行動、解決困難、促進認知發展</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">Piaget 四大運思期總表</p>
+      <div class="note-box bg-amber-50 dark:bg-amber-950/40 border-l-4 border-amber-500 text-amber-900 dark:text-amber-200 px-3 py-2 rounded-lg mb-2.5 text-sm">
+        口訣：<span class="mask">感恆存 → 前自我泛靈 → 具保留可逆去中心遞移 → 形假設命題組合</span>
+      </div>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>階段（年齡）</th><th>核心里程碑</th><th>關鍵思維特徵與限制</th><th>考題關鍵字</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>感覺動作期</strong><br>（0～2歲）</td>
+              <td>動作協調、感官探索</td>
+              <td>末期發展出<span class="mask">物體恆存性</span></td>
+              <td>尋找被遮蔽的玩具</td>
+            </tr>
+            <tr>
+              <td><strong>前運思期</strong><br>（2～7歲）</td>
+              <td>符號與象徵思維</td>
+              <td><span class="mask">自我中心、缺乏可逆性、未獲保留概念、知覺集中、泛靈論</span></td>
+              <td>三山實驗、不可逆、萬物有靈</td>
+            </tr>
+            <tr>
+              <td><strong>具體運思期</strong><br>（7～12歲）</td>
+              <td>具體邏輯思考</td>
+              <td>1. <span class="mask">可逆性</span>（動作可還原）；2. <span class="mask">保留概念</span>（重量保留／質量不變）；3. <span class="mask">去自我中心／去中心化</span>（不只看單一維度）、有組織；4. <span class="mask">序列化與遞移推理</span>（A&gt;B, B&gt;C 則 A&gt;C）。<strong>限制</strong>：仍須依賴具體實物，<span class="mask">無假設檢定能力</span></td>
+              <td>質量不變、甲&gt;乙且乙&gt;丙</td>
+            </tr>
+            <tr>
+              <td><strong>形式運思期</strong><br>（11歲以上）</td>
+              <td>抽象與科學邏輯</td>
+              <td>1. <span class="mask">假設—演繹推理</span>：針對未發生問題形成假設，系統測試驗證（若A則B）；2. <span class="mask">抽象與命題思考</span>：擺脫實物，理解代數、哲學並推論命題邏輯；3. <span class="mask">組合思維</span>：考量所有可能變因系統化排比分析；4. 統整詮釋</td>
+              <td>可能性作為解題基礎、想像觀眾</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        二、心理社會發展論：Erikson 與 Marcia
+      </h3>
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-2 mb-1.5 text-sm sm:text-base">Erikson 必考發展危機</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>時期</th><th>發展危機</th><th>核心任務與心理結果</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>學齡前兒童</strong></td>
+              <td><span class="mask">自發 vs. 內疚</span></td>
+              <td>主動好奇、行動有方向、制定並執行計畫</td>
+            </tr>
+            <tr>
+              <td><strong>學齡兒童</strong><br>（第四階段）</td>
+              <td><span class="mask">勤勉（勤奮進取） vs. 自卑（自貶自卑）</span></td>
+              <td>學習文化工具與學業技能（讀、寫、算、美勞）獲得成就感與毅力；屢遭失敗或過度批評則自我懷疑。美德：<span class="mask">勝任感／能力（Competence）</span></td>
+            </tr>
+            <tr>
+              <td><strong>青少年時期</strong></td>
+              <td><span class="mask">自我認同 vs. 角色混淆</span></td>
+              <td>建立明確自我觀念與自我追尋方向</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">國小階段跨理論交集：Piaget（具體運思期）× Erikson（勤奮進取 vs. 自貶自卑）</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>比較向度</th><th>Piaget（具體運思期）</th><th>Erikson（第四階段：勤奮進取 vs. 自貶自卑）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>發展焦點</strong></td>
+              <td><span class="mask">認知結構與邏輯思維萌芽</span>：能處理規則，但須借助具體事物推理，尚無法進行純粹抽象假設</td>
+              <td><span class="mask">社會自我效能與技能學習</span>：在學校與同儕團體中透過學習文化工具與學業技能追求成就</td>
+            </tr>
+            <tr>
+              <td><strong>教育交集與因果機制</strong></td>
+              <td colspan="2"><strong>認知適配決定心理危機走向</strong>：教師若依據「具體運思」限制，設計<span class="mask">具象實作任務</span>並提供具體回饋，學童能順利掌握學業與文化工具，累積成功經驗以建立「勤奮進取」並獲得<span class="mask">勝任感</span>；反之，若教學過度抽象超出負荷，導致屢遭挫敗或過度批評，則直接誘發「自貶自卑」</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">Marcia 青少年四種認同狀態</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>認同狀態</th><th class="!text-center">探索／危機</th><th class="!text-center">承諾／投入</th><th>狀態特徵與速記</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="mask">早閉型</span></strong>（Foreclosure）</td>
+              <td class="!text-center">無</td>
+              <td class="!text-center">有</td>
+              <td>未探索即服從父母或權威目標，屬「<span class="mask">假認同</span>」（沒找就聽爸媽定案）</td>
+            </tr>
+            <tr>
+              <td><strong><span class="mask">迷失型</span></strong>（Diffusion）</td>
+              <td class="!text-center">無</td>
+              <td class="!text-center">無</td>
+              <td>不知自己是誰、對未來沒想法，易冷漠、退縮或叛逆（沒找也沒定）</td>
+            </tr>
+            <tr>
+              <td><strong><span class="mask">未定型</span></strong>（Moratorium）</td>
+              <td class="!text-center">有</td>
+              <td class="!text-center">無</td>
+              <td>正在試驗與檢驗職業和意識型態，尚未最後投入，屬<span class="mask">健康型態</span>（正在找還沒定）</td>
+            </tr>
+            <tr>
+              <td><strong><span class="mask">定向型</span></strong>（Achievement）</td>
+              <td class="!text-center">有</td>
+              <td class="!text-center">有</td>
+              <td>自主、自由做出清醒明確決定，屬<span class="mask">堅實統整</span>狀態（找完自己定）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        三、道德發展論與價值教育
+      </h3>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700">
+        <table class="note-table">
+          <thead>
+            <tr><th>學者／理論</th><th>核心階段與內涵</th><th>記憶口訣與重點</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Piaget 道德認知發展</strong></td>
+              <td><span class="mask">無律 → 他律 → 自律</span></td>
+              <td>沒規則 → 聽權威 → 內化原則</td>
+            </tr>
+            <tr>
+              <td><strong>Kohlberg 道德發展論</strong><br>（道德兩難）</td>
+              <td>1. <span class="mask">規避懲罰與服從</span>；2. <span class="mask">工具性且相對主義</span>；3. <span class="mask">人際和諧（乖孩子）</span>；4. <span class="mask">法律與秩序</span>；5. <span class="mask">社會契約</span>；6. <span class="mask">普遍倫理原則</span></td>
+              <td>避罰 → 互利 → 乖孩 → 守法 → 契約 → 良心</td>
+            </tr>
+            <tr>
+              <td><strong>Gilligan 關懷倫理學</strong></td>
+              <td>男性傾向普遍原則「<span class="mask">正義倫理</span>」（權利衝突）；女性傾向關係、持續依附與責任「<span class="mask">關懷倫理</span>」</td>
+              <td>批判 Kohlberg 忽略女性關懷視角</td>
+            </tr>
+            <tr>
+              <td><strong>Noddings 關懷道德教育</strong></td>
+              <td><span class="mask">身教、對話、實踐、確信</span></td>
+              <td>身、對、實、確</td>
+            </tr>
+            <tr>
+              <td><strong>L. Raths 價值澄清法</strong></td>
+              <td><span class="mask">選擇、珍視、行動</span></td>
+              <td>選、珍、行</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 模組 2：學習理論 ==================== -->
+    <section id="mod2" class="module-card bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 mb-5 shadow-sm border border-slate-200 dark:border-slate-800">
+      <h2 class="mod-title text-xl sm:text-2xl font-bold text-[#1E3A5F] dark:text-blue-300 pb-2 mb-3 border-b-[3px] border-[#1E3A5F] dark:border-blue-400">
+        模組 2｜學習理論（行為、社會、人本與 SEL）
+      </h2>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-4 mb-2">
+        一、行為學習論：古典制約 vs. 操作制約
+      </h3>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>比較向度</th><th>古典制約（Classical Conditioning）</th><th>操作制約（Operant Conditioning）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>行為性質</strong></td>
+              <td><span class="mask">被動反射</span>；將中性刺激（NS）與非制約刺激（UCS）配對，產生「刺激替代」</td>
+              <td><span class="mask">主動發出</span>；依行為後的結果（增強或懲罰）調整未來行為（後效強化）</td>
+            </tr>
+            <tr>
+              <td><strong>核心機制</strong></td>
+              <td>UCS（食物）→ UCR（唾液）；CS（鈴聲）→ CR（唾液）。學生習得：CS（老師微笑）→ CR（正向情緒與學習）</td>
+              <td><strong>Thorndike 聯結主義</strong>：反應－刺激連結、試誤學習、三大學習法則（<span class="mask">練習律、準備律、效果律</span>）。<strong>Skinner</strong>：以「增強」取代酬賞</td>
+            </tr>
+            <tr>
+              <td><strong>延伸現象</strong></td>
+              <td>1. <span class="mask">刺激類化</span>：一朝被蛇咬，十年怕草繩；教師可將正向情緒擴展至相似情境（建立勝任感）。2. <span class="mask">次級制約</span>：難數學（刺激1）→ 不安（反應1）；數學課鐘聲（刺激2）→ 焦慮不安（反應2）</td>
+              <td>1. <span class="mask">正增強</span>：給喜歡的（例：小銘主動哭泣獲父母關注）。2. <span class="mask">負增強</span>：移除厭惡的。3. <span class="mask">處罰</span>：給厭惡的。4. <span class="mask">剝奪</span>：拿掉原先給予的增強</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">增強物與區別性增強（增加期望行為、減少問題行為）</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>類別</th><th>核心項目與速記口訣</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>增強物分類</strong></td>
+              <td><strong>原級增強物</strong>：滿足生存或生理需求。<strong>次級增強物</strong>：<span class="mask">社會性增強、代幣、活動</span></td>
+            </tr>
+            <tr>
+              <td><strong>區別性增強</strong></td>
+              <td><span class="mask">DRO</span>（Zero 零犯錯就給獎）、<span class="mask">DRL</span>（Low 壞事少做就給獎）、<span class="mask">DRH</span>（High 好事多做就給獎）、<span class="mask">DRA</span>（Alternative 換個好招就給獎）、<span class="mask">DRI</span>（Incompatible 做A就不能做B就給獎）</td>
+            </tr>
+            <tr>
+              <td><strong>增強相對立原則</strong></td>
+              <td>又稱<span class="mask">不相容行為增強</span>（同 DRI）；增強與原問題行為在生理或邏輯上互斥的良好行為，自動消除問題行為（例：當風紀維持秩序就不能搗蛋）</td>
+            </tr>
+            <tr>
+              <td><strong>消退法（Extinction）</strong></td>
+              <td>抽離維持行為的增強物。初期會出現<span class="mask">消退激增</span>（行為暫時更頻繁、更大聲）；停止後仍可能<span class="mask">自發恢復</span>（故態復萌）。教師須堅持不予理會，避免再次增強而更難根除</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">申論實戰套路整合：拒學／逃避上課案例（巧巧、小羽）</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>分析階段</th><th>理論診斷與輔導／班經策略</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>成因 1：害怕上學／腹痛</strong></td>
+              <td><span class="mask">古典制約</span>：聽不懂、被嘲笑（UCS）引發羞赧緊張腹痛（UCR）；反覆配對後，學校／數學課（CS）單獨引發焦慮腹痛（CR）</td>
+            </tr>
+            <tr>
+              <td><strong>成因 2：請假／去保健室</strong></td>
+              <td><span class="mask">操作制約之負增強（逃避／迴避制約）</span>：藉故請假或去健康中心成功移除焦慮（移除厭惡刺激），強化拒學逃避行為</td>
+            </tr>
+            <tr>
+              <td><strong>輔導策略（去制約）</strong></td>
+              <td><span class="mask">系統減敏感法／漸進暴露法</span>：教導深呼吸與肌肉放鬆，建立焦慮階層表（看課本→進教室→舉手→上臺；或爸媽陪到校門口→進教室→逐步減時），透過<span class="mask">交互抑制</span>去制約</td>
+            </tr>
+            <tr>
+              <td><strong>輔導策略（中斷逃避）</strong></td>
+              <td><span class="mask">消退法＋塑造法／DRA 正增強</span>：與健康中心合作，無器質病變者短休（5–10分）即陪回教室（中斷負增強）；將任務切小（基礎題、每日發問一次），完成即給予稱讚或積點（提升自我效能）</td>
+            </tr>
+            <tr>
+              <td><strong>班級經營策略</strong></td>
+              <td><span class="mask">同儕小天使／學伴制度</span>：安排熱心人緣佳的同儕下課邀請聊天與分組，營造友善包容氛圍，建立歸屬感</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        二、Bandura 社會學習論（互動、觀察、自我效能）
+      </h3>
+      <p class="text-sm sm:text-base mb-2.5">核心觀點：行為學派認為須親身經歷才能塑造行為；社會學習論認為<span class="mask">人與環境互動</span>產生行為，個體具自我效能並能透過<strong>觀察學習、楷模學習</strong>習得行為。</p>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-2 mb-1.5 text-sm sm:text-base">觀察學習四歷程與教學應用（口訣：<span class="mask">注意 → 保留 → 再現 → 動機</span>）</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>歷程</th><th>核心機制</th><th>教學引導實例</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>注意歷程</strong></td><td>捕捉焦點、突顯關鍵特徵</td><td>用不同顏色標註文章的論點與結論</td></tr>
+            <tr><td><strong>保留歷程</strong></td><td>轉化為心像或符號內化記憶</td><td>提供步驟摘要講義、鼓勵大聲唸出或互相討論步驟</td></tr>
+            <tr><td><strong>動作再生歷程</strong></td><td>實踐修正、轉化為實際行為</td><td>讓學生嘗試模仿，教師巡視並給予具體回饋以修正錯誤</td></tr>
+            <tr><td><strong>動機歷程</strong></td><td>提供誘因、展現學習成果</td><td>直接增強（讚美）、替代增強（展示範文）、自我期望（連結未來效益）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">四種觀察模仿層次與班經應用</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>項目</th><th>核心內涵與考點</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>四種模仿層次</strong></td>
+              <td>1. <span class="mask">直接模仿</span>：直接複製具體動作。2. <span class="mask">綜合模仿</span>：組合多個楷模特徵展現新行為。3. <span class="mask">象徵模仿</span>：模仿電影、漫畫、小說等媒體虛構角色。4. <span class="mask">抽象模仿</span>（最高層次）：習得楷模行為背後的<span class="mask">通則、原則、概念或思考規則</span>，並主動推廣應用於類似情境</td>
+            </tr>
+            <tr>
+              <td><strong>班經與同儕應用</strong></td>
+              <td><strong>建立模仿楷模</strong>：教師以身作則（冷靜處理衝突）、同儕楷模（優秀同學分享）。<strong>替代學習</strong>：替代增強（公開表揚促仿效）、替代懲罰（公開扣分抑違規）</td>
+            </tr>
+            <tr>
+              <td><strong>自我調整對照</strong></td>
+              <td><strong>Bandura</strong>：<span class="mask">自我觀察 → 自我評價 → 自我增強</span>；<strong>Zimmerman</strong>：<span class="mask">準備階段 → 表現階段 → 反思階段</span></td>
+            </tr>
+            <tr>
+              <td><strong>自我效能</strong></td>
+              <td>個人對完成特定任務能力的自我評價與信念。<strong>四大來源</strong>：<span class="mask">成功經驗、替代經驗、口語激勵與說服、情緒與生理狀態</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        三、人本學習論與社會情緒學習（SEL）
+      </h3>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700">
+        <table class="note-table">
+          <thead>
+            <tr><th>理論／學者</th><th>核心內涵與教育意義</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Rogers 學生中心教育</strong></td>
+              <td>三大基本態度：<span class="mask">真誠一致</span>（congruence）、<span class="mask">無條件的積極關注</span>（unconditional positive regard）、<span class="mask">同理</span>（empathy），營造安全環境讓當事人自我探索</td>
+            </tr>
+            <tr>
+              <td><strong>Maslow 需求層次論</strong><br>（1990年代八階段）</td>
+              <td><strong>D-需求（匱乏需求，滿足即動力消失）</strong>：8.生理 → 7.安全 → 6.歸屬與愛 → 5.自尊。<strong>B-需求（成長需求，一旦開始持續推動）</strong>：4.認知 → 3.審美 → 2.自我實現 → 1.超越。※原則：生理需求優先部分滿足（gratification）後，才能解放並追求更高層次需求</td>
+            </tr>
+            <tr>
+              <td><strong>Maslow 自我超越體驗</strong></td>
+              <td><span class="mask">高峰體驗</span>（peak experiences）：戲劇性、高潮迭起、短暫且狂喜（如站上聖母峰頂）。<span class="mask">高原經驗</span>（plateau experiences）：持久享受寧靜、知性與靈性合一的至福（blissfulness），需持續學習與自我成長至老年才可能享有</td>
+            </tr>
+            <tr>
+              <td><strong>人本教育意義</strong></td>
+              <td>1. 學習動機不能外鑠，只能靠<span class="mask">內發</span>；2. 以學生需求為主的<span class="mask">全人教育及情意教育</span></td>
+            </tr>
+            <tr>
+              <td><strong>社會情緒學習（SEL）</strong></td>
+              <td><strong>五大核心能力</strong>：<span class="mask">自我覺察、自我管理、社會覺察、人際技巧、負責任的決策</span>。<strong>教師作法</strong>：心情點點名、角色扮演、情境引導</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 模組 3：訊息處理與認知歷程 ==================== -->
+    <section id="mod3" class="module-card bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 mb-5 shadow-sm border border-slate-200 dark:border-slate-800">
+      <h2 class="mod-title text-xl sm:text-2xl font-bold text-[#1E3A5F] dark:text-blue-300 pb-2 mb-3 border-b-[3px] border-[#1E3A5F] dark:border-blue-400">
+        模組 3｜訊息處理與認知歷程
+      </h2>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-4 mb-2">
+        一、大腦學習機制與神經可塑性
+      </h3>
+      <div class="note-box bg-amber-50 dark:bg-amber-950/40 border-l-4 border-amber-500 text-amber-900 dark:text-amber-200 px-3 py-2 rounded-lg mb-2.5 text-sm">
+        口訣：<span class="mask">邊緣系統是油門（早熟愛冒險）、前額葉是煞車（20多歲成熟管計畫控制）</span>
+      </div>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>核心概念</th><th>關鍵機制與考點</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>神經元與白質髓鞘化</strong></td>
+              <td><strong>灰質（神經元）</strong>：儲存傳遞訊息，含<span class="mask">軸突</span>（傳遞）與<span class="mask">樹突</span>（接受），間隙為<strong>突觸</strong>。<strong>白質（膠質細胞）</strong>：填滿突觸間隙並具<span class="mask">髓鞘化</span>功能（包裹軸突絕緣、跳躍式傳導，加速電訊號如鋪設高速公路）。幼年早期快速發生，<span class="mask">青春期再次翻倍成長</span>（前額葉白質明顯增加）</td>
+            </tr>
+            <tr>
+              <td><strong>突觸修剪與增強</strong></td>
+              <td>去蕪存菁，持續使用才保留，未使用則修剪，使傳遞更協調有效率。刺激過少或遭剝奪會產生負面影響；學習增強與回饋會促發<span class="mask">多巴胺</span>分泌，鞏固聯結</td>
+            </tr>
+            <tr>
+              <td><strong>青少年大腦發育</strong></td>
+              <td>1. <span class="mask">邊緣系統</span>：青少年早期幾乎成熟（情緒、酬賞、追求刺激冒險）。2. <span class="mask">前額葉皮質</span>：20多歲才完全成熟（高階認知：決策、計畫、組織、問題解決、專注[應減少一心多用與大量網路刺激]、情緒調節、道德判斷、意志力）。3. <span class="mask">神經新生</span>：海馬迴等特定區域終生具產生新神經細胞能力。4. <strong>大腦重組</strong>：邊緣系統與連接左右半腦的<span class="mask">胼胝體</span>顯著改變</td>
+            </tr>
+            <tr>
+              <td><strong>大腦可塑性</strong></td>
+              <td>生理成熟雖是基礎，但突觸剪裁與迴路建立深受後天環境、學習經驗與認知挑戰塑造（並非「關係有限」）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">大腦可塑性分類：經驗預期型 vs. 經驗依賴型</p>
+      <div class="note-box bg-amber-50 dark:bg-amber-950/40 border-l-4 border-amber-500 text-amber-900 dark:text-amber-200 px-3 py-2 rounded-lg mb-2.5 text-sm">
+        ⚠️ 教檢陷阱：<span class="mask">預期型＝共同敏感期；依賴型＝個別後天學習</span>
+      </div>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>比較向度</th><th>經驗預期型（Experience-expectant）</th><th>經驗依賴型（Experience-dependent）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>發生時間</strong></td><td><span class="mask">敏感期</span></td><td><span class="mask">一生皆可發生</span></td></tr>
+            <tr><td><strong>運作機制</strong></td><td>大腦期待共同的特定刺激（如視覺、聽覺）</td><td>基於個人獨特學習經驗形成新突觸</td></tr>
+            <tr><td><strong>經典舉例</strong></td><td>先天耳聾者，聽覺區會轉為視覺區</td><td>學習第二外語或樂器</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        二、訊息處理論：記憶系統、注意力與認知負荷
+      </h3>
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-2 mb-1.5 text-sm sm:text-base">記憶系統三大階段與教學應用</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>記憶階段</th><th>登錄、容量與保存特性</th><th>提取特性與教學對策（軟體操作實例）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>感覺記憶</strong><br>（感官收錄）</td>
+              <td>接收海量刺激但極短暫（視覺&lt;1秒、聽覺5–10秒；研究亦指約0.5–3秒），須經<span class="mask">選擇性注意力</span>篩選才能進入短期記憶</td>
+              <td>善用顯著線索吸引注意，避免無效刺激過多</td>
+            </tr>
+            <tr>
+              <td><strong>短期／工作記憶</strong><br>（STM）</td>
+              <td>以「視覺、聽覺」物理特性登錄；容量極有限（傳統<span class="mask">7±2</span>意元，現代修正約<span class="mask">4±1</span>意元）；保存約15–30秒，未複誦與精緻化即衰退</td>
+              <td>停留在意識層面提取極快，但易受新訊息干擾遺忘。<strong>教學對策</strong>：採<span class="mask">編序教學法</span>拆解小單元，並用<span class="mask">意元集組（Chunking）</span>將指令口訣化以降低負荷</td>
+            </tr>
+            <tr>
+              <td><strong>長期記憶</strong><br>（LTM）</td>
+              <td>以「<span class="mask">語意（意義）</span>」深度處理與編碼登錄；容量<strong>無限</strong>、時間<strong>永久</strong></td>
+              <td>依賴<span class="mask">提取線索（Cues）</span>；登錄組織良好則提取快準，反之易「舌尖現象」或提取失敗。<strong>教學對策</strong>：避免機械練習，設計真實生活任務（如規劃家庭旅遊行程），透過<span class="mask">精緻化處理</span>連結舊經驗並跨週重複實作</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">注意力理論、認知負荷與實務分析</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>理論／主題</th><th>核心內涵與考點</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>注意力理論</strong></td>
+              <td>1. <strong>瓶頸理論</strong>：<span class="mask">早期選擇</span>（解難題時自動忽略雜音）；<span class="mask">後期選擇</span>（做簡單題易聽見旁人說話，教學加入與學生相關關鍵字可瞬間抓回分心）。2. <span class="mask">減弱模式</span>：教材呈現應主次分明。3. <span class="mask">知覺負荷模式</span>：練習簡單題目應保持環境安靜避免分心。4. <span class="mask">容量理論</span>：同時抄筆記、聽課、看PPT易漏聽重點。5. <span class="mask">自動化</span>：認字自動化、九九乘法表（<span class="mask">史初普效應</span>）</td>
+            </tr>
+            <tr>
+              <td><strong>認知負荷理論</strong></td>
+              <td><span class="mask">內在認知負荷</span>（教材本身難度）、<span class="mask">外在認知負荷</span>（教學設計不良、排版混亂、無意義連結）、<span class="mask">增生（有效）認知負荷</span>（建構基模付出的有效腦力）</td>
+            </tr>
+            <tr>
+              <td><strong>案例：小亮做筆記</strong></td>
+              <td>情境：「來不及聽、來不及抄、來不及整理重點，小華還一直找我講話」。原因：①<span class="mask">選擇性注意受干擾</span>（小華講話）；②<span class="mask">工作記憶容量有限／認知負荷過重</span>（老師講太多超載）；③<span class="mask">缺乏精緻化編碼／組織策略</span>（逐字抄寫無法存入長期記憶）</td>
+            </tr>
+            <tr>
+              <td><strong>青少年期訊息處理五大特徵</strong></td>
+              <td>1. 注意力控制提升；2. 工作記憶容量擴大與高階策略運用；3. 訊息處理速度加快；4. 後設認知能力顯著發展；5. 知識庫擴大與結構化</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        三、長期記憶知識分類、儲存、提取、遺忘與效應
+      </h3>
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-2 mb-1.5 text-sm sm:text-base">長期記憶三大知識類型與增進策略</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>知識類型</th><th>核心定義與口訣</th><th>經典範例與特性</th><th>增進知識的最佳做法</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="mask">陳述性知識</span></strong><br>（Declarative）</td>
+              <td>Knowing <strong>WHAT</strong>（事實、概念、公式）</td>
+              <td>台灣首都在台北、光合作用公式、英文單字意義</td>
+              <td><span class="mask">精緻化</span>（新舊結合、自我解釋、類比）、<span class="mask">組織化</span>（表格、心智圖）、視覺化（雙通道）、<span class="mask">間隔重複</span>（拉長間隔）、<span class="mask">檢索／提取練習</span>（主動提取、隨堂小考）</td>
+            </tr>
+            <tr>
+              <td><strong><span class="mask">程序性知識</span></strong><br>（Procedural）</td>
+              <td>Knowing <strong>HOW</strong>（步驟、技能、動作）</td>
+              <td>運球投籃、游自由式、騎腳踏車、解聯立方程式（保留時間極長，比情節記憶更不易衰退）</td>
+              <td><span class="mask">過度學習</span>（不斷練習至自動化）、<span class="mask">分解練習</span>（切小步驟分段演練）、<span class="mask">示範與回饋</span>（專家示範建模與即時回饋）</td>
+            </tr>
+            <tr>
+              <td><strong><span class="mask">條件性／自我調節知識</span></strong><br>（Conditional）</td>
+              <td>Knowing <strong>WHEN &amp; WHY</strong>（時機判斷、策略選擇）</td>
+              <td>知道何時劃重點、何時畫架構圖、何時求助</td>
+              <td><span class="mask">後設認知監控</span>（自我提問）、<span class="mask">情境化學習</span>（個案研究）、學習策略比較與評估、<span class="mask">反思日誌</span>（紀錄成敗經驗）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">訊息儲存、提取、遺忘與記憶效應</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>歷程／效應</th><th>核心機制與重點</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>訊息儲存策略</strong></td>
+              <td><strong>精緻化處理</strong>（新舊連結、用自己話說明、舉例）、<strong>組織化</strong>（表格、心智圖降負荷）、<strong>視覺化</strong>（雙通道理論）、<strong>脈絡化</strong>（學習環境與心境成為線索）、<strong>處理層次</strong>（Craik &amp; Lockhart：<span class="mask">語意深度處理保留時間更長</span>）</td>
+            </tr>
+            <tr>
+              <td><strong>訊息提取</strong></td>
+              <td><strong>聯想</strong>（<span class="mask">蔓延激發</span>）、<strong>重構</strong>（主動建構）、<strong>自傳式記憶</strong>（高度個人化）、<strong>目擊者記憶</strong>（容易誤導）、<strong>錯誤／恢復記憶</strong>（可能自行腦補）</td>
+            </tr>
+            <tr>
+              <td><strong>訊息遺忘</strong></td>
+              <td><strong>衰退</strong>（神經連結久未被使用）、<strong>干擾</strong>（<span class="mask">順攝抑制</span>：舊干擾新；<span class="mask">倒攝抑制</span>：新干擾舊）</td>
+            </tr>
+            <tr>
+              <td><strong>記憶效應</strong></td>
+              <td>1. <span class="mask">序列位置效應</span>：中間項目最易遺忘（<span class="mask">初始效應</span>易入長期記憶；<span class="mask">新進效應</span>易入短期記憶）。2. <span class="mask">萊斯托夫效應</span>：獨特性（粗體、變色）讓資訊更易記住</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        四、後設認知、自我調節學習（SRL）、學習策略與問題解決
+      </h3>
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-2 mb-1.5 text-sm sm:text-base">後設認知（Flavell &amp; Brown）與教檢陷阱</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>架構／焦點</th><th>核心要素與具體內涵</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Flavell</strong><br>（知識層面／靜態的知）</td>
+              <td>1. <span class="mask">人</span>（了解自己與他人不同）；2. <span class="mask">工作</span>（評估任務性質、難度與精力）；3. <span class="mask">策略</span>（掌握方法工具與使用時機／條件性知識）</td>
+            </tr>
+            <tr>
+              <td><strong>Brown</strong><br>（調節層面／動態的行）</td>
+              <td>1. <span class="mask">計畫</span>（學習前設目標、評難度、分時間）；2. <span class="mask">監控</span>（學習中動態檢視、自我提問）；3. <span class="mask">評估／調節</span>（發現讀不懂時放慢、重讀或換策略；評量成果與策略效能）；4. <span class="mask">反思</span></td>
+            </tr>
+            <tr>
+              <td><strong>教師角色與陷阱</strong></td>
+              <td>於 PBL 或探究教學中，教師擔任<span class="mask">後設認知教練（Metacognitive Coach）</span>，以關鍵提問促反思監控。<strong>⚠️陷阱</strong>：演練（劃線覆誦）、精緻化、組織屬於<span class="mask">「認知策略」</span>（直接處理訊息），<strong>不是</strong>後設認知策略；自我效能屬於「動機與自我信念」</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">後設認知 vs. 自我調節學習（SRL）對照</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>比較向度</th><th>後設認知（Metacognition）</th><th>自我調節學習（Self-Regulated Learning, SRL）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>代表學者</strong></td>
+              <td><span class="mask">Flavell</span>（弗拉維爾）</td>
+              <td><span class="mask">Zimmerman</span>（齊莫曼）、Pintrich（平特里奇）</td>
+            </tr>
+            <tr>
+              <td><strong>核心定義與範圍</strong></td>
+              <td>對自身認知歷程的覺察、監控、評估與調整（「對認知的認知」），<span class="mask">範圍較窄</span></td>
+              <td>主動計畫、監控、調整自身<strong>認知、後設認知、動機情緒與行為資源管理</strong>的循環歷程，<span class="mask">範圍較廣</span></td>
+            </tr>
+            <tr>
+              <td><strong>三階段循環與實例</strong></td>
+              <td><strong>實例</strong>：知背法條易忘（人／作業知識），寫題覺察不懂（監控），改用比較表格（調整策略）</td>
+              <td><strong>Zimmerman 三階段</strong>：1. <span class="mask">前思階段</span>（目標設定、策略規劃、自我效能評估）→ 2. <span class="mask">表現／監控階段</span>（自我監控、自我指導、注意力聚焦）→ 3. <span class="mask">自我反思階段</span>（自我評鑑、成敗歸因、自我反應調適）。<strong>實例</strong>：另含排讀書進度、遠離手機、安撫焦慮</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">常用學習策略、認知表徵與問題解決</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700">
+        <table class="note-table">
+          <thead>
+            <tr><th>類別</th><th>核心定義、做法與機制</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>精緻化策略</strong><br>（Elaboration）</td>
+              <td>將「新知識」與「舊經驗」連結賦予意義。<strong>做法</strong>：自我解釋、類比隱喻（心臟比喻幫浦）、記憶術（首字法、口訣、關鍵字法）。<strong>機制</strong>：<span class="mask">深層編碼嵌入舊基模，增加提取路徑</span></td>
+            </tr>
+            <tr>
+              <td><strong>組織化策略</strong><br>（Organization）</td>
+              <td>將「新訊息本身」架構化、分類歸納找階層關係。<strong>做法</strong>：概念圖、心智圖、文氏圖、比較表、大綱法。<strong>機制</strong>：<span class="mask">降低工作記憶負荷，建立清晰知識網絡</span></td>
+            </tr>
+            <tr>
+              <td><strong>閱讀與字彙策略</strong></td>
+              <td><span class="mask">READS</span>：回顧（Review）、檢查（Examine）、提問（Ask）、執行（Do）、總結（Summarize）。<span class="mask">LINCS</span>（字彙聯想）：列出（List）、識別（Identify）、註解故事（Note）、創建圖像（Create）、自我測試（Self-test）</td>
+            </tr>
+            <tr>
+              <td><strong>認知表徵理論</strong></td>
+              <td>1. <span class="mask">認知地圖</span>：學習不等於表現，給予獎勵（適當動機）才轉化為外顯表現。2. <span class="mask">雙通道理論</span>：同時以「圖像」與「語文」表徵最易記住。3. <span class="mask">命題假設</span>：概念以邏輯關係抽象命題儲存，心像只是解讀投影</td>
+            </tr>
+            <tr>
+              <td><strong>問題解決與阻礙</strong></td>
+              <td><span class="mask">IDEAL</span>：<strong>I</strong>dentify（辨識問題與機會）→ <strong>D</strong>efine（界定目標表徵問題）→ <strong>E</strong>xplore（探索策略）→ <strong>A</strong>nticipate &amp; Act（預測結果採行動）→ <strong>L</strong>ook back &amp; Learn（回顧學習）。<strong>阻礙偏差</strong>：<span class="mask">功能固著、反應心向</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 模組 4：學習動機 ==================== -->
+    <section id="mod4" class="module-card bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 mb-5 shadow-sm border border-slate-200 dark:border-slate-800">
+      <h2 class="mod-title text-xl sm:text-2xl font-bold text-[#1E3A5F] dark:text-blue-300 pb-2 mb-3 border-b-[3px] border-[#1E3A5F] dark:border-blue-400">
+        模組 4｜學習動機（理論、歸因、代幣制與教學模式）
+      </h2>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-4 mb-2">
+        一、動機基礎與五大理論觀點總覽
+      </h3>
+      <p class="text-sm sm:text-base mb-2.5">核心原則：<strong>內在動機</strong>（對活動本身有興趣、克服挑戰的本能傾向）與<strong>外在動機</strong>（為獲分數、獎勵或取悅他人）的二分法過於絕對；教師應兼顧維持興趣能力與善用外在誘因支持。</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>理論觀點</th><th class="!text-center">動機來源</th><th>重要影響因素</th><th>代表人物</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>行為學習論</strong></td><td class="!text-center">外部</td><td>增強、酬賞、誘因和懲罰</td><td>Skinner</td></tr>
+            <tr><td><strong>人本學習論</strong></td><td class="!text-center">內部</td><td>尊重、自我滿足與自我決定</td><td>Maslow、Deci</td></tr>
+            <tr><td><strong>認知學習論</strong></td><td class="!text-center">內部</td><td>信念、成敗歸因、期望</td><td>Weiner、Graham</td></tr>
+            <tr><td><strong>社會認知學習</strong></td><td class="!text-center">內外部</td><td>自我效能、期望價值理論</td><td>Bandura、Locke 和 Latham</td></tr>
+            <tr><td><strong>社會文化學習</strong></td><td class="!text-center">內部</td><td>積極參與學習共同體，在團體活動中獲認同（根植於 Vygotsky，在 ZPD 中透過與他人共同調節展現興趣與行動方向）</td><td>Lave、Wenger</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        二、自我效能、習得無助與自我決定理論（SDT）
+      </h3>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>理論／概念</th><th>核心內涵、機制與教學對策</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>自我效能</strong><br>（Self-efficacy）</td>
+              <td>對完成特定任務能力的信心信念（區別於<strong>自我概念／自尊</strong>：對個人整體身份的信念）。<strong>最理想水準</strong>：<span class="mask">等於或略高於真實能力</span>。<strong>三大效果</strong>：<span class="mask">任務選擇、任務堅持度、面對失敗的反應</span>。<strong>四大來源</strong>：先前精熟經驗、替代學習、他人說服、壓力與不適情緒。<strong>理論限制</strong>：過度強調動機「歷程（process）」，忽略動機「內容（content）」</td>
+            </tr>
+            <tr>
+              <td><strong>習得無助</strong></td>
+              <td>一旦形成極難逆轉；將失敗歸因於<span class="mask">內在（我就爛）、穩定（永遠改不了）、普遍（做什麼都失敗）</span>時無助感最強。<strong>輔導作法</strong>：1. 改變認知（努力、技巧與策略可改變）；2. 協助設定學習（小）目標與表現目標，不與他人比較；3. 反思改進，在使用精緻化策略或反覆練習時關注並強調進步</td>
+            </tr>
+            <tr>
+              <td><strong>自我決定理論</strong><br>（SDT，Deci &amp; Ryan）</td>
+              <td><strong>三大基本心理需求</strong>：<span class="mask">自主性</span>（選擇與決定自由）、<span class="mask">勝任感／能力感</span>（對能力有信心）、<span class="mask">關係感／關聯性</span>（與他人建立有意義連結）。<strong>動機光譜</strong>：無動機 → 外在動機（<span class="mask">外在調節 → 內攝調節 → 認同調節 → 整合調節</span>）→ 內在動機</td>
+            </tr>
+            <tr>
+              <td><strong>過度辯證效應</strong></td>
+              <td>原本就喜歡做某事（具內在動機），給予額外獎勵（金錢、獎品）反而<span class="mask">削弱未來興趣</span>。<strong>輔導要點</strong>：給選擇權與支持性回饋，避免過度使用控制性外在實質獎賞</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">SDT 視角下的代幣制改進與退場策略（Fading Strategy）</p>
+      <p class="text-sm sm:text-base mb-2">傳統代幣制易造成被動受控、零和競爭或習得無助；缺乏淡出機制會使行為過度依賴外部酬賞。代幣制本質應是<span class="mask">鷹架</span>，須引導動機歷經「外在調節 → 認同調節 → 內在動機」內化。</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>心理需求</th><th>原代幣制的缺失</th><th>改進機制設計</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>自主感</strong><br>（Autonomy）</td>
+              <td>教師單向決定給分標準與兌換項目，學生被動受控</td>
+              <td>1. <span class="mask">共同制定契約</span>：師生共議值得肯定的具體努力；2. <span class="mask">自選目標</span>：依自身進度設個人挑戰門檻，達標即獲點</td>
+            </tr>
+            <tr>
+              <td><strong>勝任感</strong><br>（Competence）</td>
+              <td>只獎勵單一產出或排名，邊緣化落後學生致習得無助</td>
+              <td>1. <span class="mask">歷程導向計分</span>：獎勵策略嘗試、主動提問、自我修正；2. <span class="mask">多元評量維度</span>：設互助、創意、邏輯思維等多軌榮譽</td>
+            </tr>
+            <tr>
+              <td><strong>關係感</strong><br>（Relatedness）</td>
+              <td>個別競爭點數，引發同儕零和競爭與斤斤計較</td>
+              <td>1. <span class="mask">團隊合作與共好機制</span>：小組目標，互相指導且全員過門檻即加分；2. <span class="mask">讚賞同儕制度</span>：允許贈送「感謝卡」等代幣給助人同學</td>
+            </tr>
+            <tr>
+              <td><strong>退場三步驟</strong></td>
+              <td colspan="2">1. <span class="mask">連續轉間歇／不可預期回饋</span>（拉長發放週期或隨機驚喜，降強連結）；2. <span class="mask">引導後設認知與自評</span>（發放時問「今天專注度打幾分？為什麼？」）；3. <span class="mask">轉化為自我紀錄表</span>（改為個人技能樹 Skill Tree 或成長日誌自主勾選，掌控感回歸學生）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        三、成就目標、期望價值、歸因理論與激勵過程論
+      </h3>
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-2 mb-1 text-sm sm:text-base">1. 成就目標理論（2×2 矩陣）</p>
+      <p class="text-sm sm:text-base mb-2"><strong>精熟目標</strong>（任務導向／自己標準）：專注嘗試進步，歸因努力、視困難為診斷訊號；<strong>表現目標</strong>（自我導向／常模與人比較）：專注證明自己，歸因天賦、視挫折為低能力證據與自我價值威脅。<em>註：兩者皆能促進積極學習策略與自我效能，學生常同時追求。</em></p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>動力性質＼能力定義</th><th>精熟（任務標準／自己的標準）</th><th>表現（常模標準／與他人比較）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>趨向（追求勝任）</strong></td>
+              <td><span class="mask">趨向精熟目標</span>：促進學習、理解與能力勝任感發展</td>
+              <td><span class="mask">趨向表現目標</span>：超越他人表現、獲他人正面評價</td>
+            </tr>
+            <tr>
+              <td><strong>迴避（迴避失敗）</strong></td>
+              <td><span class="mask">迴避精熟目標</span>：保持已學會與理解的能力，免於退步無能</td>
+              <td><span class="mask">迴避表現目標</span>：避免向他人展現自身無能</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1 text-sm sm:text-base">2. 期望－價值理論與 Weiner 歸因理論</p>
+      <ul class="list-disc pl-5 mb-2.5 text-sm sm:text-base space-y-1">
+        <li><strong>期望－價值理論</strong>：動機 ＝ <span class="mask">成功期望</span>（能否成功完成任務的信念） × <span class="mask">任務價值</span>（主觀評估之實用價值與獲得價值）。</li>
+        <li><strong>歸因偏誤</strong>：<span class="mask">享樂／自利歸因偏誤</span>（選擇最大化快樂、保護自尊的解釋）；<span class="mask">性格偏誤／基本歸因錯誤</span>（行動者歸因於情境，觀察者歸因於行動者特質）。</li>
+      </ul>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>歸因原因</th><th class="!text-center">內在／外在</th><th class="!text-center">穩定性</th><th class="!text-center">可控制性</th><th class="!text-center">廣泛／特定</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>努力</strong></td><td class="!text-center">內在</td><td class="!text-center">不穩</td><td class="!text-center"><span class="mask">可控</span></td><td class="!text-center">特定</td></tr>
+            <tr><td><strong>能力</strong></td><td class="!text-center">內在</td><td class="!text-center">穩定</td><td class="!text-center">非可控</td><td class="!text-center">廣泛</td></tr>
+            <tr><td><strong>工作難度</strong></td><td class="!text-center">外在</td><td class="!text-center">穩定</td><td class="!text-center">非可控</td><td class="!text-center">特定</td></tr>
+            <tr><td><strong>運氣與貴人</strong></td><td class="!text-center">外在</td><td class="!text-center">不穩</td><td class="!text-center">非可控</td><td class="!text-center">特定</td></tr>
+            <tr><td><strong>身心狀況</strong></td><td class="!text-center">內在</td><td class="!text-center">不穩</td><td class="!text-center">非可控</td><td class="!text-center">特定</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1.5 text-sm sm:text-base">3. 激勵理論分類：內容論 vs. 過程論（Adams 公平理論）</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>分類</th><th>核心焦點</th><th>代表理論與考點</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>內容論</strong><br>（Content）</td>
+              <td>在乎「<span class="mask">什麼</span>」能激勵（內在需求）</td>
+              <td><span class="mask">Maslow 需求層次、Herzberg 雙因素、Alderfer ERG、McClelland 成就動機論</span></td>
+            </tr>
+            <tr>
+              <td><strong>過程論</strong><br>（Process）</td>
+              <td>在乎動機「<span class="mask">如何</span>」運作（評估情境與決策）</td>
+              <td><strong>Vroom 期望理論</strong>（M = E × I × V，努力、績效、報酬之工具性與效價）；<strong>Adams 公道／公平理論</strong>（Equity Theory）：比較「<span class="mask">相對比率（自身產出/投入 vs. 他人產出/投入）</span>」而非絕對所得。<em>口訣：亞當斯比比率，投入產出求平衡；給少會生氣，給多會心虛；調投入、改產出，心態扭曲或離職</em>。（易混淆：目標設定理論強調具體挑戰性目標）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        四、學校中的學習動機：好奇心、TARGET 與 ARCS-V
+      </h3>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700">
+        <table class="note-table">
+          <thead>
+            <tr><th>模式／主題</th><th>核心要素與教師具體作法</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>培養好奇心與興趣</strong><br>（7 作法）</td>
+              <td>1. 提供定義不明確的問題；2. 教材納入比較變項；3. 提供難度適宜的任務；4. 建立非威脅性環境；5. 容許出錯；6. 提供自主性；7. 促進社會互動</td>
+            </tr>
+            <tr>
+              <td><strong>TARGET 動機模式</strong></td>
+              <td><span class="mask">T</span>ask（難度適中、具真實生活關聯）；<span class="mask">A</span>utonomy（給選擇權與決策參與感）；<span class="mask">R</span>ecognition（具體讚美努力、策略與過程等可控因素，不空泛誇天賦）；<span class="mask">G</span>rouping（合作學習滿足歸屬感，降競爭焦慮）；<span class="mask">E</span>valuation（平衡個人責任與小組支持，避常模排名）；<span class="mask">T</span>ime（彈性時間讓不同速度學生皆獲指導與完成）</td>
+            </tr>
+            <tr>
+              <td><strong>ARCS-V 動機模式</strong></td>
+              <td><span class="mask">A</span>ttention（新穎教材、挑戰提問喚起好奇）；<span class="mask">R</span>elevance（連結熟悉經驗與未來需求）；<span class="mask">C</span>onfidence（清楚標準、適度挑戰、成功經驗與正向歸因）；<span class="mask">S</span>atisfaction（公平標準與正向回饋）；<span class="mask">V</span>olition（意志強度：陳述目標意圖、自我監控與自我控制，堅持到底不放棄）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 模組 5：個別差異與延伸 ==================== -->
+    <section id="mod5" class="module-card bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 mb-5 shadow-sm border border-slate-200 dark:border-slate-800">
+      <h2 class="mod-title text-xl sm:text-2xl font-bold text-[#1E3A5F] dark:text-blue-300 pb-2 mb-3 border-b-[3px] border-[#1E3A5F] dark:border-blue-400">
+        模組 5｜個別差異、特教與教學評量延伸
+      </h2>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-4 mb-2">
+        一、智力理論的演進（心理測驗取向 vs. 訊息處理取向）
+      </h3>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>取向</th><th>學者與理論</th><th>核心概念、結構與命題重點</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>心理測驗<br>（1960前）</td>
+              <td><strong>Spearman</strong><br>智力二因論</td>
+              <td><span class="mask">g 因素</span>（普通因素：一切智力活動共同基礎，含推論與再生能力——回憶提取先前知識訊息）；<span class="mask">s 因素</span>（特殊因素：表現於特殊活動）</td>
+            </tr>
+            <tr>
+              <td>心理測驗</td>
+              <td><strong>Thurstone</strong><br>智力群因論</td>
+              <td>由 <span class="mask">7 種基本心理能力</span>（語文理解、數字運算、空間關係等）組合而成，挑戰單一 g 因素</td>
+            </tr>
+            <tr>
+              <td>心理測驗</td>
+              <td><strong>Cattell</strong><br>流體與晶體智力</td>
+              <td><span class="mask">流體智力（Gf）</span>：邏輯推理、圖形辨識、發現抽象關係、解決新穎問題；受生物神經影響，成年達顛峰後緩慢衰退。<span class="mask">晶體智力（Gc）</span>：由學校教育、文化薰陶、社會化與經驗累積之知識、詞彙與常識；隨年齡持續增長不衰退</td>
+            </tr>
+            <tr>
+              <td>心理測驗</td>
+              <td><strong>Carroll 等</strong><br>CHC 理論</td>
+              <td>當代智力測驗（如魏氏第五版）主流基礎，分三層次：1. <span class="mask">狹窄能力</span>（記憶廣度、反應時）；2. <span class="mask">廣泛能力</span>（流體、晶體、處理速度）；3. <span class="mask">普通能力</span>（g 因素）</td>
+            </tr>
+            <tr>
+              <td>心理測驗</td>
+              <td><strong>Guilford</strong><br>智力結構論（SI）</td>
+              <td>立體結構：思維內容(5) × 思維運作(6) × 思維產物(6) = <span class="mask">180 種</span>獨立能力。<strong>擴散思維</strong>（創造力）含四力：<span class="mask">流暢力</span>（點子多）、<span class="mask">變通力</span>（類別廣、舉一反三）、<span class="mask">獨創力</span>（新穎獨特）、<span class="mask">精進力</span>（補充細節）</td>
+            </tr>
+            <tr>
+              <td>訊息處理<br>（1990後）</td>
+              <td><strong>Sternberg</strong><br>智力三元論</td>
+              <td>智力不等於智商（傳統多測語文與數學），由三維度形成：1. <span class="mask">組合性智力（分析）</span>：評估、判斷、邏輯分析；2. <span class="mask">經驗性智力（創造）</span>：觸類旁通、隨機應變、運用舊經驗解新問題、強調自動化與頓悟創新；3. <span class="mask">肆應性智力（實踐／實用）</span>：街頭智慧與 EQ、覺察人情世故、與環境互動（適應、選擇、創造環境）。<em>2008定義</em>：有目的地運用自身優勢彌補短處以達生活目標（關聯文化資本、差異化教學）。<strong>訊息處理三歷程</strong>：<span class="mask">選擇性編碼</span>（獲得：過濾篩選重要訊息）→ <span class="mask">選擇性結合</span>（聯結：整合成連貫結構）→ <span class="mask">選擇性比較</span>（應用：與長期記憶對比連結）</td>
+            </tr>
+            <tr>
+              <td>訊息處理</td>
+              <td><strong>Gardner</strong><br>智力多元論</td>
+              <td><span class="mask">8 種獨立智力</span>：語文、數理、自然、空間、音樂、體能、社交（人際）、內省。<strong>考點</strong>：智力不等於智商，具大腦可塑性、不強制綁定特定感官；教育應評估優勢智力並因材施教</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        二、教師期待與心理效應
+      </h3>
+      <p class="text-sm sm:text-base mb-2.5">核心區分：<span class="mask">標籤化</span>是「起點」（外界貼上固定定義）；<span class="mask">自證預言</span>是「結果」（原本未必為真的定義，透過互動與內化最終應驗）。</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>心理效應名稱</th><th>觸發點與心理機制</th><th>教育情境與啟示</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="mask">自驗預言／畢馬龍／羅森塔爾效應</span></strong></td>
+              <td>他人期望 → 內化；個人對他人的期望影響其行為，最終使預測成真</td>
+              <td>教師抱持「高期待」（相信其為學習爆發者），學生感受後學業成就與智力表現真實提升</td>
+            </tr>
+            <tr>
+              <td><strong><span class="mask">戈侖效應</span></strong><br>（Golem Effect）</td>
+              <td>與畢馬龍效應相反（負向循環）</td>
+              <td>被貼上「粗心、愛惹事、沒天分」等負面標籤，低期待與頻繁否定削弱自我效能感</td>
+            </tr>
+            <tr>
+              <td><strong><span class="mask">霍桑效應</span></strong><br>（Hawthorne Effect）</td>
+              <td>被觀察／關注 → 社會助長；知自己被關注而主動改善表現</td>
+              <td>教師適度巡視與關懷，讓學生感覺被重視，顯著提升學習動機與士氣</td>
+            </tr>
+            <tr>
+              <td><strong><span class="mask">強亨利效應</span></strong><br>（John Henry Effect）</td>
+              <td>競爭／不服輸 → 補償機制；控制組未受實驗待遇心生不平，努力想贏過實驗組</td>
+              <td>教學實驗或分組應避免明顯優劣標籤，以免對照組過度競爭施壓致結果失真</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        三、非智力因素個別差異與挫折容忍力
+      </h3>
+      <p class="text-sm sm:text-base mb-2.5"><strong>自我概念</strong>：個體對自身的觀念、感受、態度與期望之綜合認識。<strong>自尊</strong>：情感反應、對自我形象的整體判斷與評價（自信與驕傲）。<strong>自信與成就為相互影響的雙向關係</strong>。</p>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-2 mb-1.5 text-sm sm:text-base">認知風格：場獨立型（FI）vs. 場依賴型（FD）</p>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>比較向度</th><th>場獨立型（Field Independent, FI）</th><th>場依賴型（Field Dependent, FD）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>面對模糊情境</strong></td><td>表現更大的<span class="mask">自主性</span></td><td>更注意社會線索，多用<span class="mask">外在社會參照</span>消除模糊</td></tr>
+            <tr><td><strong>人際導向與社交</strong></td><td>非人際導向，保持身心距離、偏內向、社交技能較不明顯</td><td>人際導向，對他人興趣強、情緒開放、善社交、依賴他人指導確認</td></tr>
+            <tr><td><strong>學習與工作偏好</strong></td><td>喜歡<span class="mask">獨立工作</span>，被要求小組討論時易不耐煩</td><td>喜歡<span class="mask">小組活動</span>，單獨作業易迷失（深信三個臭皮匠勝過一個諸葛亮）</td></tr>
+            <tr><td><strong>認知分析能力</strong></td><td>分析與結構化能力強，能「<span class="mask">見樹亦見林</span>」</td><td>知覺思考偏整體性，易被大量場域資訊淹沒，無協助時難選擇性注意</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="font-bold text-[#1E3A5F] dark:text-blue-300 mt-3 mb-1 text-sm sm:text-base">挫折容忍力與培養方法</p>
+      <ul class="list-disc pl-5 mb-3 text-sm sm:text-base space-y-1">
+        <li><strong>定義</strong>：遭遇阻礙、壓力或失敗時，能調節焦慮與負面情緒、不怨天尤人，動員內外在資源展現<span class="mask">復原力（Resilience）</span>並重新面對挑戰。</li>
+        <li><strong>培養青少年挫折容忍力 5 大方法</strong>：1. 累積成功經驗，提升自我效能感；2. 積極歸因訓練，強化內在控制信念；3. 串聯多重生態系統，營造安全支持網絡；4. 充實個體「文化資本」，穩固內在自尊；5. 實施<span class="mask">「挫折免疫訓練」</span>（不施加重度打擊，於安全支持環境下透過「體驗溫和挫折 → 學習調適 → 重新克服」建立心理壓力預防注射，體認失敗是優化策略歷程而非否定自我價值）。</li>
+      </ul>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        四、融合教育（六大核心原則）
+      </h3>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 mb-3">
+        <table class="note-table">
+          <thead>
+            <tr><th>原則</th><th>核心內涵與法規考點</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong><span class="mask">零拒絕</span></strong>（Zero reject）</td><td>確保所有身心障礙兒童皆受免費且合適的公立教育，不可因障礙拒收</td></tr>
+            <tr><td><strong><span class="mask">個別化教育方案（IEP）</span></strong></td><td>確認障礙後<span class="mask">一個月內</span>組團隊（家長、特教與普通教師、專業人員）擬定，<span class="mask">至少一年修訂一次</span></td></tr>
+            <tr><td><strong><span class="mask">最少限制環境（LRE）</span></strong></td><td>盡量讓身障兒童留於普通教育環境學習，排除環境與課程障礙</td></tr>
+            <tr><td><strong><span class="mask">無歧視的評量</span></strong></td><td>評估公正客觀，不可使用帶文化偏差的智力評量工具</td></tr>
+            <tr><td><strong><span class="mask">法律保障程序</span></strong>（Due process）</td><td>家長有權檢視 IEP 執行情形，權益受損可提申訴或聽證會</td></tr>
+            <tr><td><strong><span class="mask">家長參與</span></strong></td><td>家長為 IEP 團隊成員，對安置與評估具<span class="mask">最終認定權</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title text-base sm:text-lg font-bold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-l-4 border-blue-700 dark:border-blue-400 px-3 py-1.5 rounded-r-lg mt-5 mb-2">
+        五、附錄：教學原理與評量延伸（PCK、Bloom、Gagné、評分效應）
+      </h3>
+      <div class="table-wrap w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700">
+        <table class="note-table">
+          <thead>
+            <tr><th>主題</th><th>核心內涵與考點</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>PCK（學科教學知識）</strong></td>
+              <td><strong>教學知識（PK：「我教孩子」）</strong> 與 <strong>學科知識（CK：「我教數學」）</strong> 之交集 ＝ <span class="mask">PCK（「我教孩子數學」）</span></td>
+            </tr>
+            <tr>
+              <td><strong>Bloom 教育目標分類</strong></td>
+              <td><strong>認知六層次</strong>：<span class="mask">記憶 → 理解 → 應用 → 分析 → 評價 → 創造</span>。<strong>三大領域</strong>：認知、情意、心理動作（皆具階層結構，須先低後高）。<strong>批評</strong>：假設學習為線性過程、分類過精確破壞認知整體性、忽略學習的社會面向</td>
+            </tr>
+            <tr>
+              <td><strong>Gagné 學習條件論</strong></td>
+              <td><strong>8 個學習階層（正向遷移）</strong>：<span class="mask">訊號學習 → 刺激－反應 → 連鎖 → 言語聯想 → 多重辨別 → 概念 → 原則 → 問題解決</span>。<strong>9 個教學事項（外在條件）</strong>：<span class="mask">引起注意 → 告知目標 → 激起舊經驗回憶 → 呈現教材 → 提供學習指導 → 引發表現 → 提供即時回饋 → 評量表現 → 增進保留與遷移</span></td>
+            </tr>
+            <tr>
+              <td><strong>閱卷評分效應</strong></td>
+              <td><span class="mask">遺留效應（Carry-over / 順序效應）</span>：前幾份試卷印象與標準影響緊接其後的評分（如前幾份太差，對比下給下一份高於真實水準的分數）。<span class="mask">溜滑梯效應</span>：隨批改時間增長，因疲勞導致評分標準單向漂移（整體偏寬或偏嚴）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
-  <!-- 懸浮回到頂部按鈕 -->
-  <button
-    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
-    id="btn-top"
-    class="hidden fixed bottom-6 right-5 z-40 w-12 h-12 rounded-full bg-teal-700 text-white shadow-lg flex items-center justify-center text-lg font-bold active:scale-95 transition"
-    aria-label="回到頂部"
-  >
+  <!-- ==================== 回到頂部浮動按鈕（列印時隱藏） ==================== -->
+  <button id="backToTop" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+          class="no-print hidden fixed right-4 bottom-5 z-40 w-12 h-12 rounded-full bg-[#1E3A5F] dark:bg-blue-600 text-white border-2 border-white/80 shadow-lg hover:scale-105 active:scale-95 items-center justify-center text-xl font-bold transition cursor-pointer"
+          title="回到頂部">
     ↑
   </button>
 
+  <!-- ==================== 純淨列印模式頂部提示列（列印紙本時自動隱藏） ==================== -->
+  <div id="exitPrintModeBar" class="no-print hidden sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 shadow-md">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-sm">
+      <span>🖨️ <strong>純淨列印模式已開啟</strong>（已展開五大模組與全部答案）：請按鍵盤 <strong>Ctrl + P</strong>（Mac 為 <strong>⌘ + P</strong>）列印或存成 PDF。</span>
+      <button type="button" onclick="exitPrintPreviewMode()"
+              class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold transition cursor-pointer">
+        返回互動筆記
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 列印小幫手對話框（當預覽視窗封鎖自動列印時顯示） ==================== -->
+  <div id="printHelperModal" class="no-print hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
+    <div class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <h3 id="printModalTitle" class="text-lg font-bold text-[#1E3A5F] dark:text-blue-300 mb-2">🖨️ 列印小幫手</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+        偵測到目前處於<strong>預覽視窗（安全沙盒）</strong>，瀏覽器限制了自動彈出列印視窗。你可以透過以下任一方式完成列印或另存 PDF：
+      </p>
+      <div class="flex flex-col gap-2.5">
+        <button type="button" onclick="enterPrintPreviewMode()"
+                class="w-full px-4 py-2.5 rounded-xl bg-[#1E3A5F] hover:bg-[#2B548A] text-white font-bold text-sm transition cursor-pointer text-left">
+          📄 1. 切換純淨列印版面（再按 Ctrl+P / ⌘+P）
+        </button>
+        <button type="button" onclick="downloadStandaloneHtml()"
+                class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition cursor-pointer text-left">
+          ⬇️ 2. 下載獨立 HTML 檔（本機開啟即可一鍵列印）
+        </button>
+        <button type="button" onclick="closePrintHelperModal()"
+                class="w-full px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition cursor-pointer">
+          關閉視窗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 互動功能 JavaScript ==================== -->
   <script>
-    // 狀態管理
-    let currentModule = 'all';
-    let isDarkMode = false;
-    let isMemoryMode = false;
-    let allRevealed = false;
-
-    // 1. 調整全站基礎字體大小（針對手機老花眼設計，預設 18px）
-    function setFontSize(sizePx) {
-      document.documentElement.style.fontSize = sizePx + 'px';
+    /**
+     * 安全讀取與寫入 localStorage（避免在無痕模式或受限 iFrame 中拋出例外）
+     */
+    function safeGetStorage(key, fallback) {
       try {
-        localStorage.setItem('edPsychFontSize', sizePx);
-      } catch (e) {}
-
-      // 更新按鈕高亮狀態
-      [16, 18, 21, 24].forEach((sz) => {
-        const btn = document.getElementById('btn-font-' + sz);
-        if (!btn) return;
-        if (sz === sizePx) {
-          btn.classList.add('bg-teal-700', 'text-white');
-          btn.classList.remove('theme-text-muted');
-        } else {
-          btn.classList.remove('bg-teal-700', 'text-white');
-          btn.classList.add('theme-text-muted');
-        }
-      });
-    }
-
-    // 2. 切換日／夜間護眼模式
-    function toggleDarkMode() {
-      isDarkMode = !isDarkMode;
-      document.body.classList.toggle('dark-mode', isDarkMode);
-      const btn = document.getElementById('btn-dark');
-      btn.textContent = isDarkMode ? '☀️ 日間' : '🌙 夜間';
-      try {
-        localStorage.setItem('edPsychDarkMode', isDarkMode ? '1' : '0');
-      } catch (e) {}
-    }
-
-    // 3. 切換背誦遮罩模式（點擊關鍵字翻牌）
-    function toggleMemoryMode() {
-      isMemoryMode = !isMemoryMode;
-      allRevealed = false;
-      document.body.classList.toggle('memory-mode', isMemoryMode);
-      document.getElementById('memory-banner').classList.toggle('hidden', !isMemoryMode);
-
-      const btn = document.getElementById('btn-memory');
-      if (isMemoryMode) {
-        btn.textContent = '📖 關閉遮罩';
-        btn.classList.replace('bg-teal-700', 'bg-amber-600');
-        // 重置所有已翻開的關鍵字
-        document.querySelectorAll('.key-term').forEach((el) => el.classList.remove('revealed'));
-      } else {
-        btn.textContent = '👁️ 背誦遮罩';
-        btn.classList.replace('bg-amber-600', 'bg-teal-700');
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (err) {
+        return fallback;
       }
     }
 
-    // 一鍵全部翻開／蓋回
-    function revealAllTerms() {
-      allRevealed = !allRevealed;
-      document.querySelectorAll('.key-term').forEach((el) => {
-        el.classList.toggle('revealed', allRevealed);
-      });
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (err) {
+        // 儲存空間不可用時靜默略過，不影響頁面互動
+      }
     }
 
-    // 4. 模組篩選切換
-    function selectModule(modId) {
-      currentModule = modId;
-      updateTabStyles();
-      filterContent();
+    // ==================== 1. 夜間模式（Dark Mode）切換與記憶 ====================
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+    /**
+     * 更新夜間模式按鈕的圖示與文字
+     */
+    function updateThemeButton(isDark) {
+      if (!themeToggleBtn) return;
+      themeToggleBtn.textContent = isDark ? '☀️ 日間' : '🌙 夜間';
+    }
+
+    /**
+     * 初始化主題：優先讀取上次記憶的偏好，否則依系統深色模式設定
+     */
+    function initTheme() {
+      const savedTheme = safeGetStorage('psy_theme', '');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+
+      if (isDark) {
+        htmlEl.classList.add('dark');
+      } else {
+        htmlEl.classList.remove('dark');
+      }
+      updateThemeButton(isDark);
+    }
+
+    /**
+     * 切換日間／夜間模式並儲存設定
+     */
+    function toggleDarkMode() {
+      const isDark = htmlEl.classList.toggle('dark');
+      safeSetStorage('psy_theme', isDark ? 'dark' : 'light');
+      updateThemeButton(isDark);
+    }
+
+    // ==================== 2. 字體大小調整（14px ~ 24px 並記憶設定） ====================
+    let currentFontSize = parseInt(safeGetStorage('psy_font_size', '17'), 10);
+    if (Number.isNaN(currentFontSize)) currentFontSize = 17;
+
+    /**
+     * 套用目前字體大小至 CSS 變數與工具列數值顯示
+     */
+    function applyFontSize() {
+      htmlEl.style.setProperty('--base-font', currentFontSize + 'px');
+      const label = document.getElementById('fontSizeLabel');
+      if (label) label.textContent = currentFontSize;
+    }
+
+    /**
+     * 依增減量調整字體大小並寫入記憶
+     */
+    function changeFontSize(delta) {
+      currentFontSize = Math.min(24, Math.max(14, currentFontSize + delta));
+      safeSetStorage('psy_font_size', String(currentFontSize));
+      applyFontSize();
+    }
+
+    // ==================== 3. 背誦遮罩功能（單點揭曉／全頁切換） ====================
+    let isAllMasked = false;
+    const masks = document.querySelectorAll('.mask');
+
+    // 為每個考點關鍵字綁定點擊事件，可個別揭曉或重新遮蓋
+    masks.forEach(el => {
+      el.addEventListener('click', () => {
+        if (el.classList.contains('is-hidden')) {
+          el.classList.remove('is-hidden');
+          el.classList.add('is-revealed');
+        } else {
+          el.classList.remove('is-revealed');
+          el.classList.add('is-hidden');
+        }
+      });
+    });
+
+    /**
+     * 一鍵切換全頁考點遮罩顯示或隱藏
+     */
+    function toggleAllMasks() {
+      isAllMasked = !isAllMasked;
+      const btn = document.getElementById('toggleMaskBtn');
+
+      masks.forEach(el => {
+        el.classList.remove('is-revealed');
+        if (isAllMasked) {
+          el.classList.add('is-hidden');
+        } else {
+          el.classList.remove('is-hidden');
+        }
+      });
+
+      if (btn) {
+        if (isAllMasked) {
+          btn.textContent = '📖 顯示全部';
+          btn.classList.remove('bg-white', 'text-[#1E3A5F]', 'hover:bg-slate-100');
+          btn.classList.add('bg-amber-400', 'text-slate-900', 'hover:bg-amber-300');
+        } else {
+          btn.textContent = '👁️ 開啟遮罩';
+          btn.classList.remove('bg-amber-400', 'text-slate-900', 'hover:bg-amber-300');
+          btn.classList.add('bg-white', 'text-[#1E3A5F]', 'hover:bg-slate-100');
+        }
+      }
+    }
+
+    // ==================== 4. 五大模組分頁切換 ====================
+    /**
+     * 依所選模組 ID 顯示對應卡片，或顯示全部模組
+     */
+    function filterModule(modId, clickedBtn) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-[#1E3A5F]', 'border-white', 'font-bold');
+        btn.classList.add('bg-white/15', 'text-slate-100', 'border-white/25', 'font-semibold');
+      });
+
+      if (clickedBtn) {
+        clickedBtn.classList.remove('bg-white/15', 'text-slate-100', 'border-white/25', 'font-semibold');
+        clickedBtn.classList.add('bg-white', 'text-[#1E3A5F]', 'border-white', 'font-bold');
+      }
+
+      document.querySelectorAll('.module-card').forEach(card => {
+        if (modId === 'all' || card.id === modId) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function updateTabStyles() {
-      document.querySelectorAll('.mod-tab').forEach((tab) => {
-        if (tab.dataset.mod === currentModule) {
-          tab.classList.add('bg-teal-700', 'text-white');
-          tab.classList.remove('theme-subcard');
-        } else {
-          tab.classList.remove('bg-teal-700', 'text-white');
-          tab.classList.add('theme-subcard');
-        }
-      });
+    // ==================== 5. 列印筆記功能（含沙盒偵測與備援方案） ====================
+    let wasDarkBeforePrint = false;
+
+    function openPrintHelperModal() {
+      const modal = document.getElementById('printHelperModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
     }
 
-    // 5. 即時搜尋與模組綜合過濾
-    function filterContent() {
-      const input = document.getElementById('search-input');
-      const keyword = input.value.trim().toLowerCase();
-      document.getElementById('btn-clear-search').classList.toggle('hidden', keyword === '');
-
-      let visibleCardCount = 0;
-
-      document.querySelectorAll('.module-section').forEach((section) => {
-        const modMatch = currentModule === 'all' || section.dataset.module === currentModule;
-        let sectionHasVisibleCard = false;
-
-        section.querySelectorAll('.study-card').forEach((card) => {
-          const textMatch = keyword === '' || card.textContent.toLowerCase().includes(keyword);
-          const shouldShow = modMatch && textMatch;
-          card.classList.toggle('hidden', !shouldShow);
-          if (shouldShow) {
-            sectionHasVisibleCard = true;
-            visibleCardCount++;
-          }
-        });
-
-        section.classList.toggle('hidden', !sectionHasVisibleCard);
-      });
-
-      document.getElementById('empty-state').classList.toggle('hidden', visibleCardCount > 0);
+    function closePrintHelperModal() {
+      const modal = document.getElementById('printHelperModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
-    function clearSearch() {
-      document.getElementById('search-input').value = '';
-      filterContent();
+    /**
+     * 進入手動純淨列印版面：展開全部模組、移除夜間底色並顯示 Ctrl+P 提示
+     */
+    function enterPrintPreviewMode() {
+      closePrintHelperModal();
+      wasDarkBeforePrint = htmlEl.classList.contains('dark');
+      htmlEl.classList.remove('dark');
+      document.body.classList.add('print-preview-mode');
+
+      const exitBar = document.getElementById('exitPrintModeBar');
+      if (exitBar) exitBar.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 6. 事件綁定與初始化
-    window.addEventListener('DOMContentLoaded', () => {
-      // 載入儲存的字體與夜間設定
-      let savedSize = 18;
+    /**
+     * 結束純淨列印版面，恢復原本的互動與夜間模式設定
+     */
+    function exitPrintPreviewMode() {
+      document.body.classList.remove('print-preview-mode');
+      const exitBar = document.getElementById('exitPrintModeBar');
+      if (exitBar) exitBar.classList.add('hidden');
+      if (wasDarkBeforePrint) {
+        htmlEl.classList.add('dark');
+      }
+    }
+
+    /**
+     * 下載完整單一 HTML 檔，使用者可於本機瀏覽器開啟後自由列印
+     */
+    function downloadStandaloneHtml() {
       try {
-        const storedSize = parseInt(localStorage.getItem('edPsychFontSize'), 10);
-        if ([16, 18, 21, 24].includes(storedSize)) savedSize = storedSize;
-        if (localStorage.getItem('edPsychDarkMode') === '1') toggleDarkMode();
-      } catch (e) {}
+        closePrintHelperModal();
+        const clonedDoc = document.documentElement.cloneNode(true);
+        // 匯出時確保還原乾淨初始狀態
+        clonedDoc.classList.remove('dark');
+        const bodyClone = clonedDoc.querySelector('body');
+        if (bodyClone) bodyClone.classList.remove('print-preview-mode');
 
-      setFontSize(savedSize);
-      updateTabStyles();
+        const htmlString = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+        const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = '教育心理學_五大核心模組重點筆記.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (err) {
+        enterPrintPreviewMode();
+      }
+    }
 
-      // 綁定所有關鍵字點擊翻牌事件
-      document.getElementById('content-root').addEventListener('click', (e) => {
-        if (!isMemoryMode) return;
-        const term = e.target.closest('.key-term');
-        if (term) {
-          term.classList.toggle('revealed');
+    /**
+     * 觸發列印：先嘗試原生 window.print()，若遭預覽 iFrame 沙盒封鎖則自動開啟列印小幫手
+     */
+    function printNotes() {
+      let printDialogOpened = false;
+      const restoreDark = htmlEl.classList.contains('dark');
+
+      const onBeforePrint = () => {
+        printDialogOpened = true;
+      };
+      const onAfterPrint = () => {
+        if (restoreDark) htmlEl.classList.add('dark');
+        window.removeEventListener('beforeprint', onBeforePrint);
+        window.removeEventListener('afterprint', onAfterPrint);
+      };
+
+      window.addEventListener('beforeprint', onBeforePrint, { once: true });
+      window.addEventListener('afterprint', onAfterPrint, { once: true });
+
+      // 列印前暫時切回淺色，避免部分瀏覽器印出深色背景
+      if (restoreDark) htmlEl.classList.remove('dark');
+
+      try {
+        window.print();
+      } catch (err) {
+        // 若直接拋出例外，交由下方備援彈窗處理
+      }
+
+      // 若 400ms 內未觸發 beforeprint，代表環境封鎖了 window.print()，改顯示列印小幫手
+      setTimeout(() => {
+        if (!printDialogOpened) {
+          if (restoreDark) htmlEl.classList.add('dark');
+          window.removeEventListener('beforeprint', onBeforePrint);
+          window.removeEventListener('afterprint', onAfterPrint);
+          openPrintHelperModal();
         }
-      });
+      }, 400);
+    }
 
-      // 捲動顯示回到頂部按鈕
-      const btnTop = document.getElementById('btn-top');
-      window.addEventListener('scroll', () => {
-        btnTop.classList.toggle('hidden', window.scrollY < 300);
-      });
+    // ==================== 6. 回到頂部按鈕顯示控制 ====================
+    const backToTopBtn = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 280) {
+        backToTopBtn.classList.remove('hidden');
+        backToTopBtn.classList.add('flex');
+      } else {
+        backToTopBtn.classList.add('hidden');
+        backToTopBtn.classList.remove('flex');
+      }
     });
+
+    // ==================== 頁面初始化 ====================
+    initTheme();
+    applyFontSize();
   </script>
 </body>
 </html>
