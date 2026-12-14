@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02班級經營概論｜中等教檢複習互動筆記</title>
+  <!-- 載入 Google Fonts 思源黑體與 Inter，提升跨裝置閱讀清晰度 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- 載入 Tailwind CSS 進行快速響應式排版 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       1. 基礎變數與主題設定 (日間模式 / 夜間模式高對比護眼配色)
+       ========================================================================== */
+    :root {
+      --bg-body: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-header: #ffffff;
+      --bg-table-head: #f1f5f9;
+      --bg-table-stripe: #f8fafc;
+      --bg-callout: #eff6ff;
+      --border-callout: #3b82f6;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --accent-color: #1d4ed8;
+      --accent-hover: #1e40af;
+      --mask-bg: #1e293b;
+      --base-font-size: 18px; /* 預設字體大小 18px */
+    }
+
+    /* 夜間模式變數覆寫 */
+    body.dark-mode {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --bg-header: #1e293b;
+      --bg-table-head: #334155;
+      --bg-table-stripe: #253349;
+      --bg-callout: #172554;
+      --border-callout: #60a5fa;
+      --text-main: #f8fafc;
+      --text-secondary: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border-color: #475569;
+      --accent-color: #60a5fa;
+      --accent-hover: #93c5fd;
+      --mask-bg: #020617;
+    }
+
+    /* 全域字體與背景過渡動畫 */
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-size: var(--base-font-size);
+      line-height: 1.7;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. 導覽列與互動元件樣式
+       ========================================================================== */
+    .sticky-navbar {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .module-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      margin-bottom: 1.75rem;
+      overflow: hidden;
+    }
+
+    .module-header {
+      background-color: var(--bg-table-head);
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* 表格樣式設計 */
+    .study-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.96em;
+    }
+
+    .study-table th {
+      background-color: var(--bg-table-head);
+      color: var(--text-main);
+      font-weight: 700;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .study-table td {
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border-color);
+      vertical-align: top;
+      color: var(--text-secondary);
+    }
+
+    .study-table tbody tr:nth-child(even) {
+      background-color: var(--bg-table-stripe);
+    }
+
+    /* 重點強調與提示框 */
+    .callout-box {
+      background-color: var(--bg-callout);
+      border-left: 4px solid var(--border-callout);
+      padding: 0.85rem 1.1rem;
+      border-radius: 0 8px 8px 0;
+      margin: 0.75rem 0;
+    }
+
+    .exam-tag {
+      display: inline-block;
+      font-size: 0.78em;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      background-color: #dbeafe;
+      color: #1e40af;
+      margin-right: 0.25rem;
+    }
+    body.dark-mode .exam-tag {
+      background-color: #1e3a8a;
+      color: #bfdbfe;
+    }
+
+    /* ==========================================================================
+       3. 背誦遮罩樣式 (.mask)
+       ========================================================================== */
+    .mask {
+      font-weight: 700;
+      color: var(--accent-color);
+      padding: 0 3px;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+    }
+
+    /* 當開啟全域背誦模式時，未單獨揭露的遮罩變成深色色塊 */
+    body.mask-active .mask:not(.revealed) {
+      background-color: var(--mask-bg);
+      color: transparent !important;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: inset 0 0 0 1px var(--border-color);
+    }
+
+    body.mask-active .mask:not(.revealed)::selection {
+      background: transparent;
+      color: transparent;
+    }
+
+    body.mask-active .mask.revealed {
+      background-color: rgba(250, 204, 21, 0.25);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       4. 線上編輯模式樣式 (contenteditable)
+       ========================================================================== */
+    body.edit-mode-active [data-editable="true"] {
+      outline: 2px dashed #f59e0b;
+      outline-offset: 4px;
+      border-radius: 6px;
+      padding: 4px;
+      background-color: rgba(245, 158, 11, 0.05);
+    }
+
+    body.edit-mode-active [data-editable="true"]:focus {
+      outline: 2px solid #d97706;
+      background-color: rgba(245, 158, 11, 0.1);
+    }
+
+    /* ==========================================================================
+       5. 黑白 A4 列印專用樣式 (@media print)
+       ========================================================================== */
+    @media print {
+      /* 隱藏所有非列印介面元素（導覽列、按鈕、狀態提示） */
+      .no-print {
+        display: none !important;
+      }
+
+      /* 強制白底黑字高對比，節省碳粉且清晰易讀 */
+      body, body.dark-mode {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11.5pt !important;
+        line-height: 1.5 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* 強制展開所有收合的模組內容 */
+      .module-content {
+        display: block !important;
+        max-height: none !important;
+      }
+
+      /* 強制解除所有背誦遮罩，確保印出完整文字 */
+      .mask, body.mask-active .mask:not(.revealed) {
+        background-color: transparent !important;
+        color: #000000 !important;
+        font-weight: 700 !important;
+        text-decoration: underline !important;
+        box-shadow: none !important;
+      }
+
+      .module-card {
+        border: 1.5px solid #000000 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        margin-bottom: 14pt !important;
+        border-radius: 4px !important;
+      }
+
+      .module-header {
+        background-color: #e5e7eb !important;
+        color: #000000 !important;
+        border-bottom: 1.5px solid #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /* 表格列印最佳化：避免單一列跨頁從中間腰斬 */
+      .study-table th {
+        background-color: #f3f4f6 !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .study-table td {
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+        background: #ffffff !important;
+      }
+
+      .study-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .callout-box {
+        background-color: #f9fafb !important;
+        border-left: 3px solid #000000 !important;
+        color: #000000 !important;
+        break-inside: avoid;
+      }
+
+      .exam-tag {
+        border: 1px solid #000000 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      /* 清除編輯框線 */
+      [data-editable="true"] {
+        outline: none !important;
+        background: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ==========================================================================
+       頂部固定工具列 (.no-print 列印時自動隱藏)
+       ========================================================================== -->
+  <header class="sticky-navbar sticky top-0 z-50 no-print">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
+      <!-- 第一排：標題與主要功能按鈕 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- 左側：回首頁與標題 -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="goHome()" title="返回首頁或回到頁面頂端"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800 dark:bg-slate-700 dark:text-slate-100 transition">
+            <span>🏠</span>
+            <span>回首頁</span>
+          </button>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">02 班級經營概論</h1>
+            <p id="cloudStatusBadge" class="text-xs text-slate-500 dark:text-slate-400">☁️ 正在連線雲端筆記...</p>
+          </div>
+        </div>
+
+        <!-- 右側：功能控制群組 -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <!-- 背誦遮罩開關 -->
+          <button id="btnToggleMask" onclick="toggleMaskMode()"
+            class="px-3 py-2 rounded-lg text-sm font-semibold border border-blue-600 text-blue-700 bg-blue-50 hover:bg-blue-100 transition">
+            🙈 背誦遮罩：關
+          </button>
+
+          <!-- 字體大小調整按鈕群組 -->
+          <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden bg-white dark:bg-slate-800" role="group" aria-label="字體大小調整">
+            <button onclick="setFontSize(16, this)" class="font-btn px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 border-r border-slate-300">小</button>
+            <button onclick="setFontSize(18, this)" class="font-btn px-2.5 py-1.5 text-xs sm:text-sm font-bold bg-blue-600 text-white border-r border-slate-300">中</button>
+            <button onclick="setFontSize(21, this)" class="font-btn px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 border-r border-slate-300">大</button>
+            <button onclick="setFontSize(24, this)" class="font-btn px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100">特大</button>
+          </div>
+
+          <!-- 夜間模式切換 -->
+          <button id="btnDarkMode" onclick="toggleDarkMode()"
+            class="px-3 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+            🌙 夜間模式
+          </button>
+
+          <!-- 編輯筆記切換 -->
+          <button id="btnEditMode" onclick="toggleEditMode()"
+            class="px-3 py-2 rounded-lg text-sm font-semibold border border-amber-500 bg-amber-50 hover:bg-amber-100 text-amber-800 transition">
+            ✏️ 編輯筆記
+          </button>
+
+          <!-- 列印筆記 -->
+          <button onclick="printNotes()"
+            class="px-3 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+            🖨️ 列印筆記
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二排：編輯模式專屬雲端操作列（預設隱藏，開啟編輯模式時顯示） -->
+      <div id="editToolbar" class="hidden mt-2.5 pt-2.5 border-t border-amber-300 flex flex-wrap items-center justify-between gap-2 bg-amber-50/90 dark:bg-slate-800 px-3 py-2 rounded-lg">
+        <span class="text-xs sm:text-sm font-medium text-amber-900 dark:text-amber-300">
+          💡 編輯模式已開啟：點擊下方任何文字或表格即可直接修改、補充筆記。
+        </span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="addCustomNoteBlock()"
+            class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+            ➕ 新增個人補充區
+          </button>
+          <button onclick="saveNotesToCloud()"
+            class="px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white shadow transition">
+            ☁️ 儲存並更新至雲端
+          </button>
+          <button onclick="confirmResetNotes()"
+            class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 transition">
+            ↺ 還原為原始預設筆記
+          </button>
+        </div>
+      </div>
+
+      <!-- 第三排：五大模組快速跳轉錨點導覽與展開/收合控制 -->
+      <nav class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-bold text-slate-500 mr-1">快速跳轉：</span>
+          <a href="#module-1" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-medium transition">一、行為與管理</a>
+          <a href="#module-2" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-medium transition">二、動機與自律</a>
+          <a href="#module-3" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-medium transition">三、溝通與動力</a>
+          <a href="#module-4" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-medium transition">四、效應與法規</a>
+          <a href="#module-5" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-800 font-medium transition">五、申論模板</a>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleAllModules(true)" class="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-100 text-slate-600 font-medium">全部展開</button>
+          <button onclick="toggleAllModules(false)" class="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-100 text-slate-600 font-medium">全部收合</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 自訂非阻塞式訊息提示框（取代 alert / confirm） -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+  <!-- 自訂確認對話框 Modal（用於還原預設筆記確認） -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white dark:bg-slate-800 rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">確認還原為原始預設筆記？</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">
+        此操作將會清除您先前在網頁上修改的內容，並將雲端同步還原為初始的《02班級經營概論》完整筆記。
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-200 hover:bg-slate-300 text-slate-800">取消</button>
+        <button onclick="executeResetNotes()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">確定還原</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       主內容區：五大模組完整筆記（#notesContainer 供雲端同步讀寫）
+       ========================================================================== -->
+  <main id="notesContainer" class="max-w-6xl mx-auto px-3 sm:px-6 py-6">
+
+    <!-- 列印專用頁首標題（平時隱藏，列印時顯示） -->
+    <div class="hidden print:block mb-4 pb-2 border-b-2 border-black">
+      <h1 class="text-xl font-bold">02 班級經營概論｜中等教檢重點完整複習筆記</h1>
+      <p class="text-xs">涵蓋：行為控制與教學管理、動機與自律取向、溝通與團體動力、心理效應與管教法規、歷屆申論綜合題模板</p>
+    </div>
+
+    <!-- ========================================================================
+         模組一：行為控制與教學管理取向（高頻必考）
+         ======================================================================== -->
+    <section id="module-1" class="module-card scroll-mt-36">
+      <div class="module-header px-5 py-3.5 flex items-center justify-between" onclick="toggleModule('mod1-body', this)">
+        <h2 class="text-lg sm:text-xl font-bold">一、行為控制與教學管理取向（高頻必考）</h2>
+        <span class="toggle-icon text-sm font-bold no-print">▼ 收合</span>
+      </div>
+      <div id="mod1-body" class="module-content p-4 sm:p-5 overflow-x-auto" data-editable="true">
+        <table class="study-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">理論（代表學者）</th>
+              <th style="width: 76%;">理論重點（教檢常考關鍵字與歷屆案例）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 1. 庫寧 -->
+            <tr>
+              <td>
+                <strong>教學管理理論</strong><br>
+                <span class="mask">庫寧 (J. Kounin)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li><strong><span class="mask">全面掌控 (With-it-ness)</span></strong>：俗稱「背後長眼睛」，能即時察覺任何角落的行為並精準制止。</li>
+                  <li><strong><span class="mask">同時處理 (Overlapping)</span></strong>：一心多用，能同時處理兩件以上事務（如邊講課邊走到分心學生旁收走紙條）。</li>
+                  <li><strong><span class="mask">漣漪效應 (Ripple effect)</span></strong>：賞罰一人會影響全班；若教師情緒失控怒罵，會引發負面漣漪使全班反感。<br>
+                    <span class="exam-tag">考點實例</span> 斥責校外教學私自離隊學生，全班心生警惕不再遲到（考<span class="mask">漣漪效應</span>）。
+                  </li>
+                  <li><strong><span class="mask">團體警覺 (Group alerting)</span></strong>：透過點名提問維持全班專注與參與。將分心學生名字融入教學舉例中發揮警示效果（低調管理技巧）。</li>
+                  <li><strong>進度管理</strong>：保持活動轉換順暢，避免<span class="mask">急動 (Jerkiness)</span>，包含<span class="mask">截斷 (truncation</span>，未完成就跳下一個且不再回來）、<span class="mask">插入 (thrust)</span>、<span class="mask">晃盪 (dangle)</span>、<span class="mask">搖擺不定 (flip-flop)</span>。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 2. 史金納 -->
+            <tr>
+              <td>
+                <strong>行為學派 / 行為改變技術</strong><br>
+                <span class="mask">史金納 (B. F. Skinner)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>透過<span class="mask">操作制約</span>（正增強、負增強、消弱、隔離法、代幣制、行為塑造）改變外顯行為。<strong>高度教師控制取向</strong>與史金納行為塑造相關。</li>
+                  <li><span class="exam-tag">考點實例</span> 刻意不理會愛插話的小平，初期更頻繁大聲且可能故態復萌（考<span class="mask">消弱激增／消弱爆發</span>、<span class="mask">自發恢復</span>）。</li>
+                  <li><span class="exam-tag">考點實例</span> 指派愛搗蛋學生當風紀股長（考<span class="mask">增強相對立原則</span>）。</li>
+                  <li><span class="exam-tag">考點實例</span> 上課打嗝獲笑聲與關注（考<span class="mask">正增強</span>、<span class="mask">消弱爆發</span>與 <span class="mask">DRI 區別性增強不相容行為</span>）。</li>
+                  <li><span class="exam-tag">考點實例</span> 集滿笑臉章換榮譽卡再換獎品（考<span class="mask">代幣制</span>與<span class="mask">延宕滿足</span>）。</li>
+                  <li><strong><span class="mask">普墨克原則（老祖母規則）</span></strong>：以「高頻率喜愛行為」（如玩遊戲、提早下課）增強「低頻率行為」（如寫作業）。</li>
+                  <li><strong><span class="mask">負增強</span></strong>：移除嫌惡刺激以增加好行為（如生字寫漂亮，下次作業減半）。</li>
+                  <li><strong><span class="mask">反應代價（虧損法）</span></strong>：違規時扣除已獲得的增強物。</li>
+                  <li><strong><span class="mask">過度矯正</span></strong>：除了恢復原狀，還須做額外彌補（如弄髒自己座位，除了清乾淨還得打掃全班）。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 3. 肯特夫婦 -->
+            <tr>
+              <td>
+                <strong>果斷紀律模式</strong><br>
+                <span class="mask">肯特夫婦 (L. &amp; M. Canter)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li><strong>核心主張</strong>：「<span class="mask">教師有權教導，學生有權學習</span>」，強調明確規則與一致性的獎懲執行。</li>
+                  <li><strong>三種教師類型</strong>：優柔寡斷型、怒氣衝天型、<span class="mask">果斷反應型</span>（理想，堅定且無敵意）。</li>
+                  <li><strong>果斷常規訓練五步驟</strong>：<span class="mask">移除障礙 → 練習可行反應 → 學習設限 → 追究限制 → 建立果斷制度</span>。</li>
+                  <li><strong>常用技巧</strong>：<span class="mask">紀律階層</span>（由輕到重層次化處置）、<span class="mask">破唱片法</span>（不斷重複堅定要求，不與學生爭辯）、<span class="mask">Canter 式我-訊息</span>（須包含教師期許）。<br>
+                    <span class="exam-tag">考點實例</span> 面對走廊奔跑且不斷辯駁的學生，老師重複堅定提問「你在走廊奔跑，有沒有違規？」（考<span class="mask">破唱片法</span>）。
+                  </li>
+                  <li><strong>果斷紀律模式 5 項步驟與具體作法</strong>：
+                    <ol class="list-decimal pl-5 mt-1 space-y-1">
+                      <li><strong>步驟一：決定教師期盼的學生行為（訂定班規）</strong>：教師應明確、具體地訂出課堂中期待學生遵守的行為規範（如：發言前先舉手、不插嘴抬槓），讓學生清楚知道教師的底線與要求。</li>
+                      <li><strong>步驟二：決定正向的結果（給予獎勵）</strong>：當學生表現出符合期待的良好行為時，教師應給予具體的正向增強（如：口頭稱讚、發放代幣、榮譽卡），以鼓勵班級維持正向氛圍。</li>
+                      <li><strong>步驟三：決定負向的結果（實施邏輯後果 / 處罰）</strong>：訂定學生違反班規時必須承擔的「階層式」罰則（如：第一次口頭警告，第二次罰站，第三次通知家長）。教師執行時必須不帶情緒起伏、態度果決（可搭配「<span class="mask">破唱片法</span>」不斷重複指令）。</li>
+                      <li><strong>步驟四：舉辦班會與親師生溝通紀律計畫</strong>：透過班會向全班明確宣布此套「班規與賞罰機制」，並發放通知單讓家長知悉且簽名同意，確保所有人對規範有共同的認知。</li>
+                      <li><strong>步驟五：爭取家長與行政人員的支援</strong>。</li>
+                    </ol>
+                  </li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 4. 瓊斯 -->
+            <tr>
+              <td>
+                <strong>正向班級紀律</strong><br>
+                <span class="mask">瓊斯 (F. H. Jones)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>認為班級經營是「<span class="mask">積極性與經濟性</span>」的做法，主張<strong>紀律優先於教學</strong>。</li>
+                  <li><strong><span class="mask">夾心蛋糕取向</span>四技巧</strong>：
+                    1. <span class="mask">有效班級結構</span>（軟硬體、多走道模式與帶動群眾）；
+                    2. <span class="mask">設定限制</span>（<strong><span class="mask">肢體語言佔 90%</span></strong>，含眼神、身體接近、姿勢、表情、手勢）；
+                    3. <span class="mask">責任訓練</span>（運用普墨克原則與 <span class="mask">PAT 喜愛活動時間</span>）；
+                    4. <span class="mask">支持系統</span>（無反抗者的負向制裁）。
+                  </li>
+                  <li><strong>三類學生</strong>：<span class="mask">自行啟動者、保守中庸者、急需協助者</span>。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 5. COMP -->
+            <tr>
+              <td>
+                <strong>班級組織與經營方案 (COMP)</strong><br>
+                <span class="mask">艾維森 (Evertson) &amp; 艾默 (Emmer)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>繼承 Kounin 的研究，重視開學初期的組織計畫，將規則與程序「<span class="mask">當成學科來教導</span>」。</li>
+                  <li><strong>空間組織三原則</strong>：<span class="mask">能見度、可接近性、避免分心</span>。</li>
+                  <li><strong>三種處置方式</strong>：正向處置（獎勵）、負向處置（懲罰）、<span class="mask">矯正式處置</span>（教檢常考：要求經常違規的學生<span class="mask">自我紀錄 / 自我教導</span>行為表現）。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 6. 神奇 1-2-3 理論 -->
+            <tr>
+              <td>
+                <strong>神奇 1-2-3 理論</strong><br>
+                <span class="mask">費蘭 (T. W. Phelan)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>適用於兒童與 <span class="mask">ADHD 學生</span>，包含三步驟：<span class="mask">停止負向行為、啟動正向行為、強化師生關係</span>。</li>
+                  <li>避免落入「說教→吼叫」的惡性循環，強調「<span class="mask">生氣時沉默，快樂時表現</span>」。</li>
+                  <li><strong>＊ADHD 的四大特徵</strong>：①注意力不集中；②過動或坐立難安；③衝動行為、干擾他人；④組織能力不佳、丟三忘四。</li>
+                  <li><strong>＊ADHD 上課干擾行為的兩項行為學派輔導方法</strong>：①<span class="mask">正增強：代幣</span>；②<span class="mask">反應代價：扣除代幣</span>。</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         模組二：動機、心理需求與自律取向（情境與申論必考）
+         ======================================================================== -->
+    <section id="module-2" class="module-card scroll-mt-36">
+      <div class="module-header px-5 py-3.5 flex items-center justify-between" onclick="toggleModule('mod2-body', this)">
+        <h2 class="text-lg sm:text-xl font-bold">二、動機、心理需求與自律取向（情境與申論必考）</h2>
+        <span class="toggle-icon text-sm font-bold no-print">▼ 收合</span>
+      </div>
+      <div id="mod2-body" class="module-content p-4 sm:p-5 overflow-x-auto" data-editable="true">
+        <table class="study-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">理論（代表學者）</th>
+              <th style="width: 76%;">理論重點（教檢常考關鍵字與歷屆案例）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 1. 德瑞克斯 -->
+            <tr>
+              <td>
+                <strong>目標導向理論</strong><br>
+                <span class="mask">德瑞克斯 (R. Dreikurs)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>承襲<span class="mask">阿德勒學派</span>，認為學生行為旨在追求<span class="mask">歸屬感與社會肯定</span>。</li>
+                  <li><strong><span class="mask">自然後果與邏輯後果</span></strong>：取代傳統懲罰；邏輯後果須與違規行為有因果關聯（如打翻湯擦地板、塗鴉課桌須清洗）。</li>
+                  <li><strong><span class="mask">以鼓勵取代稱讚</span></strong>：稱讚針對「成果」（條件式接納），鼓勵針對「努力過程」。</li>
+                  <li><strong>四大錯誤目標與教師因應措施（教檢申論必考）</strong>：
+                    <ol class="list-decimal pl-5 mt-1 space-y-1">
+                      <li><strong><span class="mask">獲得注意</span></strong>：採「<span class="mask">計畫性忽略</span>」不當行為，並在學生展現正向行為時立即給予關注與稱讚。</li>
+                      <li><strong><span class="mask">爭取權力</span></strong>：避免正面權力衝突，提供有限度的「<span class="mask">正向選擇權</span>」讓學生自主決定，滿足控制感。</li>
+                      <li><strong><span class="mask">尋求報復</span></strong>：教師保持冷靜、不以牙還牙，先<span class="mask">同理其受傷情緒並表達善意</span>，逐步修復信任關係。</li>
+                      <li><strong><span class="mask">顯現無能（自暴自棄 / 顯現不足避免失敗）</span></strong>：將任務<span class="mask">拆解為小步驟</span>，依起點行為安排具成功機會的活動，累積成功經驗與自我效能。</li>
+                    </ol>
+                  </li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 2. 阿爾伯特 -->
+            <tr>
+              <td>
+                <strong>合作管理理論</strong><br>
+                <span class="mask">阿爾伯特 (L. Albert)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>承襲 Dreikurs，將第四個錯誤目標改為「<span class="mask">避免失敗</span>」。</li>
+                  <li><strong>三種經營風格</strong>：<span class="mask">不插手（放任）、動手做（威權）、手牽手（民主合作，最理想）</span>。</li>
+                  <li><strong><span class="mask">3C 鼓勵策略</span>（建立自尊與歸屬感）</strong>：<span class="mask">有能力 (Capable)、與人連結 (Connecting)、有貢獻 (Contributing)</span>。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 3. 正向常規理論 -->
+            <tr>
+              <td>
+                <strong>正向常規理論</strong><br>
+                <span class="mask">尼爾森 (Nelsen)、洛特 (Lott) &amp; 葛倫 (Glenn)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>承襲 Dreikurs，主張「<span class="mask">溫和且堅定</span>」，以非懲罰式的<span class="mask">解決方案 (Solutions)</span> 取代懲罰與邏輯後果。</li>
+                  <li><strong>不當懲罰的 <span class="mask">4R</span></strong>：<span class="mask">怨恨 (Resentment)、報復 (Revenge)、反抗 (Rebellion)、退卻 (Retreat)</span>；<strong>有效邏輯後果 <span class="mask">5R</span></strong>：<span class="mask">相關、合理、受尊重、確實執行、公開周知</span>。</li>
+                  <li><strong>避開五大溝通障礙物</strong>：假設、解救、指示、期望、成人中心；改用<span class="mask">建立物</span>（查證、探索、邀請、尊重等）。</li>
+                  <li>重視班會功能，培養「<span class="mask">重要七件事</span>」（三項賦能自我認知＋四項關鍵技能）。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 4. 現實治療與選擇理論 -->
+            <tr>
+              <td>
+                <strong>現實治療與選擇理論</strong><br>
+                <span class="mask">葛拉瑟 (W. Glasser)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>行為由內在動機驅動，為滿足<strong>五大基本需求</strong>：<span class="mask">生存、隸屬、自由、權力、玩樂</span>。</li>
+                  <li><strong>教師風格</strong>：提倡<span class="mask">領導式教師</span>（取代老闆式教師）。</li>
+                  <li><strong>現實治療八步驟</strong>：<span class="mask">確認參與 → 辨認問題行為（問「你現在正在做什麼？」而非「為什麼」）→ 價值判斷 → 計畫新行為 → 取得承諾 → 不接受藉口 → 不懲罰 → 不放棄</span>。</li>
+                  <li><strong>班會</strong>：認為 95% 紀律問題源於學生想讓人聽心聲；分三類（<span class="mask">社交問題、開放性、診斷教學效果</span>）。</li>
+                  <li><span class="exam-tag">考點實例</span> 引導學生反思行為影響與後果，討論如何做出正確且負責的選擇（考 <span class="mask">3R 理念：責任、現實、對錯</span>）。</li>
+                  <li><span class="exam-tag">考點實例</span> 請學生想像安心自在的圖像以釐清需求（考<span class="mask">優質世界／獨特世界</span>）。</li>
+                  <li>現實治療聚焦當下、強調個人責任、拒絕移情；不重視個體症狀。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 5. 尊嚴管理理論 -->
+            <tr>
+              <td>
+                <strong>尊嚴管理理論</strong><br>
+                <span class="mask">葛溫 (Curwin) &amp; 曼德勒 (Mendler)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>主張所有人都應被有尊嚴對待，沒有一體適用的方案，<strong>反對零容忍政策</strong>，主張 "<span class="mask">as tough as necessary</span>"（視需要而定）。</li>
+                  <li><strong><span class="mask">80-15-5（或 70-20-10）規則</span></strong>：80% 守規矩、15% 偶爾違規、5% 時常破壞班規。</li>
+                  <li><strong>三層面管理</strong>：<span class="mask">預防</span>（建立社會契約與處置範圍）、<span class="mask">行動</span>（迅速制止）、<span class="mask">解決</span>（與嚴重違規者訂定個別契約）。</li>
+                  <li><strong><span class="mask">PEP 技巧</span></strong>：<span class="mask">靠近 (Proximity)、眼神接觸 (Eye contact)、私下糾正 (Private)</span>（保護自尊，與漣漪效應不同）。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 6. 內在紀律理論 -->
+            <tr>
+              <td>
+                <strong>內在紀律理論</strong><br>
+                <span class="mask">柯拉羅梭 (B. Coloroso)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li><strong>名言</strong>：教導學生「<span class="mask">如何思考，而非思考什麼</span>」(how to think, not what to think)。</li>
+                  <li><strong>三種教師 / 班級類型</strong>：<span class="mask">水母型（無結構）、磚牆型（嚴苛不妥協）、骨幹型（一致但有彈性，最理想）</span>。</li>
+                  <li>傳達 <span class="mask">6 項關鍵人生訊息</span>、<span class="mask">4 步驟紀律訓練</span>，自然與合理後果須符合 <span class="mask">RSVP 原則</span>。</li>
+                  <li><strong><span class="mask">3R 和解式正義</span></strong>：<span class="mask">還原 / 賠償 (Restitution)、解決方法 (Resolution)、和解 (Reconciliation)</span>。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 7. 無壓力紀律理論 -->
+            <tr>
+              <td>
+                <strong>無壓力紀律理論</strong><br>
+                <span class="mask">馬歇爾 (M. Marshall)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>Glasser 理論的現代版，強調三大原則：<span class="mask">正向、引導式選擇、反省</span>，將不當行為視為教學時機。</li>
+                  <li><strong><span class="mask">ABCD 社會發展階層</span></strong>：<span class="mask">A 混亂、B 霸凌/打擾</span>（不可接受，外在動機）；<span class="mask">C 合作/順從</span>（可接受，外在動機）；<span class="mask">D 民主</span>（最被期待，內在動機與自我責任感）。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 8. 超越班級經營理論 -->
+            <tr>
+              <td>
+                <strong>超越班級經營理論</strong><br>
+                <span class="mask">孔恩 (A. Kohn)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>Ginott 理論的現代版，<strong>強烈反對所有外在獎懲、稱讚與邏輯後果</strong>（批為控制工具，甚至批 PBS 為 Skinner 的老酒裝新瓶）。</li>
+                  <li>主張建立班級社群，滿足人類<strong>三項共同需求</strong>：<span class="mask">自主決定、關聯歸屬、成功勝任</span>。</li>
+                  <li>重視<strong>班會四大功用</strong>：<span class="mask">分享、決定、計畫、反思</span>。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 9. 司法慎思紀律理論 -->
+            <tr>
+              <td>
+                <strong>司法慎思紀律理論</strong><br>
+                <span class="mask">蓋德寇 (F. Gathercoal)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>以憲法《權利法案》為基礎，強調<span class="mask">自由、平等、正義</span>三大原則，而非死背所有班規。</li>
+                  <li><strong>學校僅能基於四個不可抗拒的國家利益限制學生權利</strong>：①<span class="mask">避免財產損害</span>；②<span class="mask">避免危害健康安全</span>；③<span class="mask">確保合法教育目的</span>；④<span class="mask">避免嚴重中斷教育過程</span>。</li>
+                  <li><strong>實施民主式班會</strong>：只討論議題、不提及個人姓名、不強迫參與、維持班會紀錄。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 10. 正向行為支持 (PBS) -->
+            <tr>
+              <td>
+                <strong>正向行為支持 (PBS)</strong><br>
+                <span class="mask">跨學者應用</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>強調預防重於治療，營造可預測、一致、正向、安全的校園。</li>
+                  <li><strong>三級預防模式</strong>：<span class="mask">初級預防（全校約 80%）、次級預防（高風險約 15%）、三級個別化介入（嚴重行為約 5%）</span>。</li>
+                  <li>運用<span class="mask">功能性行為分析 (FBA)</span> 與 <span class="mask">ABC 模式（前事-行為-後果）</span>，核心精髓是教導具相同功能的「<span class="mask">替代行為</span>」。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 11. 解決衝突與同儕調解 -->
+            <tr>
+              <td>
+                <strong>解決衝突與同儕調解</strong><br>
+                <span class="mask">跨學者應用</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>採「<span class="mask">原則性回應</span>」取代溫和退讓或強勢壓制，追求雙贏，於教室設立<span class="mask">和平角落 / 協商中心</span>。</li>
+                  <li><strong>三種基本模式</strong>：<span class="mask">調解（第三方介入）、協商（雙方處理）、有共識的決定（全班參與）</span>；以及解決衝突六步驟。</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         模組三：溝通與團體動力取向
+         ======================================================================== -->
+    <section id="module-3" class="module-card scroll-mt-36">
+      <div class="module-header px-5 py-3.5 flex items-center justify-between" onclick="toggleModule('mod3-body', this)">
+        <h2 class="text-lg sm:text-xl font-bold">三、溝通與團體動力取向</h2>
+        <span class="toggle-icon text-sm font-bold no-print">▼ 收合</span>
+      </div>
+      <div id="mod3-body" class="module-content p-4 sm:p-5 overflow-x-auto" data-editable="true">
+        <table class="study-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">理論（代表學者）</th>
+              <th style="width: 76%;">理論重點（教檢常考關鍵字與歷屆案例）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 1. 和諧溝通理論 -->
+            <tr>
+              <td>
+                <strong>和諧溝通理論</strong><br>
+                <span class="mask">金納 / 基諾 (H. Ginott)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>主張使用<span class="mask">描述性語言</span>（針對具體行為與情境），避免評價性語言與人格攻擊。</li>
+                  <li><strong><span class="mask">鑑賞式（欣賞式）稱讚</span></strong>：稱讚學生的努力、過程與具體行為（如「我很敬佩你每天照顧蔬菜」），避免稱讚人格特質（如「你是天生的好手」、「你真聰明」）。</li>
+                  <li>教師可適當表達生氣，並以非批判訊息接納學生的感受。</li>
+                  <li><span class="exam-tag">考點實例</span> 稱讚「演講很流暢，一定非常用心準備」符合<span class="mask">鑑賞式稱讚</span>。</li>
+                  <li><span class="exam-tag">考點實例</span> 稱讚「細心檢查、認真練習、耐心解決問題」為鑑賞式；「天生的好手」為錯誤誘答。</li>
+                  <li><span class="exam-tag">考點實例</span> 肯定「用心讀完整本書、努力完成報告」，而非「你真厲害、好榜樣」。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 2. 教師效能訓練 (TET) -->
+            <tr>
+              <td>
+                <strong>教師效能訓練 (TET)</strong><br>
+                <span class="mask">高登 (T. Gordon)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>區分「<span class="mask">問題歸屬</span>」，透過<span class="mask">積極聆聽</span>協助學生解決問題。</li>
+                  <li><strong><span class="mask">我-訊息 (I-message)</span> 標準三要素</strong>：<span class="mask">具體行為描述 ＋ 對老師的影響 ＋ 老師的感覺</span>（例：「你大聲講話，影響我上課，令我感到苦惱」），取代引發防衛心的「你-訊息」。</li>
+                  <li><span class="exam-tag">108-2 課程 Q25</span> 針對大華上課愛講話，適切句型為「<span class="mask">你大聲講話，影響我上課，令我感到苦惱</span>」。</li>
+                  <li><span class="exam-tag">104 課程 Q28</span> 針對缺交作業，適切句型為「<span class="mask">我無法了解你缺交作業的原因，我很擔心你的成績會退步</span>」。</li>
+                  <li><span class="exam-tag">104 原理 問答 Q1</span> 面對上課丟紙飛機學生，課後運用我-訊息三要素溝通。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 3. 團體動力模式 -->
+            <tr>
+              <td>
+                <strong>團體動力模式</strong><br>
+                <span class="mask">雷德爾 &amp; 華登堡 (Redl &amp; Wattenberg)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>最早將維持秩序與情緒發展技術系統化提供給教師。</li>
+                  <li>透過了解教室團體生活與社會力量，運用「<span class="mask">影響技術、支持自我控制、情境協助、評估現狀、快樂－痛苦原則</span>」引導學生行為。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 4. 溝通分析 (TA) -->
+            <tr>
+              <td>
+                <strong>溝通分析 (TA)</strong><br>
+                <span class="mask">伯恩 &amp; 哈里斯 (Berne &amp; Harris)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>協助學生辨識<strong>三種自我狀態</strong>（<span class="mask">父母、成人、兒童</span>）與四種生活位置（追求 <span class="mask">I'm OK - You're OK</span>）。</li>
+                  <li>引導學生站在「<span class="mask">成人自我</span>」的位置進行理性判斷與自我控制，並透過角色扮演減少破壞行為。</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         模組四：教檢常考心理效應、實務原則與管教法規
+         ======================================================================== -->
+    <section id="module-4" class="module-card scroll-mt-36">
+      <div class="module-header px-5 py-3.5 flex items-center justify-between" onclick="toggleModule('mod4-body', this)">
+        <h2 class="text-lg sm:text-xl font-bold">四、教檢常考心理效應、實務原則與管教法規</h2>
+        <span class="toggle-icon text-sm font-bold no-print">▼ 收合</span>
+      </div>
+      <div id="mod4-body" class="module-content p-4 sm:p-5 space-y-5 overflow-x-auto" data-editable="true">
+        
+        <!-- 4-1 心理效應與實務原則表 -->
+        <table class="study-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">理論 / 概念</th>
+              <th style="width: 76%;">理論重點（教檢常考關鍵字與歷屆題號）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 1. 環境與社會心理效應 -->
+            <tr>
+              <td><strong>環境與社會心理效應</strong></td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li><strong><span class="mask">破窗理論 (Wilson &amp; Kelling)</span></strong>：小破壞不及時處理會加速惡化；為「<span class="mask">校園霸凌零容忍政策</span>」的理論基礎。</li>
+                  <li><strong><span class="mask">月暈效應 (Halo effect)</span></strong>：以偏概全、印象擴大（如印象好就給高分、數學不好就推論理化不好）。</li>
+                  <li><strong><span class="mask">比馬龍效應 (Pygmalion effect)</span></strong>：教師正向期待引發的「<span class="mask">自我應驗預言</span>」。</li>
+                  <li><strong><span class="mask">路西法效應 (Zimbardo)</span></strong>：史丹佛監獄實驗，環境與角色力量使平凡好人變惡。</li>
+                  <li><strong><span class="mask">霍桑效應</span></strong>：因意識到被觀察、被注意而提升表現。</li>
+                  <li><strong><span class="mask">強亨利效應</span></strong>：對照組不願輸給實驗組而刻意努力表現。</li>
+                  <li><strong><span class="mask">蝴蝶效應</span></strong>：混沌理論觀點，微小事件引發巨大連鎖反應。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 2. 班規訂定原則 -->
+            <tr>
+              <td>
+                <strong>班規訂定原則</strong><br>
+                <span class="mask">柏登 (Burden) / 瓊斯 (Jones)</span>
+              </td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li><strong>理想實施程序</strong>：<span class="mask">討論班規 → 訂定班規 → 實作演練 → 實踐回饋</span>。</li>
+                  <li><strong>制定原則</strong>：<span class="mask">師生共同制定</span>、採用<span class="mask">正面措詞</span>、條目少而精（<span class="mask">4–6 條</span>）、內容簡潔且可觀察、與校規一致。</li>
+                  <li><strong>類型區分 (Jones)</strong>：<span class="mask">一般性班規</span>（抽象價值觀，如推己及人）vs. <span class="mask">特定性班規</span>（具體人事時地物程序，如走廊勿奔跑）。</li>
+                  <li><span class="exam-tag">109 課程 Q14</span> 班規涵蓋日常行為但條目不宜過多（<span class="mask">5–7 條</span>為佳）、用詞正式、避免重複。</li>
+                  <li><span class="exam-tag">104 課程 Q18</span> 班級經營決定應由<span class="mask">師生共同參與</span>。</li>
+                  <li><span class="exam-tag">104 問答 Q3</span> 影響班級行為因素分類為「<span class="mask">學生、教師、社會心理、物理文化</span>」四大面向。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 3. 座位安排與教室佈置 -->
+            <tr>
+              <td><strong>座位安排與教室佈置</strong></td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li><strong><span class="mask">Burden 五原則</span></strong>：<span class="mask">動線暢通、配合教學目標、教師看得到每位學生、學生看得到教材、易用器材</span>。</li>
+                  <li><strong>座位型態</strong>：<span class="mask">馬蹄型</span>最利於講述與學生討論互動。</li>
+                  <li><strong><span class="mask">社會計量法</span></strong>：繪製社會關係圖；由<span class="mask">獲選最少者優先與其第一志願相鄰</span>、互選者相鄰、拆開小團體。</li>
+                  <li><strong>教室佈置</strong>：依教學內涵適時更換、展示學生作品、符合班級特色，<span class="mask">避免擺放宗教圖騰</span>。</li>
+                  <li><span class="exam-tag">104 課程 Q19</span> 運用社會計量法安排座位時，優先考量學生的「<span class="mask">同儕喜好</span>」。</li>
+                  <li><span class="exam-tag">104 課程 Q4</span> <span class="mask">ㄇ字型座位</span>搭配異質分組討論與學習共同體理念。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 4. 教師輔導與管教法規 -->
+            <tr>
+              <td><strong>教師輔導與管教法規</strong></td>
+              <td>
+                <ul class="list-disc pl-5 space-y-1.5">
+                  <li>須符合<span class="mask">比例原則</span>與<span class="mask">平等原則</span>，明確區分合法管教與違法體罰。</li>
+                  <li><strong>合法管教</strong>：<span class="mask">站立反省（每次不超過一堂課）</span>、暫時保管物品、要求道歉或寫自省書。</li>
+                  <li><strong>違法禁止</strong>：<span class="mask">體罰（如開合跳）、全班連坐罰、因服裝儀容記過</span>。</li>
+                  <li><span class="exam-tag">法規彙編 Q256</span> 嚴重偏差行為須於<span class="mask">行為當日經其他教師同意暫時轉送他班</span>；「隔天未經同意轉送」為錯誤陷阱。</li>
+                  <li><span class="exam-tag">近年 問答 Q1</span> 依《學校訂定教師輔導與管教學生辦法注意事項》，除正向管教外列舉五項一般管教措施。</li>
+                  <li><span class="exam-tag">105 課程 Q23</span> 班規明訂「<span class="mask">罰款 100 元</span>」即便經班會與家長會同意<span class="mask">仍屬違法</span>。</li>
+                </ul>
+              </td>
+            </tr>
+
+            <!-- 5. 有效的班級經營四大因素 -->
+            <tr>
+              <td><strong>有效的班級經營（四大因素）</strong></td>
+              <td>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div class="p-2.5 rounded border border-slate-300 dark:border-slate-600">
+                    <strong>1. 學生個人因素：</strong><span class="mask">尋求注意、爭取權力、尋求報復、習得無助</span>
+                  </div>
+                  <div class="p-2.5 rounded border border-slate-300 dark:border-slate-600">
+                    <strong>2. 教師與教學因素：</strong><span class="mask">教師領導風格、教學設計與策略</span>
+                  </div>
+                  <div class="p-2.5 rounded border border-slate-300 dark:border-slate-600">
+                    <strong>3. 班級社會與心理環境因素：</strong><span class="mask">班級規範與常規、同儕關係與班級氣氛</span>
+                  </div>
+                  <div class="p-2.5 rounded border border-slate-300 dark:border-slate-600">
+                    <strong>4. 物理與社會文化環境：</strong><span class="mask">物理環境、家庭與社會背景</span>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 4-2 引導學生學習五大策略（三欄式口訣記憶表格） -->
+        <div>
+          <h3 class="text-base sm:text-lg font-bold mb-2">📌 應採取哪些班級經營策略來引導學生學習（五大策略與口訣）</h3>
+          <table class="study-table">
+            <thead>
+              <tr>
+                <th style="width: 22%;">策略</th>
+                <th style="width: 30%;">核心關鍵字</th>
+                <th style="width: 48%;">一句話口訣記憶</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. <span class="mask">行為塑造</span></strong></td>
+                <td><span class="mask">普氏原則（老奶奶原則）</span></td>
+                <td>先寫完作業（低頻），才能看漫畫（高頻獎勵）。</td>
+              </tr>
+              <tr>
+                <td><strong>2. <span class="mask">常規建立</span></strong></td>
+                <td><span class="mask">民主參與、自我管理</span></td>
+                <td>師生一起訂規則（上課不看、下課看），學會自律。</td>
+              </tr>
+              <tr>
+                <td><strong>3. <span class="mask">教材轉化</span></strong></td>
+                <td><span class="mask">寓教於樂、教育資源</span></td>
+                <td>挑知識性漫畫進教室，把消遣變學習。</td>
+              </tr>
+              <tr>
+                <td><strong>4. <span class="mask">同儕激勵</span></strong></td>
+                <td><span class="mask">團體增強、進步分數</span></td>
+                <td>小組拼進步拿集體閱讀獎勵，同儕互相拉拔。</td>
+              </tr>
+              <tr>
+                <td><strong>5. <span class="mask">家校連結</span></strong></td>
+                <td><span class="mask">親師合作、步調一致</span></td>
+                <td>邀家長在家同步執行相同規範，前後一致最有效。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         模組五：歷屆中等教檢非選擇題（申論／綜合題）答題關鍵與實戰模板
+         ======================================================================== -->
+    <section id="module-5" class="module-card scroll-mt-36">
+      <div class="module-header px-5 py-3.5 flex items-center justify-between" onclick="toggleModule('mod5-body', this)">
+        <h2 class="text-lg sm:text-xl font-bold">五、歷屆中等教檢非選擇題（申論／綜合題）答題關鍵與實戰模板</h2>
+        <span class="toggle-icon text-sm font-bold no-print">▼ 收合</span>
+      </div>
+      <div id="mod5-body" class="module-content p-4 sm:p-5 space-y-6" data-editable="true">
+
+        <!-- 5-1 情境危機處理五步驟實戰範本 -->
+        <div>
+          <h3 class="text-base sm:text-lg font-bold mb-2">【實戰申論範本】體育課學生（阿強）不肯回教室且惡言相向之五項處理步驟</h3>
+          <div class="callout-box space-y-2.5">
+            <p>若我是該名體育老師，為兼顧學生安全與校園紀律，我會採取以下五項處理步驟：</p>
+            <ol class="list-decimal pl-5 space-y-2">
+              <li>
+                <strong>保持冷靜，避免落入「<span class="mask">權力鬥爭</span>」</strong>：面對阿強的惡言相向，教師應控制自身情緒，不隨之起舞謾罵。避免在公開場合與學生發生口角或肢體拉扯（如強行搶球），以免激化衝突、落入<span class="mask">德瑞克斯（Dreikurs）</span>所謂的「權力鬥爭」陷阱。
+              </li>
+              <li>
+                <strong>運用「<span class="mask">我訊息 (I-message)</span>」與<span class="mask">同理心降溫</span></strong>：先同理學生的感受，再表達教師的立場。例如：「老師知道你正打在興頭上（同理），但我擔心你繼續留在球場會錯過下一堂課的進度，也會違反校規（我訊息），請你現在跟我一起回教室。」
+              </li>
+              <li>
+                <strong>運用「<span class="mask">破唱片法</span>」與「<span class="mask">提供邏輯後果</span>」</strong>：若阿強持續拒絕，可運用果斷紀律的「破唱片法」，溫和但堅定地重複指令；同時給予「邏輯後果」的選擇權：「你現在可以選擇自己走回教室，我們事後再談；如果你選擇繼續留在這裡，我將依校規請學務處介入處理。請你做決定。」
+              </li>
+              <li>
+                <strong>事後個別會談，釐清「惡言相向」之行為</strong>：待阿強情緒平復且回到教室後，利用課餘時間進行個別晤談。探究其當下失控、出言不遜的深層原因，並教導正確的情緒管理與人際溝通技巧（<span class="mask">SEL</span>），要求其對不當言詞道歉。
+              </li>
+              <li>
+                <strong>啟動「<span class="mask">系統網絡合作</span>」與親師溝通</strong>：將事件始末客觀記錄，主動知會阿強的班級導師與學務處，以掌握其日常行為模式。若評估有常態性的情緒失控，則邀請輔導室介入評估；並適時聯繫家長，透過親師合作共同協助阿強改善衝動行為。
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- 5-2 六大歷屆非選擇題答題關鍵 -->
+        <div>
+          <h3 class="text-base sm:text-lg font-bold mb-2">【歷屆中等教檢非選擇題（申論／綜合題）六大高頻答題關鍵】</h3>
+          <table class="study-table">
+            <thead>
+              <tr>
+                <th style="width: 28%;">歷屆題號與主題</th>
+                <th style="width: 72%;">得分結構與作答檢核關鍵</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="exam-tag">111 學習者 問答 Q2</span><br>
+                  <strong><span class="mask">德瑞克斯四大錯誤目標</span></strong>
+                </td>
+                <td>
+                  作答須先逐一列出「<span class="mask">獲得注意、爭取權力、尋求報復、顯現不足／避免失敗</span>」四項小標，再對應具體作法（如：<span class="mask">忽視當下不當行為並在正向時給關注</span>；<span class="mask">退出權力抗爭並給予選擇權</span>；<span class="mask">避免以暴制暴並表達關懷</span>；<span class="mask">切分小步驟並強調過去成功經驗</span>）。
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="exam-tag">109/110 課程 問答 Q4</span><br>
+                  <strong><span class="mask">肯特果斷紀律五步驟</span></strong>
+                </td>
+                <td>
+                  依序條列「<span class="mask">移除常規障礙、練習可行反應、學習設限、追究限制、建立果斷制度</span>」，並結合題幹「學生愛抬槓、聊天」情境說明如何以<span class="mask">破唱片法</span>與<span class="mask">紀律階層</span>落實。
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="exam-tag">113 學習者 綜合 Q5</span><br>
+                  <span class="exam-tag">108-1 問答 Q1</span><br>
+                  <strong><span class="mask">行為學派輔導策略</span></strong>
+                </td>
+                <td>
+                  須先寫出專有名詞（如<span class="mask">消弱、區別性增強不相容行為 DRI、代幣制、普墨克原則</span>），再簡述其「<span class="mask">操作制約原理</span>」與「<span class="mask">課堂具體執行方式</span>」。
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="exam-tag">104 原理 問答 Q1</span><br>
+                  <strong><span class="mask">高登我-訊息溝通</span></strong>
+                </td>
+                <td>
+                  針對學生違規情境，明確套用「<span class="mask">具體行為描述 ＋ 對教師或班級的具體影響 ＋ 教師的真實感受</span>」三要素造句，避免夾雜責備或「你總是……」等評價字眼。
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="exam-tag">106 課程 問答 Q4</span><br>
+                  <strong><span class="mask">開學給家長的一封信</span></strong>
+                </td>
+                <td>
+                  緊扣題幹要求的三大項目分段書寫——「<span class="mask">班級經營理念</span>」（如安全支持氛圍）、「<span class="mask">具體做法</span>」（作息、常規與作業補救機制）與「<span class="mask">親師互動方式</span>」（聯繫管道與合作期待）。
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="exam-tag">近年 問答 Q1</span><br>
+                  <strong><span class="mask">一般管教措施法規</span></strong>
+                </td>
+                <td>
+                  依《學校訂定教師輔導與管教學生辦法注意事項》，條列五項正向管教以外之合法措施（如<span class="mask">口頭糾正、調整座位、要求口頭或書面道歉、站立反省且每次不超過一堂課、暫時保管妨害學習物品</span>等），切勿誤寫體罰或連坐罰。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾資訊 -->
+  <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800 no-print">
+    02 班級經營概論｜中等教師資格檢定複習互動筆記（支援雲端同步儲存、背誦遮罩與黑白 A4 列印）
+  </footer>
+
+  <!-- ==========================================================================
+       JavaScript 邏輯區（包含雲端同步、背誦遮罩、字體縮放、夜間模式、列印控制）
+       ========================================================================== -->
+  <script type="module">
+    // --------------------------------------------------------------------------
+    // 1. 匯入 Firebase SDK（驗證與 Firestore 雲端資料庫）
+    // --------------------------------------------------------------------------
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --------------------------------------------------------------------------
+    // 2. 全域狀態變數與原始筆記備份
+    // --------------------------------------------------------------------------
+    let app = null;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isEditMode = false;
+    let isMaskMode = false;
+
+    // 儲存頁面初次載入時的「原始預設筆記 HTML」，供一鍵還原使用
+    const DEFAULT_NOTES_HTML = document.getElementById('notesContainer').innerHTML;
+
+    // 取得環境提供的 App ID 與 Firebase 設定
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'classroom-mgmt-notes-app';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+    // --------------------------------------------------------------------------
+    // 3. 初始化雲端連線並載入最新修改版本的筆記
+    // --------------------------------------------------------------------------
+    async function initCloudSync() {
+      const statusBadge = document.getElementById('cloudStatusBadge');
+      if (!firebaseConfig) {
+        statusBadge.textContent = '⚠️ 未偵測到雲端設定（僅支援本機瀏覽）';
+        return;
+      }
+
+      try {
+        // 初始化 Firebase 服務
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // 優先使用自訂驗證權杖登入，若無則使用匿名登入（遵守驗證優先原則）
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          if (user) {
+            currentUser = user;
+            await loadNotesFromCloud();
+          }
+        });
+      } catch (error) {
+        console.error('雲端初始化失敗:', error);
+        statusBadge.textContent = '❌ 雲端連線異常，已載入預設筆記';
+      }
+    }
+
+    // 從 Firestore 讀取使用者先前儲存的筆記內容
+    async function loadNotesFromCloud() {
+      const statusBadge = document.getElementById('cloudStatusBadge');
+      if (!db || !currentUser) return;
+
+      try {
+        // 遵守嚴格路徑規範：/artifacts/{appId}/users/{userId}/notes/02_classroom_mgmt
+        const noteDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', '02_classroom_mgmt');
+        const docSnap = await getDoc(noteDocRef);
+
+        if (docSnap.exists() && docSnap.data().htmlContent) {
+          document.getElementById('notesContainer').innerHTML = docSnap.data().htmlContent;
+          const updatedAt = docSnap.data().updatedAt || '';
+          statusBadge.textContent = `☁️ 已載入雲端筆記 ${updatedAt ? '(' + updatedAt + ')' : ''}`;
+          rebindInteractiveEvents();
+        } else {
+          statusBadge.textContent = '☁️ 雲端已就緒（目前為原始預設版本）';
+        }
+      } catch (error) {
+        console.error('讀取雲端筆記失敗:', error);
+        statusBadge.textContent = '⚠️ 讀取雲端失敗，顯示預設筆記';
+      }
+    }
+
+    // 將目前網頁上的筆記內容儲存並更新至雲端
+    window.saveNotesToCloud = async function () {
+      const statusBadge = document.getElementById('cloudStatusBadge');
+      if (!db || !currentUser) {
+        showToast('尚未連線至雲端資料庫，無法儲存。', 'error');
+        return;
+      }
+
+      try {
+        statusBadge.textContent = '⏳ 正在同步至雲端...';
+
+        // 暫時移除 edit-mode 的視覺屬性後再擷取純淨 HTML
+        const container = document.getElementById('notesContainer');
+        const editables = container.querySelectorAll('[data-editable="true"]');
+        editables.forEach(el => el.removeAttribute('contenteditable'));
+
+        const htmlToSave = container.innerHTML;
+        const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
+
+        // 寫入 Firestore 私人資料路徑
+        const noteDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', '02_classroom_mgmt');
+        await setDoc(noteDocRef, {
+          htmlContent: htmlToSave,
+          updatedAt: nowStr,
+          title: '02班級經營概論'
+        });
+
+        // 若仍處於編輯模式，恢復 contenteditable 屬性
+        if (isEditMode) {
+          editables.forEach(el => el.setAttribute('contenteditable', 'true'));
+        }
+
+        statusBadge.textContent = `✅ 已同步雲端 (${nowStr})`;
+        showToast('筆記已成功儲存並更新至雲端！重新整理亦會保留。', 'success');
+      } catch (error) {
+        console.error('儲存雲端筆記失敗:', error);
+        statusBadge.textContent = '❌ 雲端儲存失敗';
+        showToast('雲端儲存發生錯誤，請稍後再試。', 'error');
+      }
+    };
+
+    // --------------------------------------------------------------------------
+    // 4. 還原預設筆記對話框控制
+    // --------------------------------------------------------------------------
+    window.confirmResetNotes = function () {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeConfirmModal = function () {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.executeResetNotes = async function () {
+      closeConfirmModal();
+      const container = document.getElementById('notesContainer');
+      container.innerHTML = DEFAULT_NOTES_HTML;
+
+      // 重新套用編輯屬性與點擊事件
+      if (isEditMode) {
+        container.querySelectorAll('[data-editable="true"]').forEach(el => {
+          el.setAttribute('contenteditable', 'true');
+        });
+      }
+      rebindInteractiveEvents();
+
+      // 同步刪除或覆蓋雲端紀錄
+      if (db && currentUser) {
+        try {
+          const noteDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', '02_classroom_mgmt');
+          await deleteDoc(noteDocRef);
+          document.getElementById('cloudStatusBadge').textContent = '☁️ 已還原為原始預設筆記';
+          showToast('已還原為原始預設筆記並同步至雲端。', 'success');
+        } catch (error) {
+          console.error('還原雲端失敗:', error);
+          showToast('本機已還原，但雲端同步失敗。', 'error');
+        }
+      }
+    };
+
+    // --------------------------------------------------------------------------
+    // 5. 編輯筆記模式切換與新增補充區塊
+    // --------------------------------------------------------------------------
+    window.toggleEditMode = function () {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById('btnEditMode');
+      const toolbar = document.getElementById('editToolbar');
+      const editables = document.querySelectorAll('[data-editable="true"]');
+
+      if (isEditMode) {
+        // 若開啟編輯模式，先自動關閉背誦遮罩以免遮住文字
+        if (isMaskMode) {
+          toggleMaskMode();
+        }
+        document.body.classList.add('edit-mode-active');
+        toolbar.classList.remove('hidden');
+        btn.textContent = '✅ 結束編輯';
+        btn.classList.replace('bg-amber-50', 'bg-amber-500');
+        btn.classList.replace('text-amber-800', 'text-white');
+        editables.forEach(el => el.setAttribute('contenteditable', 'true'));
+        showToast('已進入筆記編輯模式，可直接修改文字。', 'info');
+      } else {
+        document.body.classList.remove('edit-mode-active');
+        toolbar.classList.add('hidden');
+        btn.textContent = '✏️ 編輯筆記';
+        btn.classList.replace('bg-amber-500', 'bg-amber-50');
+        btn.classList.replace('text-white', 'text-amber-800');
+        editables.forEach(el => el.removeAttribute('contenteditable'));
+      }
+    };
+
+    // 在頁面底部新增一塊「個人補充筆記與錯題紀錄」區塊
+    window.addCustomNoteBlock = function () {
+      const container = document.getElementById('notesContainer');
+      let customSection = document.getElementById('module-custom');
+
+      if (!customSection) {
+        customSection = document.createElement('section');
+        customSection.id = 'module-custom';
+        customSection.className = 'module-card scroll-mt-36';
+        customSection.innerHTML = `
+          <div class="module-header px-5 py-3.5 flex items-center justify-between" onclick="toggleModule('mod-custom-body', this)">
+            <h2 class="text-lg sm:text-xl font-bold">六、個人補充筆記與教檢錯題紀錄</h2>
+            <span class="toggle-icon text-sm font-bold no-print">▼ 收合</span>
+          </div>
+          <div id="mod-custom-body" class="module-content p-4 sm:p-5" data-editable="true" contenteditable="true">
+            <ul class="list-disc pl-5 space-y-2">
+              <li>在此輸入您的補充重點、口訣或考古題錯題紀錄...</li>
+            </ul>
+          </div>
+        `;
+        container.appendChild(customSection);
+      }
+
+      customSection.scrollIntoView({ behavior: 'smooth' });
+      const bodyEl = document.getElementById('mod-custom-body');
+      bodyEl.setAttribute('contenteditable', 'true');
+      bodyEl.focus();
+      showToast('已建立個人補充筆記區，編輯後請記得點擊「儲存並更新至雲端」。', 'info');
+    };
+
+    // --------------------------------------------------------------------------
+    // 6. 背誦遮罩切換與單一遮罩點擊揭露功能
+    // --------------------------------------------------------------------------
+    window.toggleMaskMode = function () {
+      isMaskMode = !isMaskMode;
+      const btn = document.getElementById('btnToggleMask');
+
+      if (isMaskMode) {
+        // 若正在編輯模式，先結束編輯
+        if (isEditMode) toggleEditMode();
+
+        document.body.classList.add('mask-active');
+        // 重設所有單獨揭露狀態，全部蓋上遮罩
+        document.querySelectorAll('.mask').forEach(el => el.classList.remove('revealed'));
+        btn.textContent = '👁️ 背誦遮罩：開';
+        btn.classList.replace('bg-blue-50', 'bg-blue-600');
+        btn.classList.replace('text-blue-700', 'text-white');
+        showToast('背誦遮罩已開啟！點擊黑色方塊可單獨偷看答案。', 'info');
+      } else {
+        document.body.classList.remove('mask-active');
+        document.querySelectorAll('.mask').forEach(el => el.classList.remove('revealed'));
+        btn.textContent = '🙈 背誦遮罩：關';
+        btn.classList.replace('bg-blue-600', 'bg-blue-50');
+        btn.classList.replace('text-white', 'text-blue-700');
+      }
+    };
+
+    // 綁定點擊單一遮罩色塊的顯示/隱藏事件
+    function rebindInteractiveEvents() {
+      document.querySelectorAll('.mask').forEach(maskEl => {
+        maskEl.onclick = function (e) {
+          if (isMaskMode) {
+            e.stopPropagation();
+            this.classList.toggle('revealed');
+          }
+        };
+      });
+    }
+
+    // --------------------------------------------------------------------------
+    // 7. 字體大小調整功能 (小 16px / 中 18px / 大 21px / 特大 24px)
+    // --------------------------------------------------------------------------
+    window.setFontSize = function (pxSize, clickedBtn) {
+      document.documentElement.style.setProperty('--base-font-size', pxSize + 'px');
+      localStorage.setItem('notes_font_size', pxSize);
+
+      // 更新按鈕群組視覺焦點
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white', 'font-bold');
+        btn.classList.add('text-slate-700', 'font-medium');
+      });
+
+      if (clickedBtn) {
+        clickedBtn.classList.remove('text-slate-700', 'font-medium');
+        clickedBtn.classList.add('bg-blue-600', 'text-white', 'font-bold');
+      }
+    };
+
+    // --------------------------------------------------------------------------
+    // 8. 夜間模式切換與記憶 (localStorage)
+    // --------------------------------------------------------------------------
+    window.toggleDarkMode = function () {
+      const isDark = document.body.classList.toggle('dark-mode');
+      localStorage.setItem('notes_dark_mode', isDark ? '1' : '0');
+      updateDarkModeButton(isDark);
+    };
+
+    function updateDarkModeButton(isDark) {
+      const btn = document.getElementById('btnDarkMode');
+      if (isDark) {
+        btn.textContent = '☀️ 日間模式';
+        btn.classList.remove('bg-slate-100', 'text-slate-800');
+        btn.classList.add('bg-slate-700', 'text-amber-300', 'border-slate-500');
+      } else {
+        btn.textContent = '🌙 夜間模式';
+        btn.classList.remove('bg-slate-700', 'text-amber-300', 'border-slate-500');
+        btn.classList.add('bg-slate-100', 'text-slate-800');
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 9. 模組展開/收合、回首頁與列印筆記功能
+    // --------------------------------------------------------------------------
+    window.toggleModule = function (contentId, headerEl) {
+      // 編輯模式下避免誤觸收合
+      if (isEditMode) return;
+
+      const contentEl = document.getElementById(contentId);
+      const iconEl = headerEl.querySelector('.toggle-icon');
+      const isHidden = contentEl.classList.toggle('hidden');
+      if (iconEl) {
+        iconEl.textContent = isHidden ? '▶ 展開' : '▼ 收合';
+      }
+    };
+
+    window.toggleAllModules = function (expand) {
+      document.querySelectorAll('.module-content').forEach(el => {
+        if (expand) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      document.querySelectorAll('.toggle-icon').forEach(icon => {
+        icon.textContent = expand ? '▼ 收合' : '▶ 展開';
+      });
+    };
+
+    // 回首頁功能：支援跳轉至 index.html，若獨立開啟或無上一層首頁則平滑捲動至頁面頂部並提示
+    window.goHome = function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      try {
+        // 檢查是否存在同目錄的 index.html，若獨立預覽環境則提示已回到頂部
+        if (window.location.protocol === 'file:' || window.location.pathname.endsWith('classroom_management_notes.html')) {
+          fetch('index.html', { method: 'HEAD' })
+            .then(res => {
+              if (res.ok) window.location.href = 'index.html';
+              else showToast('已回到筆記頁面頂端（若您有建立 index.html 首頁，將自動跳轉）。', 'info');
+            })
+            .catch(() => showToast('已回到筆記頁面頂端！', 'info'));
+        } else {
+          showToast('已回到筆記頁面頂端！', 'info');
+        }
+      } catch (e) {
+        showToast('已回到筆記頁面頂端！', 'info');
+      }
+    };
+
+    // 列印筆記：自動展開全部模組並呼叫系統列印
+    window.printNotes = function () {
+      toggleAllModules(true);
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    };
+
+    // --------------------------------------------------------------------------
+    // 10. 自訂輕量提示訊息 Toast（取代 alert）
+    // --------------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colorMap = {
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-rose-700 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      toast.className = `${colorMap[type] || colorMap.info} px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium transition-opacity duration-300 max-w-sm`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // --------------------------------------------------------------------------
+    // 11. 頁面載入完成後恢復偏好設定並啟動雲端同步
+    // --------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      // 恢復夜間模式設定
+      const savedDark = localStorage.getItem('notes_dark_mode') === '1';
+      if (savedDark) {
+        document.body.classList.add('dark-mode');
+        updateDarkModeButton(true);
+      }
+
+      // 恢復字體大小設定
+      const savedFontSize = parseInt(localStorage.getItem('notes_font_size'), 10);
+      if ([16, 18, 21, 24].includes(savedFontSize)) {
+        const sizeLabelMap = { 16: '小', 18: '中', 21: '大', 24: '特大' };
+        const targetBtn = Array.from(document.querySelectorAll('.font-btn'))
+          .find(b => b.textContent.trim() === sizeLabelMap[savedFontSize]);
+        setFontSize(savedFontSize, targetBtn);
+      }
+
+      rebindInteractiveEvents();
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
