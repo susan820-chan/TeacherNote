@@ -151,7 +151,7 @@
             
             <!-- 左側：回首頁按鈕與標題 -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <button id="btn-home" onclick="goHome()" title="回到首頁並顯示全部模組" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition active:scale-95">
+                <button id="btn-home" onclick="goHome()" title="回到主頁 (index.html)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm transition active:scale-95">
                     <!-- 首頁圖示 SVG -->
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
@@ -159,7 +159,14 @@
                     <span>回首頁</span>
                 </button>
                 <div class="hidden sm:block">
-                    <h1 class="text-base font-bold text-slate-900 dark:text-white leading-tight">輔導原理｜七大模組筆記</h1>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base font-bold text-slate-900 dark:text-white leading-tight">輔導原理｜七大模組筆記</h1>
+                        <!-- 雲端同步狀態指示標籤 -->
+                        <span id="cloud-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                            <span id="cloud-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            <span id="cloud-status-text">連線雲端中...</span>
+                        </span>
+                    </div>
                     <p class="text-xs text-slate-500 dark:text-slate-400">去重複・零遺漏・考前速記版</p>
                 </div>
             </div>
@@ -181,11 +188,11 @@
                 </button>
 
                 <!-- 修改筆記切換按鈕 -->
-                <button id="btn-edit" onclick="toggleEditMode()" title="開啟或儲存筆記修改" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-sm font-medium transition active:scale-95">
+                <button id="btn-edit" onclick="toggleEditMode()" title="開啟或儲存筆記修改至雲端" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-sm font-medium transition active:scale-95">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                     </svg>
-                    <span id="edit-btn-text">儲存修改</span>
+                    <span id="edit-btn-text">修改筆記</span>
                 </button>
 
                 <!-- 列印筆記按鈕 -->
@@ -199,18 +206,18 @@
         </div>
 
         <!-- 編輯模式專屬提示條（預設隱藏，開啟修改模式時展開） -->
-        <div id="edit-banner" class="bg-amber-50 dark:bg-amber-950/70 border-t border-amber-200 dark:border-amber-800 px-4 py-2">
+        <div id="edit-banner" class="hidden bg-amber-50 dark:bg-amber-950/70 border-t border-amber-200 dark:border-amber-800 px-4 py-2">
             <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
                 <div class="flex items-center gap-2">
                     <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-                    <span><strong>編輯模式已開啟：</strong>直接點選下方任何筆記文字或表格即可修改，完成後請點選「儲存並結束編輯」。</span>
+                    <span><strong>編輯模式已開啟：</strong>直接點選下方任何筆記文字或表格即可修改，完成後請點選「儲存至雲端」。</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="openResetModal()" class="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950 font-medium transition">
                         還原預設筆記
                     </button>
                     <button onclick="toggleEditMode()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-medium transition">
-                        儲存並結束編輯
+                        儲存至雲端
                     </button>
                 </div>
             </div>
@@ -224,7 +231,7 @@
                 <div>
                     <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold mb-2">教檢／教甄複習專用</span>
                     <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">輔導原理｜七大核心模組</h2>
-                    <p class="text-indigo-100 text-sm mt-1">支援關鍵字搜尋、單一模組聚焦、自由修改存檔（自動存於瀏覽器）與乾淨排版列印。</p>
+                    <p class="text-indigo-100 text-sm mt-1">支援關鍵字搜尋、單一模組聚焦、自由修改寫回雲端同步與乾淨排版列印。</p>
                 </div>
                 <!-- 關鍵字即時搜尋框 -->
                 <div class="w-full md:w-72">
@@ -1361,25 +1368,25 @@
 
     <!-- ================= 頁尾 ================= -->
     <footer class="no-print text-center py-6 text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200 dark:border-slate-800 mt-8">
-        輔導原理七大模組互動筆記｜本頁修改內容皆自動儲存於您的瀏覽器本機（LocalStorage）
+        輔導原理七大模組互動筆記｜本頁修改內容皆自動同步儲存至雲端
     </footer>
 
-    <!-- ================= 右下角浮動「回首頁／頂部」按鈕 ================= -->
-    <button id="fab-top" onclick="goHome()" title="回到首頁頂部" class="no-print fixed bottom-5 right-5 z-30 p-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg transition transform hover:scale-105 active:scale-95">
+    <!-- ================= 右下角浮動「回到頂部」按鈕 ================= -->
+    <button id="fab-top" onclick="scrollToTop()" title="回到頁面頂部" class="no-print hidden fixed bottom-5 right-5 z-30 p-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg transition transform hover:scale-105 active:scale-95">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
         </svg>
     </button>
 
     <!-- ================= 自訂訊息提示條 (Toast，取代 alert) ================= -->
-    <div id="toast" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-xl pointer-events-none transition-opacity duration-300 opacity-0">編輯模式已開啟，點擊文字即可修改</div>
+    <div id="toast" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-xl pointer-events-none transition-opacity duration-300 opacity-0"></div>
 
     <!-- ================= 自訂確認視窗 (Modal，取代 confirm) ================= -->
     <div id="reset-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
             <h3 class="text-lg font-bold text-slate-900 dark:text-white">確定要還原預設筆記嗎？</h3>
             <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
-                此操作將會清除您先前在瀏覽器中自行修改並儲存的所有筆記內容，並恢復為初始完整版本。
+                此操作將會清除您先前在雲端中自行修改並儲存的所有筆記內容，並恢復為初始完整版本。
             </p>
             <div class="flex justify-end gap-2 mt-5">
                 <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition">取消</button>
@@ -1388,14 +1395,22 @@
         </div>
     </div>
 
-    <!-- ================= JavaScript 互動邏輯與註解 ================= -->
-    <script>
-        // 定義 LocalStorage 的鍵值常數，避免與其他網頁衝突
-        const STORAGE_KEYS = {
-            THEME: 'guidance_notes_theme_v1',
-            FONT_SIZE: 'guidance_notes_fontsize_v1',
-            CONTENT: 'guidance_notes_content_v1'
-        };
+    <!-- ================= JavaScript 互動邏輯與雲端同步（含詳細註解） ================= -->
+    <script type="module">
+        // 匯入雲端認證與資料庫模組 (Firebase v11.6.1)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 讀取環境提供的應用程式 ID 與雲端設定
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        // 雲端服務與使用者狀態變數
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeNotes = null;
 
         // 應用程式全域狀態變數
         let currentFontSize = 16;          // 目前字體大小 (px)
@@ -1407,41 +1422,26 @@
         let toastTimer = null;             // Toast 顯示計時器
 
         /**
-         * 頁面初始化：載入預設快照、讀取使用者已儲存的夜間模式、字體大小與修改過的筆記
+         * 頁面初始化：清理初始編輯狀態、建立預設筆記快照、啟動雲端驗證與同步監聽
          */
         document.addEventListener('DOMContentLoaded', () => {
             const container = document.getElementById('notes-container');
-            // 1. 先備份初始完整的 HTML，供「還原預設筆記」功能使用
+
+            // 1. 確保初始載入為乾淨的「閱讀模式」並顯示全部模組，再備份原始預設筆記 HTML
+            container.classList.remove('is-editing');
+            container.querySelectorAll('.module-card').forEach(card => card.classList.remove('hidden'));
+            container.querySelectorAll('[data-editable="true"]').forEach(el => el.removeAttribute('contenteditable'));
             defaultNotesHTML = container.innerHTML;
 
-            // 2. 嘗試讀取本機儲存的使用者設定（以 try/catch 避免無痕或受限環境報錯）
-            try {
-                // 還原已修改的筆記內容
-                const savedContent = localStorage.getItem(STORAGE_KEYS.CONTENT);
-                if (savedContent) {
-                    container.innerHTML = savedContent;
-                }
+            // 初始化介面預設值（字體、頁籤與系統色系）
+            applyFontSize(currentFontSize);
+            selectModule('all', false);
+            applyDarkMode(window.matchMedia('(prefers-color-scheme: dark)').matches);
 
-                // 還原夜間模式設定
-                const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
-                if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                    applyDarkMode(true);
-                } else {
-                    applyDarkMode(false);
-                }
+            // 2. 啟動雲端認證並訂閱個人筆記資料
+            initCloudSync();
 
-                // 還原字體大小設定
-                const savedFontSize = parseInt(localStorage.getItem(STORAGE_KEYS.FONT_SIZE), 10);
-                if (!isNaN(savedFontSize) && savedFontSize >= MIN_FONT_SIZE && savedFontSize <= MAX_FONT_SIZE) {
-                    currentFontSize = savedFontSize;
-                }
-                applyFontSize(currentFontSize);
-            } catch (err) {
-                console.warn('無法存取 LocalStorage，將使用預設設定：', err);
-                applyFontSize(currentFontSize);
-            }
-
-            // 3. 監聽滾動事件，控制右下角「回首頁」浮動按鈕顯示時機
+            // 3. 監聽滾動事件，控制右下角「回到頂部」浮動按鈕顯示時機
             window.addEventListener('scroll', () => {
                 const fab = document.getElementById('fab-top');
                 if (window.scrollY > 300) {
@@ -1453,30 +1453,150 @@
         });
 
         /**
-         * 功能 1：回首頁
-         * 清除搜尋條件、恢復顯示「全部模組」並平滑滾動回頁面最頂端
+         * 初始化雲端連線與使用者身分驗證
+         * 嚴格遵循：先完成登入驗證，才執行任何雲端讀寫動作
          */
-        function goHome() {
-            const searchInput = document.getElementById('search-input');
-            if (searchInput.value) {
-                searchInput.value = '';
-                document.getElementById('btn-clear-search').classList.add('hidden');
+        async function initCloudSync() {
+            if (!firebaseConfig) {
+                updateCloudStatus('offline', '離線預覽模式');
+                return;
             }
-            selectModule('all', false);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast('已回到首頁並顯示全部七大模組');
+
+            try {
+                updateCloudStatus('syncing', '連線雲端中...');
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // 優先使用環境提供的自訂驗證權杖，若無則採匿名登入
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                // 監聽登入狀態，驗證完成後再訂閱雲端筆記文件
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        subscribeToCloudNotes(user.uid);
+                    }
+                });
+            } catch (err) {
+                console.error('雲端初始化失敗：', err);
+                updateCloudStatus('error', '雲端連線失敗');
+                showToast('雲端連線失敗，目前僅暫存於頁面中');
+            }
         }
 
         /**
-         * 功能 2：夜間模式切換與套用
+         * 取得目前使用者的雲端筆記文件路徑
+         * 遵循私有資料路徑規範：/artifacts/{appId}/users/{userId}/guidance_notes/main_doc
          */
-        function toggleDarkMode() {
-            const isCurrentlyDark = document.documentElement.classList.contains('dark');
-            applyDarkMode(!isCurrentlyDark);
-            try {
-                localStorage.setItem(STORAGE_KEYS.THEME, !isCurrentlyDark ? 'dark' : 'light');
-            } catch (e) {}
-            showToast(!isCurrentlyDark ? '已切換至夜間模式 🌙' : '已切換至日間模式 ☀️');
+        function getUserNoteDocRef(userId) {
+            return doc(db, 'artifacts', appId, 'users', userId, 'guidance_notes', 'main_doc');
+        }
+
+        /**
+         * 訂閱雲端筆記變更（即時同步筆記內容、夜間模式與字體大小）
+         * @param {string} userId - 已驗證的使用者 UID
+         */
+        function subscribeToCloudNotes(userId) {
+            if (!currentUser || !db) return;
+            if (unsubscribeNotes) unsubscribeNotes();
+
+            const noteRef = getUserNoteDocRef(userId);
+            unsubscribeNotes = onSnapshot(
+                noteRef,
+                (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+
+                        // 僅在非編輯模式時同步更新筆記內容，避免中斷使用者輸入
+                        if (!isEditMode && data.contentHTML) {
+                            const container = document.getElementById('notes-container');
+                            container.innerHTML = data.contentHTML;
+                            // 維持目前的搜尋或模組篩選檢視
+                            const keyword = document.getElementById('search-input').value.trim();
+                            if (keyword) {
+                                filterBySearch();
+                            } else {
+                                selectModule(currentModule, false);
+                            }
+                        }
+
+                        // 同步夜間模式偏好
+                        if (data.theme === 'dark' || data.theme === 'light') {
+                            applyDarkMode(data.theme === 'dark');
+                        }
+
+                        // 同步字體大小偏好
+                        if (typeof data.fontSize === 'number' && data.fontSize >= MIN_FONT_SIZE && data.fontSize <= MAX_FONT_SIZE) {
+                            currentFontSize = data.fontSize;
+                            applyFontSize(currentFontSize);
+                        }
+
+                        updateCloudStatus('synced', '雲端已同步');
+                    } else {
+                        updateCloudStatus('synced', '雲端就緒');
+                    }
+                },
+                (error) => {
+                    console.error('訂閱雲端筆記發生錯誤：', error);
+                    updateCloudStatus('error', '同步異常');
+                }
+            );
+        }
+
+        /**
+         * 更新導覽列上的雲端同步狀態指示燈與文字
+         * @param {'syncing'|'synced'|'error'|'offline'} state - 狀態類型
+         * @param {string} text - 顯示文字
+         */
+        function updateCloudStatus(state, text) {
+            const dot = document.getElementById('cloud-status-dot');
+            const label = document.getElementById('cloud-status-text');
+            if (!dot || !label) return;
+
+            label.textContent = text;
+            dot.className = 'w-1.5 h-1.5 rounded-full ';
+            if (state === 'synced') {
+                dot.className += 'bg-emerald-500';
+            } else if (state === 'syncing') {
+                dot.className += 'bg-amber-500 animate-pulse';
+            } else if (state === 'error') {
+                dot.className += 'bg-rose-500';
+            } else {
+                dot.className += 'bg-slate-400';
+            }
+        }
+
+        /**
+         * 功能 1：回首頁（跳轉回到主頁 index.html）
+         * 若目前正在編輯筆記，會先自動寫回雲端再跳轉，避免修改遺失
+         */
+        async function goHome() {
+            if (isEditMode) {
+                await toggleEditMode();
+            }
+            window.location.href = 'index.html';
+        }
+
+        /**
+         * 輔助功能：平滑回到本頁頂部（供右下角浮動按鈕使用）
+         */
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * 功能 2：夜間模式切換並同步至雲端
+         */
+        async function toggleDarkMode() {
+            const nextDark = !document.documentElement.classList.contains('dark');
+            applyDarkMode(nextDark);
+            showToast(nextDark ? '已切換至夜間模式 🌙' : '已切換至日間模式 ☀️');
+            await savePreferencesToCloud({ theme: nextDark ? 'dark' : 'light' });
         }
 
         function applyDarkMode(enableDark) {
@@ -1495,10 +1615,10 @@
         }
 
         /**
-         * 功能 3：調整字體大小（放大、縮小、重設）
+         * 功能 3：調整字體大小並同步至雲端
          * @param {number} delta - 字體增減值（例如 +2 或 -2）
          */
-        function changeFontSize(delta) {
+        async function changeFontSize(delta) {
             const nextSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, currentFontSize + delta));
             if (nextSize === currentFontSize) {
                 showToast(delta > 0 ? '已達最大字體尺寸' : '已達最小字體尺寸');
@@ -1506,18 +1626,14 @@
             }
             currentFontSize = nextSize;
             applyFontSize(currentFontSize);
-            try {
-                localStorage.setItem(STORAGE_KEYS.FONT_SIZE, String(currentFontSize));
-            } catch (e) {}
+            await savePreferencesToCloud({ fontSize: currentFontSize });
         }
 
-        function resetFontSize() {
+        async function resetFontSize() {
             currentFontSize = 16;
             applyFontSize(currentFontSize);
-            try {
-                localStorage.setItem(STORAGE_KEYS.FONT_SIZE, '16');
-            } catch (e) {}
             showToast('字體已重設為預設 16px');
+            await savePreferencesToCloud({ fontSize: 16 });
         }
 
         function applyFontSize(sizePx) {
@@ -1526,10 +1642,24 @@
         }
 
         /**
-         * 功能 4：修改筆記模式切換與本機儲存
-         * 開啟時將各模組內容區設為 contenteditable="true"；關閉時自動儲存進 LocalStorage
+         * 將個人偏好設定（夜間模式、字體大小）合併寫入雲端
+         * @param {Object} prefs - 欲更新的偏好欄位
          */
-        function toggleEditMode() {
+        async function savePreferencesToCloud(prefs) {
+            if (!currentUser || !db) return;
+            try {
+                const noteRef = getUserNoteDocRef(currentUser.uid);
+                await setDoc(noteRef, { ...prefs, updatedAt: new Date().toISOString() }, { merge: true });
+            } catch (err) {
+                console.error('偏好設定寫入雲端失敗：', err);
+            }
+        }
+
+        /**
+         * 功能 4：修改筆記模式切換與寫回雲端
+         * 開啟時將各模組內容區設為 contenteditable="true"；關閉時自動將最新筆記寫回雲端
+         */
+        async function toggleEditMode() {
             isEditMode = !isEditMode;
             const container = document.getElementById('notes-container');
             const editables = container.querySelectorAll('[data-editable="true"]');
@@ -1541,24 +1671,30 @@
                 container.classList.add('is-editing');
                 editables.forEach(el => el.setAttribute('contenteditable', 'true'));
                 banner.classList.remove('hidden');
-                btnText.textContent = '儲存修改';
+                btnText.textContent = '儲存至雲端';
                 showToast('編輯模式已開啟，點擊文字即可修改');
             } else {
-                // 結束編輯並儲存內容
+                // 結束編輯並寫回雲端
                 container.classList.remove('is-editing');
                 editables.forEach(el => el.removeAttribute('contenteditable'));
                 banner.classList.add('hidden');
                 btnText.textContent = '修改筆記';
-                saveNotesToStorage();
+                await saveNotesToCloud();
             }
         }
 
         /**
-         * 將目前筆記容器的 HTML 存入手機／電腦瀏覽器 LocalStorage
+         * 清理目前筆記 DOM 並將修改後的完整筆記 HTML 寫回雲端
          */
-        function saveNotesToStorage() {
+        async function saveNotesToCloud() {
+            if (!currentUser || !db) {
+                showToast('尚未連線至雲端，修改僅暫存於目前頁面');
+                return;
+            }
+
             try {
-                // 儲存前暫時確保全部模組卡片都是可見狀態的乾淨 HTML，避免把隱藏狀態存進去
+                updateCloudStatus('syncing', '正在儲存至雲端...');
+                // 複製一份乾淨的筆記容器 HTML，移除篩選隱藏與編輯屬性後再上傳
                 const container = document.getElementById('notes-container');
                 const clone = container.cloneNode(true);
                 clone.querySelectorAll('.module-card').forEach(card => card.classList.remove('hidden'));
@@ -1566,10 +1702,18 @@
                 const emptyState = clone.querySelector('#empty-search-state');
                 if (emptyState) emptyState.classList.add('hidden');
 
-                localStorage.setItem(STORAGE_KEYS.CONTENT, clone.innerHTML);
-                showToast('筆記修改已成功儲存！');
+                const noteRef = getUserNoteDocRef(currentUser.uid);
+                await setDoc(noteRef, {
+                    contentHTML: clone.innerHTML,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+
+                updateCloudStatus('synced', '雲端已同步');
+                showToast('筆記修改已成功寫回雲端！');
             } catch (err) {
-                showToast('儲存失敗（瀏覽器空間不足或為受限模式）');
+                console.error('筆記寫回雲端失敗：', err);
+                updateCloudStatus('error', '雲端儲存失敗');
+                showToast('雲端儲存失敗，請檢查網路連線後再試');
             }
         }
 
@@ -1588,32 +1732,46 @@
             modal.classList.remove('flex');
         }
 
-        function confirmResetNotes() {
+        async function confirmResetNotes() {
             const container = document.getElementById('notes-container');
             container.innerHTML = defaultNotesHTML;
-            try {
-                localStorage.removeItem(STORAGE_KEYS.CONTENT);
-            } catch (e) {}
 
-            // 若原本在編輯模式，保持編輯狀態或關閉皆可，這裡順便結束編輯模式讓畫面乾淨
+            // 若原本在編輯模式，順便結束編輯模式讓畫面乾淨
             if (isEditMode) {
                 isEditMode = false;
                 container.classList.remove('is-editing');
                 document.getElementById('edit-banner').classList.add('hidden');
                 document.getElementById('edit-btn-text').textContent = '修改筆記';
             }
+
+            // 同步清除雲端上的自訂筆記內容（保留字體與夜間模式偏好）
+            if (currentUser && db) {
+                try {
+                    updateCloudStatus('syncing', '正在還原雲端筆記...');
+                    const noteRef = getUserNoteDocRef(currentUser.uid);
+                    await setDoc(noteRef, {
+                        contentHTML: '',
+                        updatedAt: new Date().toISOString()
+                    }, { merge: true });
+                    updateCloudStatus('synced', '雲端已還原');
+                } catch (err) {
+                    console.error('雲端還原失敗：', err);
+                    updateCloudStatus('error', '雲端還原失敗');
+                }
+            }
+
             selectModule('all', false);
             closeResetModal();
-            showToast('已還原為預設完整版筆記');
+            showToast('已還原為預設完整版筆記並同步至雲端');
         }
 
         /**
          * 功能 5：列印筆記
-         * 若正在編輯模式會先自動儲存並關閉虛線框，再呼叫瀏覽器列印
+         * 若正在編輯模式會先自動寫回雲端並關閉虛線框，再呼叫瀏覽器列印
          */
-        function printNotes() {
+        async function printNotes() {
             if (isEditMode) {
-                toggleEditMode();
+                await toggleEditMode();
             }
             window.print();
         }
@@ -1627,7 +1785,8 @@
             currentModule = moduleId;
             const cards = document.querySelectorAll('.module-card');
             const tabs = document.querySelectorAll('.tab-btn');
-            document.getElementById('empty-search-state').classList.add('hidden');
+            const emptyState = document.getElementById('empty-search-state');
+            if (emptyState) emptyState.classList.add('hidden');
 
             // 更新頁籤高亮樣式
             tabs.forEach(tab => {
@@ -1686,10 +1845,12 @@
                 }
             });
 
-            if (matchCount === 0) {
-                emptyState.classList.remove('hidden');
-            } else {
-                emptyState.classList.add('hidden');
+            if (emptyState) {
+                if (matchCount === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                }
             }
         }
 
@@ -1715,6 +1876,21 @@
                 toast.classList.add('opacity-0');
             }, 2200);
         }
+
+        // 將 HTML 內聯事件 (onclick / oninput) 需要呼叫的函式掛載至全域 window 物件
+        window.goHome = goHome;
+        window.scrollToTop = scrollToTop;
+        window.toggleDarkMode = toggleDarkMode;
+        window.changeFontSize = changeFontSize;
+        window.resetFontSize = resetFontSize;
+        window.toggleEditMode = toggleEditMode;
+        window.openResetModal = openResetModal;
+        window.closeResetModal = closeResetModal;
+        window.confirmResetNotes = confirmResetNotes;
+        window.printNotes = printNotes;
+        window.selectModule = selectModule;
+        window.filterBySearch = filterBySearch;
+        window.clearSearch = clearSearch;
     </script>
 
 </body></html>
