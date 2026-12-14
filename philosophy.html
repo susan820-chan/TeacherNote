@@ -1,1396 +1,1991 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="scroll-smooth">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>教育哲學八大模組｜互動式精華筆記系統</title>
-    <!-- 載入 Google Fonts：Inter 與思源黑體 Noto Sans TC，提升中英文閱讀質感 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- 載入 Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Tailwind CSS 設定：啟用 class 模式的夜間模式與自訂字體 -->
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
-    <style>
-        /* =========================================
-           全域基礎樣式與動態字體變數設定
-           ========================================= */
-        :root {
-            --note-font-size: 16px; /* 預設筆記字體大小，由 JS 動態調整 */
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>教育哲學六大模組｜精緻化與組織化互動筆記</title>
+  <style>
+    /* ==========================================================================
+       1. 全域變數設定 (CSS Variables) — 支援日間/夜間模式與字體動態縮放
+       ========================================================================== */
+    :root {
+      --bg-body: #f5f7fa;
+      --bg-card: #ffffff;
+      --bg-nav: #1e293b;
+      --bg-sub: #f1f5f9;
+      --bg-accent-soft: #eef2ff;
+      --bg-warn-soft: #fff7ed;
+      --bg-case-soft: #f0fdf4;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --text-nav: #f8fafc;
+      --border-color: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --accent-warn: #c2410c;
+      --accent-case: #15803d;
+      --mask-bg: #334155;
+      --table-head-bg: #1e293b;
+      --table-head-text: #ffffff;
+      --table-stripe: #f8fafc;
+      --font-size-base: 18px; /* 預設適中偏大字體，方便長時間閱讀 */
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
 
-        body {
-            font-family: 'Inter', 'Noto Sans TC', sans-serif;
-        }
+    /* 夜間模式變數覆寫 */
+    body.dark-mode {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --bg-nav: #020617;
+      --bg-sub: #334155;
+      --bg-accent-soft: #1e293b;
+      --bg-warn-soft: #2c1a12;
+      --bg-case-soft: #112a1c;
+      --text-main: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-nav: #f8fafc;
+      --border-color: #475569;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --accent-warn: #fb923c;
+      --accent-case: #4ade80;
+      --mask-bg: #64748b;
+      --table-head-bg: #0f172a;
+      --table-head-text: #f8fafc;
+      --table-stripe: #263347;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
 
-        /* 筆記內容區套用動態字體大小與舒適行高 */
-        .note-content {
-            font-size: var(--note-font-size);
-            line-height: 1.75;
-        }
+    /* ==========================================================================
+       2. 基礎版面與排版
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+    }
 
-        /* 筆記內表格美化與 RWD 橫向捲動支援 */
-        .note-table-wrapper {
-            width: 100%;
-            overflow-x: auto;
-            margin: 1rem 0;
-            border-radius: 0.75rem;
-            border: 1px solid #e2e8f0;
-        }
-        .dark .note-table-wrapper {
-            border-color: #334155;
-        }
+    html {
+      scroll-behavior: smooth;
+      font-size: var(--font-size-base);
+    }
 
-        .note-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 0.92em;
-        }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.7;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
 
-        .note-table th {
-            background-color: #f1f5f9;
-            color: #1e293b;
-            font-weight: 700;
-            padding: 0.75rem 1rem;
-            border-bottom: 2px solid #cbd5e1;
-            white-space: nowrap;
-        }
-        .dark .note-table th {
-            background-color: #1e293b;
-            color: #f8fafc;
-            border-bottom-color: #475569;
-        }
+    /* 頂部固定工具列 */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: var(--bg-nav);
+      color: var(--text-nav);
+      padding: 0.6rem 1rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
 
-        .note-table td {
-            padding: 0.75rem 1rem;
-            border-bottom: 1px solid #e2e8f0;
-            vertical-align: top;
-        }
-        .dark .note-table td {
-            border-bottom-color: #334155;
-        }
+    .top-bar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
 
-        .note-table tr:last-child td {
-            border-bottom: none;
-        }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
 
-        /* 編輯模式下的視覺提示框 */
-        .editing-active {
-            outline: 2px dashed #6366f1;
-            outline-offset: 6px;
-            border-radius: 0.75rem;
-            background-color: rgba(99, 102, 241, 0.04);
-            padding: 0.75rem;
-        }
-        .dark .editing-active {
-            outline-color: #818cf8;
-            background-color: rgba(129, 140, 248, 0.08);
-        }
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+    }
 
-        /* =========================================
-           列印專用樣式 (@media print)
-           確保列印時自動轉為白底黑字、隱藏按鈕並優化分頁
-           ========================================= */
-        @media print {
-            body {
-                background-color: #ffffff !important;
-                color: #000000 !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .print-only {
-                display: block !important;
-            }
-            .note-card {
-                box-shadow: none !important;
-                border: 1px solid #cbd5e1 !important;
-                background-color: #ffffff !important;
-                color: #000000 !important;
-                margin-bottom: 1.5rem !important;
-                page-break-inside: auto;
-            }
-            .note-content, .note-content * {
-                color: #111827 !important;
-                background-color: transparent !important;
-            }
-            .mnemonic-box {
-                border: 1.5px solid #d97706 !important;
-                background-color: #fffbeb !important;
-                page-break-inside: avoid;
-            }
-            .note-table-wrapper {
-                overflow: visible !important;
-                border: 1px solid #94a3b8 !important;
-            }
-            .note-table th {
-                background-color: #f1f5f9 !important;
-                border: 1px solid #94a3b8 !important;
-            }
-            .note-table td {
-                border: 1px solid #cbd5e1 !important;
-            }
-            .note-table tr {
-                page-break-inside: avoid;
-            }
-        }
-    </style>
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* 通用按鈕樣式 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      padding: 0.38rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+    }
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn-success {
+      background-color: #16a34a;
+      border-color: #22c55e;
+    }
+    .btn-success:hover {
+      background-color: #15803d;
+    }
+
+    .btn-warn {
+      background-color: #ea580c;
+      border-color: #f97316;
+    }
+    .btn-warn:hover {
+      background-color: #c2410c;
+    }
+
+    .btn-active {
+      background-color: #eab308;
+      color: #0f172a;
+      border-color: #facc15;
+    }
+
+    .font-indicator {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      min-width: 2.8rem;
+      text-align: center;
+    }
+
+    /* 模組快速導覽列 */
+    .module-nav {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.6rem 1rem;
+    }
+
+    .module-nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .nav-pill {
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      background-color: var(--bg-sub);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* 編輯模式提示橫幅 */
+    .edit-banner {
+      display: none;
+      background-color: #fef3c7;
+      color: #78350f;
+      border-bottom: 2px solid #f59e0b;
+      padding: 0.65rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .edit-banner.show {
+      display: block;
+    }
+
+    .edit-banner-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .edit-banner .btn-inline {
+      padding: 0.3rem 0.65rem;
+      border-radius: 5px;
+      border: 1px solid #b45309;
+      background: #ffffff;
+      color: #78350f;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .edit-banner .btn-inline:hover {
+      background: #fde68a;
+    }
+
+    /* 主內容區 */
+    .container {
+      max-width: 1100px;
+      margin: 1.2rem auto 3rem;
+      padding: 0 1rem;
+    }
+
+    /* 編輯狀態外框提示 */
+    #notes-root[contenteditable="true"] {
+      outline: 3px dashed #f59e0b;
+      outline-offset: 6px;
+      border-radius: 8px;
+    }
+
+    /* 模組卡片 */
+    .module-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.4rem;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 5.5rem;
+    }
+
+    .module-header {
+      border-bottom: 2.5px solid var(--primary);
+      padding-bottom: 0.45rem;
+      margin-top: 0;
+      margin-bottom: 1rem;
+      color: var(--primary);
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    h3 {
+      color: var(--text-main);
+      font-size: 1.1rem;
+      margin: 1.2rem 0 0.5rem;
+      padding-left: 0.55rem;
+      border-left: 4px solid var(--primary);
+    }
+
+    p {
+      margin: 0.4rem 0;
+    }
+
+    ul, ol {
+      margin: 0.4rem 0 0.7rem;
+      padding-left: 1.4rem;
+    }
+
+    li {
+      margin-bottom: 0.3rem;
+    }
+
+    /* 重點區塊框 */
+    .box-mnemonic {
+      background-color: var(--bg-warn-soft);
+      border-left: 4px solid var(--accent-warn);
+      padding: 0.65rem 0.9rem;
+      border-radius: 6px;
+      margin: 0.7rem 0;
+    }
+
+    .box-case {
+      background-color: var(--bg-case-soft);
+      border-left: 4px solid var(--accent-case);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      margin: 0.8rem 0;
+    }
+
+    .box-title {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: block;
+    }
+
+    /* 表格樣式 */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.7rem 0 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: var(--table-head-bg);
+      color: var(--table-head-text);
+      font-weight: 700;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: var(--table-stripe);
+    }
+
+    /* ==========================================================================
+       3. 背誦遮罩模式 (Cloze / Memorization Mask)
+       ========================================================================== */
+    body.mask-mode .kw {
+      background-color: var(--mask-bg);
+      color: transparent;
+      border-radius: 4px;
+      padding: 0 0.25rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    body.mask-mode .kw:hover {
+      opacity: 0.85;
+    }
+
+    body.mask-mode .kw.revealed {
+      background-color: transparent;
+      color: inherit;
+      text-decoration: underline dotted var(--primary);
+    }
+
+    /* ==========================================================================
+       4. 雲端同步與備份彈出視窗 (Modal)
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.65);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.3rem 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 0.9rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      font-size: 0.92rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+
+    .modal-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.7rem 0;
+    }
+
+    .btn-modal {
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-sub);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-modal.primary {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .btn-modal.success {
+      background-color: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+
+    .status-msg {
+      font-size: 0.88rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 6px;
+      background-color: var(--bg-sub);
+      margin-top: 0.5rem;
+      min-height: 2.1rem;
+    }
+
+    pre.gas-code {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      padding: 0.8rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      line-height: 1.45;
+    }
+
+    /* 回到頂部懸浮鈕 */
+    .back-to-top {
+      position: fixed;
+      right: 1.2rem;
+      bottom: 1.2rem;
+      z-index: 900;
+      padding: 0.55rem 0.85rem;
+      border-radius: 999px;
+      border: none;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ==========================================================================
+       5. 專為 A4 黑白列印優化 (@media print)
+       ========================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      /* 強制白底黑字，即使目前為夜間模式也清楚好印 */
+      html {
+        font-size: 11pt !important;
+      }
+
+      body, body.dark-mode {
+        background: #ffffff !important;
+        color: #000000 !important;
+        line-height: 1.45 !important;
+      }
+
+      /* 隱藏所有互動介面與導覽列 */
+      .top-bar,
+      .module-nav,
+      .edit-banner,
+      .modal-backdrop,
+      .back-to-top {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #notes-root[contenteditable="true"] {
+        outline: none !important;
+      }
+
+      .module-card {
+        background: #ffffff !important;
+        border: 1px solid #666666 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 10pt 12pt !important;
+        margin-bottom: 10pt !important;
+        page-break-inside: auto;
+      }
+
+      .module-header {
+        color: #000000 !important;
+        border-bottom: 2px solid #000000 !important;
+        page-break-after: avoid;
+      }
+
+      h3 {
+        color: #000000 !important;
+        border-left: 3px solid #000000 !important;
+        page-break-after: avoid;
+      }
+
+      .box-mnemonic,
+      .box-case {
+        background: #f5f5f5 !important;
+        border-left: 3px solid #000000 !important;
+        color: #000000 !important;
+        page-break-inside: avoid;
+      }
+
+      .table-wrap {
+        overflow: visible !important;
+      }
+
+      table {
+        font-size: 9.5pt !important;
+        page-break-inside: auto;
+      }
+
+      tr {
+        page-break-inside: avoid;
+      }
+
+      th {
+        background: #e5e7eb !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+      }
+
+      td {
+        border: 1px solid #444444 !important;
+        color: #000000 !important;
+      }
+
+      /* 列印時自動揭開所有背誦遮罩 */
+      body.mask-mode .kw {
+        background: transparent !important;
+        color: #000000 !important;
+        text-decoration: none !important;
+      }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200 transition-colors duration-300 min-h-screen flex flex-col">
+<body>
 
-    <!-- =========================================
-         頂部導覽列 (固定於上方，列印時自動隱藏)
-         ========================================= -->
-    <header class="no-print sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
-                <!-- 左側：品牌標題與模組總覽切換 -->
-                <div class="flex items-center gap-3">
-                    <button onclick="showHomeView()" class="flex items-center gap-2.5 text-left group focus:outline-none" title="回到教育哲學模組總覽">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold shadow-sm group-hover:scale-105 transition">
-                            哲
-                        </div>
-                        <div>
-                            <h1 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
-                                教育哲學八大模組
-                            </h1>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400">互動式精華筆記系統</p>
-                        </div>
-                    </button>
-                </div>
+  <!-- ======================================================================
+       頂部工具列：回首頁、字體縮放、背誦遮罩、夜間模式、編輯、雲端、列印
+       ====================================================================== -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-group">
+        <!-- 若首頁檔名不同，請修改 href="index.html" -->
+        <a href="index.html" class="btn btn-primary" title="返回筆記總入口首頁">🏠 回首頁</a>
+        <span class="brand-title">教育哲學六大模組</span>
+      </div>
 
-                <!-- 右側：功能工具列（雲端狀態、回網站首頁、模組總覽、字體縮放、夜間模式、列印） -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <!-- 雲端同步狀態顯示徽章 -->
-                    <div id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700" title="雲端自動存檔狀態">
-                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span id="cloud-status-text">連線雲端中...</span>
-                    </div>
+      <div class="toolbar-actions">
+        <!-- 字體大小調整 -->
+        <button type="button" class="btn" id="btn-font-dec" title="縮小字體">A-</button>
+        <span class="font-indicator" id="font-size-label">18px</span>
+        <button type="button" class="btn" id="btn-font-inc" title="放大字體">A+</button>
 
-                    <!-- 回網站首頁連結（導向父層首頁 index.html） -->
-                    <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 transition" title="返回網站主首頁">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                        <span>回首頁</span>
-                    </a>
+        <!-- 背誦遮罩開關 -->
+        <button type="button" class="btn" id="btn-mask-toggle" title="隱藏關鍵字，點擊可逐一揭曉">👁️ 背誦遮罩</button>
 
-                    <!-- 本頁八大模組總覽按鈕 -->
-                    <button onclick="showHomeView()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="回到教育哲學模組總覽">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                        <span>模組總覽</span>
-                    </button>
+        <!-- 夜間模式開關 -->
+        <button type="button" class="btn" id="btn-dark-toggle" title="切換日間/夜間模式">🌙 夜間</button>
 
-                    <!-- 字體大小控制群組 -->
-                    <div class="inline-flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700" role="group" aria-label="調整字體大小">
-                        <button onclick="changeFontSize(-2)" class="px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="縮小字體">A-</button>
-                        <button onclick="resetFontSize()" id="font-size-label" class="px-2 py-1 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition" title="恢復預設字體">16px</button>
-                        <button onclick="changeFontSize(2)" class="px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="放大字體">A+</button>
-                    </div>
+        <!-- 直接編輯筆記開關 -->
+        <button type="button" class="btn btn-warn" id="btn-edit-toggle" title="開啟直接編輯筆記模式">✏️ 編輯筆記</button>
 
-                    <!-- 夜間模式切換按鈕 -->
-                    <button onclick="toggleDarkMode()" id="dark-mode-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition" title="切換日間/夜間模式">
-                        <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-                        <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                        <span class="hidden md:inline" id="dark-mode-text">夜間模式</span>
-                    </button>
+        <!-- 雲端同步視窗 -->
+        <button type="button" class="btn btn-success" id="btn-cloud-open" title="設定並將修改的筆記同步至雲端">☁️ 雲端同步</button>
 
-                    <!-- 列印筆記按鈕 -->
-                    <button onclick="printNotes()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition" title="列印目前顯示的筆記">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        <span>列印筆記</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- 列印時顯示的專屬標題頁首 -->
-    <div class="hidden print-only text-center border-b-2 border-slate-800 pb-3 mb-6">
-        <h1 class="text-2xl font-bold">教育哲學八大模組｜精緻化考前精華筆記</h1>
-        <p class="text-sm text-slate-600 mt-1" id="print-subtitle">完整八大模組總覽</p>
+        <!-- 列印筆記 -->
+        <button type="button" class="btn" id="btn-print" title="列印或另存為 A4 PDF">🖨️ 列印</button>
+      </div>
     </div>
+  </header>
 
-    <!-- =========================================
-         主內容容器
-         ========================================= -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-
-        <!-- 視圖一：模組總覽區 (Modules Dashboard) -->
-        <section id="home-view" class="no-print space-y-8">
-            <!-- 歡迎橫幅與快速操作 -->
-            <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 text-white p-6 sm:p-10 shadow-xl">
-                <div class="max-w-3xl">
-                    <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs sm:text-sm font-medium backdrop-blur-sm mb-3">
-                        教檢・教甄專用系統化筆記
-                    </span>
-                    <h2 class="text-2xl sm:text-4xl font-bold tracking-tight mb-3">
-                        教育哲學八大模組互動筆記
-                    </h2>
-                    <p class="text-indigo-100 text-sm sm:text-base leading-relaxed mb-6">
-                        完整收錄八大核心模組、歷屆申論擬答、對比表格與生活化記憶口訣。支援即時編輯與雲端自動存檔、字體縮放、夜間護眼模式與一鍵列印排版。
-                    </p>
-                    <div class="flex flex-wrap gap-3">
-                        <button onclick="openAllModules()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-indigo-700 font-bold text-sm sm:text-base shadow-md hover:bg-indigo-50 transition">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                            展開全部八大模組
-                        </button>
-                        <button onclick="printAllModules()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/30 text-white font-semibold text-sm sm:text-base backdrop-blur-sm transition">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                            一鍵列印全部筆記
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 關鍵字快速搜尋列 -->
-            <div class="relative max-w-xl mx-auto">
-                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                </div>
-                <input type="text" id="home-search-input" oninput="filterHomeCards(this.value)" placeholder="搜尋學者或關鍵字（例如：杜威、傅柯、6E、口訣、AI）..." class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm sm:text-base transition">
-            </div>
-
-            <!-- 八大模組卡片網格 (由 JS 動態渲染) -->
-            <div id="module-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                <!-- 動態卡片插入處 -->
-            </div>
-        </section>
-
-        <!-- 視圖二：筆記閱讀與編輯區 (Notes Reading & Editing View) -->
-        <section id="notes-view" class="hidden">
-            <div class="flex flex-col lg:flex-row gap-6 items-start">
-                <!-- 左側（桌面版）或頂部（行動版）：模組快速切換目錄 -->
-                <aside class="no-print w-full lg:w-64 lg:sticky lg:top-24 shrink-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">
-                        <h3 class="font-bold text-sm text-slate-900 dark:text-white">模組快速導覽</h3>
-                        <button onclick="showHomeView()" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                            模組總覽
-                        </button>
-                    </div>
-                    <nav id="sidebar-nav" class="flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-x-visible pb-1 lg:pb-0">
-                        <!-- 動態導覽按鈕插入處 -->
-                    </nav>
-                </aside>
-
-                <!-- 右側：主要筆記顯示與編輯區塊 -->
-                <div class="flex-1 w-full min-w-0 space-y-6">
-                    <!-- 頂部狀態與提示列 -->
-                    <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 rounded-2xl px-4 py-3 text-sm">
-                        <div class="flex items-center gap-2 text-indigo-900 dark:text-indigo-200">
-                            <svg class="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <span>點擊「<strong>修改筆記</strong>」即可直接增修內容，系統會於輸入停頓時<strong>自動存檔至雲端</strong>。</span>
-                        </div>
-                        <button onclick="openAllModules()" id="btn-show-all" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-50 dark:hover:bg-slate-700 transition">
-                            檢視全部模組
-                        </button>
-                    </div>
-
-                    <!-- 筆記卡片動態渲染容器 -->
-                    <div id="notes-container" class="space-y-8">
-                        <!-- 動態筆記內容插入處 -->
-                    </div>
-
-                    <!-- 底部快捷返回按鈕 -->
-                    <div class="no-print flex flex-wrap justify-center gap-3 pt-4 pb-8">
-                        <a href="index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 font-medium hover:bg-amber-100 dark:hover:bg-amber-900/60 shadow-sm transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                            回網站首頁
-                        </a>
-                        <button onclick="showHomeView()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                            回到模組總覽
-                        </button>
-                        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-sm transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
-                            回到頁面頂部
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- =========================================
-         頁尾資訊 (列印時隱藏)
-         ========================================= -->
-    <footer class="no-print border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
-        教育哲學八大模組互動筆記系統｜專為高效複習與清晰列印設計
-    </footer>
-
-    <!-- =========================================
-         自訂確認對話框 Modal (取代原生 confirm)
-         ========================================= -->
-    <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 transform transition-all">
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2" id="modal-title">確認還原筆記？</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-300 mb-6" id="modal-desc">還原後將會遺失您在此模組所做的修改，恢復成系統預設內容。</p>
-            <div class="flex justify-end gap-2.5">
-                <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">取消</button>
-                <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">確定還原</button>
-            </div>
-        </div>
+  <!-- ======================================================================
+       模組快速導覽列
+       ====================================================================== -->
+  <nav class="module-nav" aria-label="模組導覽">
+    <div class="module-nav-inner">
+      <a class="nav-pill" href="#mod-1">模組 1：知識論與心靈論</a>
+      <a class="nav-pill" href="#mod-2">模組 2：自然與實用主義</a>
+      <a class="nav-pill" href="#mod-3">模組 3：四大哲學與當代思潮</a>
+      <a class="nav-pill" href="#mod-4">模組 4：分析、倫理與正義</a>
+      <a class="nav-pill" href="#mod-5">模組 5：存在、現象與文化</a>
+      <a class="nav-pill" href="#mod-6">模組 6：批判與後現代</a>
     </div>
+  </nav>
 
-    <!-- =========================================
-         懸浮提示訊息 Toast (取代原生 alert)
-         ========================================= -->
-    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- ======================================================================
+       編輯模式橫幅（開啟編輯時顯示）
+       ====================================================================== -->
+  <div class="edit-banner" id="edit-banner">
+    <div class="edit-banner-inner">
+      <span><strong>✏️ 編輯模式已開啟：</strong>可直接點擊下方任何文字修改筆記（會自動存於本機瀏覽器）。</span>
+      <div>
+        <button type="button" class="btn-inline" id="btn-quick-cloud-save">☁️ 立即存進雲端</button>
+        <button type="button" class="btn-inline" id="btn-reset-default">↩️ 還原預設筆記</button>
+        <button type="button" class="btn-inline" id="btn-edit-done">✅ 完成編輯</button>
+      </div>
+    </div>
+  </div>
 
-    <!-- =========================================
-         JavaScript 應用程式邏輯與八大模組完整資料
-         ========================================= -->
-    <script>
-        /**
-         * 1. 八大模組完整預設資料庫 (Immutable Originals)
-         * 包含所有核心理論、表格、生活化口訣與歷屆考題擬答
-         */
-        const ORIGINAL_MODULES = [
-            {
-                id: 1,
-                badge: "模組一",
-                title: "教育哲學基礎：概論、知識論與心靈論",
-                summary: "哲學四大領域、工具與非工具價值、經驗/理性/批判主義、AI 雙關檢驗法與五大心靈論。",
-                keywords: "形上學 知識論 倫理學 美學 康德 經驗主義 理性主義 AI檢驗 心靈實體說 心靈狀態說 赫爾巴特",
-                html: `
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-2 mb-2">1. 哲學四大領域與教育價值論</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-4">
-                        <li><strong>四大基本領域</strong>：形上學（探討存在本質）、知識論（探討知識來源與檢驗）、倫理學（探討道德善惡）、美學（探討美感價值）。</li>
-                    </ul>
-                    <div class="note-table-wrapper">
-                        <table class="note-table">
-                            <thead>
-                                <tr>
-                                    <th>價值類型</th><th>哲學稱呼</th><th>核心定義</th><th>記憶口訣</th><th>學校教育實例</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="font-semibold">工具性價值</td><td>外在價值 (Extrinsic)</td><td>事物作為達成外在目的之「手段」，追求實用與功利結果。</td><td class="font-semibold text-indigo-600 dark:text-indigo-400">教育是手段</td><td>讀書為了考高分、進名校、找高薪工作、獲取社會地位。</td>
-                                </tr>
-                                <tr>
-                                    <td class="font-semibold">非工具性價值</td><td>內在價值 (Intrinsic)</td><td>事物「本身即為目的」，追求內在精神充實與健全人格。</td><td class="font-semibold text-indigo-600 dark:text-indigo-400">教育是目的</td><td>純粹享受求知樂趣、培養道德自律、美感體驗、探索自我價值。</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+  <!-- ======================================================================
+       主內容區：六大模組完整筆記（可編輯與雲端同步之根容器）
+       ====================================================================== -->
+  <main class="container" id="notes-root">
 
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-6 mb-2">2. 知識論三大派別與檢驗法（含 AI 內容檢驗實戰）</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-4">
-                        <li><strong>經驗主義 (Empiricism)</strong>：知識源於感官經驗、後天實證與觀察。代表人物：<strong>培根</strong>（歸納法：由下到上，從個別經驗發現新知識）、<strong>洛克</strong>（白板論、強調經驗、培養英國紳士）、<strong>休謨</strong>。</li>
-                        <li><strong>理性主義 (Rationalism)</strong>：知識源於先驗理性、邏輯演繹與本質原則。代表人物：<strong>笛卡兒</strong>（天賦論、「我思故我在」、懷疑論、演繹法：由上到下，從普遍公理推導個別結論；側重認知邏輯論證，非學校民主社群運作）、<strong>柏拉圖</strong>（理型、觀念論、靈魂論、洞穴寓言；《理想國》主張「哲學家皇帝」中央集權精英統治，不認同普羅學生自主平權或民主自治）。</li>
-                        <li><strong>批判主義（康德）</strong>：調和「理性主義」與「經驗主義」的極端偏頗，主張後天經驗與先天理性缺一不可。名言：「<em>沒有內涵的思想是空的，沒有概念的直覺是盲目的。</em>」</li>
-                        <li><strong>實用主義 (Pragmatism)</strong>：以「能否有效解決真實問題、實踐效果與工具價值」作為檢驗標準。</li>
-                        <li><strong>AI 教學內容雙關檢驗法（114 年教檢綜合題核心）</strong>：
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>第一關（理性主義檢驗—抓邏輯矛盾）</strong>：先不查資料，直接檢視 AI 回答的演繹結構、前提與結論是否有因果謬誤、自相矛盾或偷換概念（內部一致性）。</li>
-                                <li><strong>第二關（經驗主義檢驗—抓事實幻覺）</strong>：將 AI 教案於課堂「實驗試教」觀察學生反應；並將 AI 提出的專有名詞、統計數據、年份、法條或文獻與客觀權威資料交叉比對（或跑程式碼實測），確認無憑空捏造（Hallucination）。</li>
-                            </ul>
-                        </li>
-                    </ul>
+    <!-- ==================== 模組 1 ==================== -->
+    <section class="module-card" id="mod-1">
+      <h2 class="module-header">模組 1：哲學基礎、知識論與心靈論</h2>
 
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-6 mb-2">3. 五大心靈論比較</h3>
-                    <div class="note-table-wrapper">
-                        <table class="note-table">
-                            <thead>
-                                <tr><th>學說名稱</th><th>代表與對心靈的看法</th><th>教育與教學重點</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr><td class="font-semibold">心靈實體說</td><td>心靈天生具備獨立器官或官能（記憶、推理、想像、意志）。</td><td>形式訓練說：像練肌肉般透過苦讀、背誦磨練固有能力。</td></tr>
-                                <tr><td class="font-semibold">心靈狀態說</td><td><strong>赫爾巴特</strong>提出。否定先天氣能，心靈最初如白紙，是由後天經驗形成的「觀念／表象」流動、組合、排斥構成的狀態流。</td><td>重視教材排列、提示與新舊表象的「類化原則」。</td></tr>
-                                <tr><td class="font-semibold">行為主義心靈論</td><td>心靈是「黑盒子」，僅為刺激與反應 (S-R) 的連結。</td><td>環境控制、行為訓練。</td></tr>
-                                <tr><td class="font-semibold">完形心理學</td><td>心靈是整體知覺的重組與頓悟。</td><td>理解整體結構、發現學習。</td></tr>
-                                <tr><td class="font-semibold">實驗主義（杜威）</td><td>心靈是與環境互動、解決問題的工具。</td><td>做中學、經驗改造。</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                `
-            },
-            {
-                id: 2,
-                badge: "模組二",
-                title: "西洋傳統與近代教育思想大家",
-                summary: "唯實論、赫爾巴特、愛與自由先驅、盧梭/史賓賽/皮亞傑對比、斯普朗格文化教育學與六型人格。",
-                keywords: "唯實論 亞里斯多德 康美紐斯 赫爾巴特 裴斯泰洛齊 福祿貝爾 巴斯道 尼爾 夏山學校 盧梭 史賓賽 皮亞傑 斯普朗格 霍蘭德 鮑爾斯 口訣",
-                html: `
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-2 mb-2">1. 唯實論、科學教育學與古典先驅</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-4">
-                        <li><strong>唯實論／實在論</strong>：影響後來的精粹主義與永恆主義。強調教育理性、科學方法、紀律與習慣養成，反對體罰，教師為權威與引導者。</li>
-                        <li><strong>亞里斯多德</strong>：經驗與觀察是認識真理的基礎，善用演繹法（由上到下，解釋與論證已知知識的邏輯必然性）。</li>
-                        <li><strong>康美紐斯（跨美紐斯）</strong>：著《世界圖解》，主張感官唯實教學、實物教學。</li>
-                        <li><strong>懷德海</strong>：古典與近代哲學代表人物之一。</li>
-                        <li><strong>赫爾巴特（科學教育學之父）</strong>：主張心靈狀態說、科學性與系統化。<strong>教學目的以「倫理學」為主，教學方法以「心理學」為主</strong>。
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>四段教學法</strong>：明瞭 ➔ 聯合 ➔ 系統 ➔ 方法（注意新舊表象的類化原則）。</li>
-                                <li><strong>弟子萊因 (Rein) 擴充為五段教學法</strong>：預備 ➔ 提示 ➔ 比較 ➔ 總括 ➔ 應用。</li>
-                                <li><strong>受批判處</strong>：過於理性主義且由教師主導控制，將學生視為被動容器，忽略主動性與內在興趣，成為進步主義（杜威）批判的焦點。</li>
-                            </ul>
-                        </li>
-                        <li><strong>愛與自由教育先驅</strong>：
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>裴斯泰洛齊</strong>：平民教育之父，「教育無他，唯愛與榜樣」。</li>
-                                <li><strong>福祿貝爾</strong>：幼教之父，承繼「愛與榜樣」，發明第一套系統性教具「恩物」，強調透過「遊戲」學習。</li>
-                                <li><strong>巴斯道</strong>：創辦「泛愛學校」，嚴禁體罰。</li>
-                                <li><strong>尼爾 (A. S. Neill)</strong>：英國「夏山學校」創辦人，自由教育與民主學校先驅。最著名實踐為「學校大會／自治會」，全體師生享有平等立法與表決權，共同制定校規與解決衝突。</li>
-                            </ul>
-                        </li>
-                    </ul>
+      <h3>一、哲學概論與知識論三大派別</h3>
+      <p>哲學包含四大基本領域：<strong class="kw">形上學</strong>（宇宙本質）、<strong class="kw">知識論</strong>（知識來源與檢驗）、<strong class="kw">倫理學</strong>（道德善惡）與<strong class="kw">美學</strong>（美感價值）。知識論必考派別對照如下：</p>
 
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-6 mb-2">2. 自然主義、科學主義與認知發展三大家對比</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-3">
-                        <li><strong>盧梭</strong>：《愛彌兒》消極教育、自然處罰、發展先於學習（影響皮亞傑）、社會契約論（共同利益、培養利他、囚徒困境、公民不服從）。</li>
-                        <li><strong>史賓賽</strong>：《教育論》，主張「生活預備說」（為完美生活做準備）。<strong>生活活動價值排序</strong>：直接與間接自我生存 ➔ 養育子女 ➔ 社會與政治生活 ➔ 休閒娛樂與藝文活動。</li>
-                        <li><strong>皮亞傑</strong>：名言「邏輯是思想的道德，而道德則是行為的邏輯」。認為「道德感並非天賦」，亦非跳躍式發展，而是與心智／認知發展具有<strong>平行關係</strong>（如去中心化、邏輯推理成熟時，道德同步從「他律」轉向「自律」，對應具體運算轉向形式運算）。</li>
-                    </ul>
-                    <div class="mnemonic-box my-3 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-sm">
-                        <strong>💡 生活口訣（史賓賽活動價值排序）：</strong>「<strong>先求生，再養娃，管國家，才放假</strong>」（生存 ➔ 養育 ➔ 社政 ➔ 休閒）。
-                    </div>
-                    <div class="note-table-wrapper">
-                        <table class="note-table">
-                            <thead>
-                                <tr><th>比較項目</th><th>盧梭 (J. J. Rousseau)</th><th>史賓賽 (H. Spencer)</th><th>皮亞傑 (J. Piaget)</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr><td class="font-semibold">理論基礎</td><td>自然主義、浪漫主義</td><td>實用主義、進化論、科學主義</td><td>認知發展論、建構主義</td></tr>
-                                <tr><td class="font-semibold">教育目的</td><td>培養「自然人」，保存良善本性。</td><td>為「未來的完美生活」做準備。</td><td>發展認知結構，培養具創造力與批判力的主體。</td></tr>
-                                <tr><td class="font-semibold">學生觀</td><td>兒童有其獨特地位（發現兒童），非縮小的成人。</td><td>兒童是進化的個體，應透過科學方法訓練。</td><td>兒童是「主動的科學家」，透過環境互動建構知識。</td></tr>
-                                <tr><td class="font-semibold">課程重點</td><td>生活導向：反對書本，強調感官經驗與身體活動。</td><td>科學導向：強調科學知識最有價值，具高度實用性。</td><td>發展導向：課程應符合兒童的認知發展階段。</td></tr>
-                                <tr><td class="font-semibold">教學方法</td><td>消極教育、自然後果法、做中學。</td><td>自然後果說、由簡單到複雜、自我發現。</td><td>發現學習、提供與發展階段相稱的具體環境。</td></tr>
-                                <tr><td class="font-semibold">道德觀</td><td>順應自然天性，遠離社會汙染。</td><td>自然後果說：讓孩子承擔行為的自然結果。</td><td>從他律到自律：隨認知成熟與社會互動發展。</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>派別</th>
+              <th>核心主張與關鍵字</th>
+              <th>推理方式</th>
+              <th>檢驗真理標準</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>理性主義</strong></td>
+              <td>先驗理性、天賦觀念、本質主義</td>
+              <td><strong class="kw">演繹法</strong>（由上到下：普遍公理 → 個別結論）</td>
+              <td>邏輯一致性、無矛盾性</td>
+            </tr>
+            <tr>
+              <td><strong>經驗主義</strong></td>
+              <td>感官經驗、後天實證、實驗觀察</td>
+              <td><strong class="kw">歸納法</strong>（由下到上：個別事實 → 一般原則）</td>
+              <td>客觀數據、事實與實證結果</td>
+            </tr>
+            <tr>
+              <td><strong>批判主義</strong></td>
+              <td><strong class="kw">康德</strong>：調和理性與經驗極端；先天理性與後天經驗缺一不可</td>
+              <td>統合先天概念與後天經驗</td>
+              <td>名言：「沒有內涵的思想是空的，沒有概念的直覺是盲目的」</td>
+            </tr>
+            <tr>
+              <td><strong>實用主義</strong></td>
+              <td>解決問題、實踐效果、工具價值</td>
+              <td>探究與實作驗證</td>
+              <td>能否有效解決真實問題</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-6 mb-2">3. 文化教育學（新康德主義）與生態文化教育</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-3">
-                        <li><strong>斯普朗格 (Eduard Spranger)</strong>：新康德主義與德國文化教育學派代表。教育目的為「啟發生命、傳遞價值、創造文化」。
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>與批判教育學對比</strong>：斯普朗格重視「文化傳統的延續」，批判教育學偏向「傳統權威的挑戰」。</li>
-                                <li><strong>教育思想三大支柱</strong>：(1) 文化傳遞與人格啟發（透過文化結晶喚醒內在價值，達成人格統一）；(2) <strong>教育之愛</strong>（具「開顯性」的愛，看見並開發學生潛能）；(3) <strong>同感作用 (Sympathy)</strong>（敏銳感悟並進入學生生命狀態，理解其主觀意義決定系統，類似現象學「生活世界」）與<strong>全人教育</strong>（專業化前先奠定均衡價值觀，避免流於單一價值狹隘）。</li>
-                            </ul>
-                        </li>
-                    </ul>
-                    <div class="mnemonic-box my-3 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-sm">
-                        <strong>💡 生活口訣（斯普朗格人格六類型）：</strong>「<strong>真厲（利）害！美愛全（權）勝（聖）</strong>」（理論真、經濟利、審美美、社會愛、權力權、宗教聖）。
-                    </div>
-                    <div class="note-table-wrapper">
-                        <table class="note-table">
-                            <thead>
-                                <tr><th>人格類型</th><th>追求價值</th><th>特徵與導向</th><th>演變為霍蘭德代碼</th><th>現代職業應用示例</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr><td class="font-semibold">理論型 (Theoretical)</td><td>真理</td><td>追求客觀知識、邏輯與系統性理解。</td><td>I (研究型)</td><td>科學家、分析師、研發人員</td></tr>
-                                <tr><td class="font-semibold">經濟型 (Economic)</td><td>利（用）</td><td>重視實用性、效率、物質報酬與資源分配。</td><td>E (企業型)</td><td>創業家、管理職、業務人員</td></tr>
-                                <tr><td class="font-semibold">審美型 (Aesthetic)</td><td>美</td><td>追求和諧、感官體驗與自我獨特表達。</td><td>A (藝術型)</td><td>設計師、藝術家、創意企劃</td></tr>
-                                <tr><td class="font-semibold">社會型 (Social)</td><td>愛</td><td>重視利他、奉獻、人際關懷與同情心。</td><td>S (社會型)</td><td>教師、輔導員、社會工作者</td></tr>
-                                <tr><td class="font-semibold">權力型 (Power)</td><td>權</td><td>追求影響力、支配地位、領導力與競爭力。</td><td>E (企業型-部分)</td><td>政治家、高階主管</td></tr>
-                                <tr><td class="font-semibold">宗教型 (Religious)</td><td>聖</td><td>追求生命意義、神聖感與宇宙絕對者連結。</td><td>S/A/I (視活動而定)</td><td>哲學家、身心靈導師</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <ul class="list-disc pl-5 mt-3">
-                        <li><strong>鮑爾斯 (C. A. Bowers)</strong>：倡導「生態文化教育理論」，主張批判與保存並行，重視「文化公地」。</li>
-                    </ul>
-                `
-            },
-            {
-                id: 3,
-                badge: "模組三",
-                title: "當代四大教育哲學與杜威實用主義",
-                summary: "杜威反省性思維五步驟、進步主義三大理念與啟示、永恆主義、精粹主義與重建主義。",
-                keywords: "杜威 實用主義 工具主義 反省性思維 進步主義 克伯屈 方案學習法 永恆主義 赫欽斯 精粹主義 重建主義 口訣",
-                html: `
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-2 mb-2">1. 杜威 (J. Dewey) 的實用／實驗／工具主義</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-3">
-                        <li><strong>核心觀點</strong>：做中學、經驗重組與改造、探究及解決問題。教學上重視四大原則：<strong>目標性、主動性、完整性、繼續性</strong>。</li>
-                        <li><strong>反省性思維 (Reflective Thinking) 五步驟</strong>：起源於「疑難的情境」：
-                            <ol class="list-decimal pl-5 mt-1 space-y-1">
-                                <li>暗示／遭遇困難（例：李老師引導學生觀察環境遭破壞照片）</li>
-                                <li>理智化／界定問題（例：思考破壞原因）</li>
-                                <li>提出假設（例：討論解決方法）</li>
-                                <li>推理／推論結果（例：推論可行解決方案）</li>
-                                <li>驗證（例：分享行動策略並透過行動實踐驗證）</li>
-                            </ol>
-                        </li>
-                    </ul>
-                    <div class="mnemonic-box my-3 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-sm">
-                        <strong>💡 生活口訣（看病五步驟記反省性思維）：</strong>「<strong>哪裡痛（遇困難）➔ 找病因（界定問題）➔ 猜感冒（提假設）➔ 想藥效（推論）➔ 吃藥看有沒有好（驗證）</strong>」。
-                    </div>
+      <div class="box-mnemonic">
+        <span class="box-title">💡 歸納 vs. 演繹秒殺口訣</span>
+        「<strong>培</strong>根養土從下往上（經驗<strong>歸納</strong>發現新知）；<strong>笛</strong>子吹氣從上往下（理性<strong>演繹</strong>論證必然）」。
+      </div>
 
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-6 mb-2">2. 四大教育哲學總覽</h3>
-                    <ul class="list-disc pl-5 space-y-2.5">
-                        <li><strong>進步主義</strong>：以學生興趣為核心。代表：<strong>杜威</strong>（做中學）、<strong>克伯屈</strong>（方案學習法／計畫法：問題中心，重視學生即時心理，師生共同決定課程目標 ➔ 擬定計畫 ➔ 執行 ➔ 評量，透過觀察、紀錄、評量調整學習經驗）。
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>三大主要教育理念</strong>：(1) <strong>以學生為中心</strong>（擺脫灌輸，依興趣、本能、需要與認知發展主動探索）；(2) <strong>做中學</strong>（在實作、實驗與解決真實問題中主動建構知識）；(3) <strong>學校即社會，教育即生活</strong>（學校非僅為未來準備，本身即真實生活延伸，培養公民素養與人際合作）。</li>
-                                <li><strong>對我國教育兩大啟示</strong>：(1) <strong>落實「終身學習」與「教育即生長」</strong>（避免升學主義與智育評量磨滅興趣，教師為引導者，讓學生離校後仍持續經驗重組）；(2) <strong>營造「民主境教」與「素養導向」</strong>（加強學生自治、親師生共治與潛在課程薰陶，透過跨領域專題探究將知識轉化為生活素養）。</li>
-                            </ul>
-                        </li>
-                        <li><strong>永恆主義（赫欽斯）</strong>：主張人生來就想學習、採「博雅課程」與「偉大經典」、最好的教育造就最好的人、沒有不可教的學生。</li>
-                        <li><strong>精粹主義</strong>：學習以教師為中心、重視學生努力、接受體罰、強調教科書與基礎核心學科。</li>
-                        <li><strong>重建主義</strong>：後進步主義，視教育為改變社會的動能，主張把社區問題帶入學校、推動國際化課程、重建社會文化（與文化教育學相連）。實踐流程：<strong>問題覺知 ➔ 原因分析 ➔ 行動策略擬定</strong>。</li>
-                    </ul>
-                `
-            },
-            {
-                id: 4,
-                badge: "模組四",
-                title: "分析哲學、倫理學與品德教育",
-                summary: "皮特斯教育三規準、謝夫勒、四種懲罰比較、義務論/效益論/德行論、正義論與修復式正義、品德 6E。",
-                keywords: "分析哲學 皮特斯 教育三規準 謝夫勒 報應 感化 恕道 懲戒 康德 義務論 邊沁 效益論 羅爾斯 正義論 修復式正義 6E 品德教育 口訣",
-                html: `
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-2 mb-2">1. 分析哲學（概念的釐清與應用）</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-3">
-                        <li><strong>皮特斯 (R. S. Peters) 教育三規準</strong>：<strong>認知性</strong>（合認知）、<strong>價值性</strong>（合價值）、<strong>自願性</strong>（合自願）。</li>
-                        <li><strong>謝夫勒 (I. Scheffler) 教學定義與隱喻</strong>：
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>教學意向不可缺</strong>：若無教學意向，即使他人學到了也只能稱為「學習」，絕非「教學」。</li>
-                                <li><strong>不同於單向「告訴 (Telling)」</strong>：教學隱含促成學生理解，並遵守合理、道德的教學方法。</li>
-                                <li><strong>延伸概念</strong>：「無言之教」仍屬教學；教「事實」和教「規範」不同。</li>
-                            </ul>
-                        </li>
-                        <li><strong>教師三種權威</strong>：行政權威、學術權威、道德權威。</li>
-                    </ul>
-                    <div class="mnemonic-box my-3 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-sm">
-                        <strong>💡 生活口訣（皮特斯三規準）：</strong>「<strong>認真（認知）有價（價值），自然（自願）學</strong>」。
-                    </div>
-                    <div class="note-table-wrapper">
-                        <table class="note-table">
-                            <thead>
-                                <tr><th>懲罰類型</th><th>核心目的</th><th>時間／關係導向</th><th>關鍵特徵與舉例</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr><td class="font-semibold">(A) 報應性懲罰</td><td>維護正義與公平（以牙還牙）</td><td>過去導向（針對已發生過錯）</td><td>惡有惡報、抵銷罪過，不問未來是否改過（如打破玻璃照價賠償、殺人償命）。</td></tr>
-                                <tr><td class="font-semibold">(B) 感化性懲罰</td><td>導正行為、品格重塑（教育目的）</td><td>未來導向（著眼受罰者改變）</td><td>視為治療與教育，透過輔導、勞動服務或悔過書讓學生覺悟向善（最符合教育本質）。</td></tr>
-                                <tr><td class="font-semibold">(C) 恕道性懲罰</td><td>修復關係、寬容接納、實質公平</td><td>關係導向（重建和諧、推己及人）</td><td>不主張機械齊一化，考量動機、情境與背景差異給予彈性處理（實質公平）；給予改過機會與寬恕以重融團體（常與修復式正義或感化重疊）。</td></tr>
-                                <tr><td class="font-semibold">(D) 懲戒性懲罰</td><td>殺雞儆猴、預防再犯</td><td>未來導向（著眼群體與預防）</td><td>公開處罰讓當事人不敢再犯，並警告旁觀者勿效法（如朝會公開記過）。</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+      <h3>二、理性主義、經驗主義與唯實論（實在論）</h3>
+      <p><strong>唯實論（實在論）總覽</strong>：影響後來的精粹主義與永恆主義。主張教育理性、科學方法，重視紀律與習慣養成，反對體罰，教師為權威與引導者。</p>
 
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-6 mb-2">2. 倫理學派別與正義論</h3>
-                    <ul class="list-disc pl-5 space-y-2 mb-4">
-                        <li><strong>三大規範倫理學（以「說謊」為例）</strong>：
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>德行倫理學（亞里斯多德）</strong>：透過品德核心價值的實踐，培養正確的道德行為與習慣。</li>
-                                <li><strong>義務論（康德）</strong>：道德是絕對的、動機比行為重要、強調「定言律令」與「人是目的，而非工具」。誠實是絕對責任，即使出於善意說謊也違背道德律，且把學生當手段；教育上「鼓勵學生自我探索、成為理性自律的人」最符合此精神。</li>
-                                <li><strong>效益論（邊沁、密爾）</strong>：著眼行為後果與「最大多數人的最大幸福原則」（利大於弊）。邊沁視監獄為矯正機構；教育上若「善意的謊言」能建立自信、增強動機且利益遠大於欺瞞代價，則合乎道德。</li>
-                            </ul>
-                        </li>
-                        <li><strong>社會脈絡中的正義論</strong>：
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>羅爾斯 (Rawls) 正義論</strong>：強調公平、差異原則（含分配、程序、匡正、修復正義）。</li>
-                                <li><strong>需求的正義 (Justice of Need)</strong>：依個人不同需求「各取所需」（例：10歲哥哥與2歲妹妹食量不同，分到不同大小的蛋糕但兩人都吃飽滿足）。</li>
-                                <li><strong>分配性正義</strong>：社會資源與負擔合理分配的總體概念（初期學生認為「給一樣多」偏向形式平等）。</li>
-                                <li><strong>補償性正義</strong>：對過去遭受不公、損害或弱勢團體給予補救與補償。</li>
-                                <li><strong>報酬的正義</strong>：依付出努力或貢獻獲得相應回報（應報／比例原則）。</li>
-                                <li><strong>修復式正義（恕道性精神）</strong>：強調「降低衝突、促進和解及修復關係」，確保安全與尊重的對話環境，聚焦於「傷害與修補」而非指責與懲罰。<strong>優點</strong>：因材施罰與修復關係，建立同理心與包容班級文化；<strong>缺點（常考陷阱）</strong>：若缺乏完善輔導機制，可能無法讓加害者深刻體認法律責任，或造成受害者被強迫原諒的「二次傷害」。</li>
-                            </ul>
-                        </li>
-                        <li><strong>當代進階議題</strong>：<strong>能力取向</strong>（不只看資源，更看個體「能做什麼、成為什麼」的機會和自由）；<strong>人類核心能力</strong>（生命、身體健康、情感、理性實踐、人際關係）。</li>
-                    </ul>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>派別</th>
+              <th>代表學者</th>
+              <th>核心理論與教育考點</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>理性主義</td>
+              <td><strong>柏拉圖</strong></td>
+              <td>理型論、觀念論、靈魂論、洞穴喻。《理想國》主張「<strong class="kw">哲學家皇帝</strong>」高度中央集權、階級嚴密精英統治，<strong>不認同</strong>普羅學生自主平權或自發民主自治。</td>
+            </tr>
+            <tr>
+              <td>理性主義</td>
+              <td><strong>笛卡兒</strong></td>
+              <td>古典理性主義代表、天賦論、「我思故我在」、懷疑論。側重認知心智邏輯演繹論證，非學校民主社群運作。</td>
+            </tr>
+            <tr>
+              <td>經驗／唯實</td>
+              <td><strong>亞里斯多德</strong></td>
+              <td>經驗與觀察是認識真理的基礎；提出<strong class="kw">演繹法</strong>（由上到下，解釋與論證已知知識的邏輯必然性）。</td>
+            </tr>
+            <tr>
+              <td>經驗／唯實</td>
+              <td><strong>培根</strong></td>
+              <td>提出<strong class="kw">歸納法</strong>（由下到上，發現新知識）與破除偏見的<strong class="kw">四偶像說</strong>。</td>
+            </tr>
+            <tr>
+              <td>經驗／唯實</td>
+              <td><strong>洛克</strong></td>
+              <td><strong class="kw">白板論</strong>（心靈如白紙），強調後天經驗，主張培養「英國紳士」。</td>
+            </tr>
+            <tr>
+              <td>經驗／唯實</td>
+              <td><strong>誇美紐斯</strong></td>
+              <td>著有《<strong class="kw">世界圖解</strong>》，主張感官唯實教學、實物教學。</td>
+            </tr>
+            <tr>
+              <td>其他收錄</td>
+              <td><strong>休謨、懷德海</strong></td>
+              <td>經驗主義與唯實論脈絡重要代表人物。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-6 mb-2">3. 品德教育實務推動</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-3">
-                        <li><strong>創新品德教育 6E 教學法</strong>：典範學習、啟發思辨、體驗反思、環境形塑、勸勉激勵、正向期許。</li>
-                        <li><strong>道德教學模式</strong>：角色扮演、價值澄清、價值分析、道德兩難。</li>
-                        <li><strong>班級經營實踐</strong>：生活實踐、共同討論班規、培養民主素養、平等同理對話、建立紀律、觀念取替。</li>
-                    </ul>
-                    <div class="mnemonic-box my-3 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-sm">
-                        <strong>💡 生活口訣（品德教育 6E）：</strong>「<strong>點（典）起（啟）體環，勸你正（正向）能量</strong>」。
-                    </div>
-                `
-            },
-            {
-                id: 5,
-                badge: "模組五",
-                title: "批判教育學",
-                summary: "邊界教育學、壓迫五張臉孔、葛蘭西文化霸權、弗雷勒囤積式 vs. 提問式教育、吉魯與麥克拉倫比較。",
-                keywords: "批判教育學 邊界教育學 壓迫五張臉孔 楊格 葛蘭西 文化霸權 弗雷勒 囤積式 提問式 吉魯 麥克拉倫 轉化型知識分子 符應原則 口訣",
-                html: `
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-2 mb-2">1. 核心精神與重要概念</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-3">
-                        <li><strong>基本立場</strong>：又稱「邊界教育學」。視教育為道德與精神事業、社會檢驗工具、<strong>文化政治學（教育絕非中立）</strong>，追求激進的解放目標。強調「自我啟蒙與反思」，看透社會結構對自己的宰制（虛假意識），而非單純為了「批判他人」。</li>
-                        <li><strong>關鍵命題</strong>：歷史中的知識並非不變真理，須透過反思與實踐不斷解放；批判意識形態、抗拒霸權；覺察教學對話中的霸權與潛移默化的符應；主張「教育更政治化、政治更教育化」，發展「批判性語言」與「可能性語言」。</li>
-                        <li><strong>社會再製與資本概念</strong>：社會階級複製、抵抗與資本形成（文化資本、社會資本、文化創生）、語言符碼。</li>
-                        <li><strong>包爾斯與金提斯 (Bowles & Gintis)</strong>：馬克思經濟學家，提出「符應原則」。</li>
-                        <li><strong>楊格 (Iris Marion Young) 壓迫的五張臉孔</strong>：暴力、剝削、無能、邊緣化、文化帝國主義。</li>
-                    </ul>
-                    <div class="mnemonic-box my-3 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-sm">
-                        <strong>💡 生活口訣（壓迫的五張臉孔）：</strong>「<strong>暴剝無邊文</strong>（暴君剝削無邊文化）」。
-                    </div>
+      <div class="box-mnemonic">
+        <span class="box-title">💡 培根「四偶像說」口訣</span>
+        「<strong>族</strong>（全人類通病）、<strong>洞</strong>（個人小圈圈）、<strong>市</strong>（市場聊天詞不達意）、<strong>劇</strong>（迷信大戲台上的權威）」。
+      </div>
 
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-6 mb-2">2. 關鍵思想家深度解析</h3>
-                    <ul class="list-disc pl-5 space-y-2 mb-3">
-                        <li><strong>葛蘭西 (Antonio Gramsci) 文化霸權</strong>：統治階級維持統治分兩種方式—<strong>強制 (Coercion)</strong>（軍警法律武力統治）與<strong>霸權 (Hegemony)</strong>（透過學校、教會、媒體傳播特定價值，使受壓迫者視為「常識」並自願服從）。若不質疑教材中的「理所當然」，便會成為不公義現狀的幫凶。</li>
-                    </ul>
-                    <div class="note-table-wrapper">
-                        <table class="note-table">
-                            <thead><tr><th>核心概念</th><th>對教育的詮釋</th></tr></thead>
-                            <tbody>
-                                <tr><td class="font-semibold">霸權 (Hegemony)</td><td>學校是傳遞統治階級意志的場域。</td></tr>
-                                <tr><td class="font-semibold">常識 (Common Sense)</td><td>被視為理所當然、不需質疑的權力偏見。</td></tr>
-                                <tr><td class="font-semibold">實踐 (Praxis)</td><td>透過反省與行動來挑戰並改變現狀。</td></tr>
-                                <tr><td class="font-semibold">增能 (Empowerment)</td><td>讓學生具備看穿霸權並自我解放的能力。</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>偶像名稱</th>
+              <th>偏見來源</th>
+              <th>一句話核心說明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="kw">種族偶像</strong></td>
+              <td>人類共通本性</td>
+              <td>感官與理智有限，習慣用「人類的主觀角度」推測萬物。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">洞穴偶像</strong></td>
+              <td>個人經驗背景</td>
+              <td>受性格、教育與環境限制，只從「自己的小圈圈」看世界。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">市場偶像</strong></td>
+              <td>語言與溝通</td>
+              <td>詞彙含糊或誤用，導致人際交流時產生誤解與混淆。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">劇場偶像</strong></td>
+              <td>權威與傳統學說</td>
+              <td>盲目相信既有理論或權威，把人為學說當成絕對真理。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-                    <ul class="list-disc pl-5 space-y-2 mt-5 mb-3">
-                        <li><strong>弗雷勒 (Paulo Freire)</strong>：著《受壓迫者教育學》，視教師為「文化工作者」。</li>
-                    </ul>
-                    <div class="note-table-wrapper">
-                        <table class="note-table">
-                            <thead><tr><th>意識階段</th><th>特徵描述</th><th>對問題的態度</th></tr></thead>
-                            <tbody>
-                                <tr><td class="font-semibold">1. 半放逐意識 (Semi-intransitive)</td><td>聽天由命，認為現狀是上帝旨意或命運，自己無法改變。</td><td>忽視問題或歸於命運。</td></tr>
-                                <tr><td class="font-semibold">2. 素樸轉移意識 (Naive Transitive)</td><td>開始想改變，但理解淺薄，易受情緒煽動，傾向爭辯。</td><td>過度簡化問題、情感導向。</td></tr>
-                                <tr><td class="font-semibold">3. 批判意識 (Critical Consciousness)</td><td>能進行「問題呈現」與深度對話，理解壓迫的結構本質，並訴諸實踐。</td><td>系統化分析、理性對話與行動。</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <ul class="list-disc pl-5 space-y-1.5 mt-3 mb-5">
-                        <li><strong>囤積式（銀行式）教育</strong>：視學生為「空容器／銀行帳戶」，教師為「存款人」，單向灌輸儲存知識，學生機械背誦，剝奪創造力與批判意識，維持壓迫現狀。師生為主客對立的階級關係（教師為絕對權威單向傳授者；學生為無知客體被動接收者）。</li>
-                        <li><strong>提問式教育</strong>：奠基於平等的「對話 (Dialogue)」，教師將現實轉化為「問題」引導學生結合生活經驗反思，喚醒「批判意識」，使學生成為能改變不合理結構的行動主體。師生為互為主體的平等關係（教師為知識引導者與共同探究者；學生為主動建構參與者，教學相長）。</li>
-                    </ul>
+      <h3>三、科學教育學（赫爾巴特）與心靈論流派比較</h3>
+      <ul>
+        <li><strong>赫爾巴特（科學教育學之父）</strong>：強調科學性與系統化；教學目的以「<strong class="kw">倫理學</strong>」為主，教學方法以「<strong class="kw">心理學</strong>」為主，重視教材排列與提示。</li>
+        <li><strong>心靈狀態說</strong>：否定心靈具有先天官能，主張心靈最初是一張白紙（受容器），由後天經驗形成的「觀念（表象）」不斷流動、組合、排斥與互動構成「狀態流」。</li>
+        <li><strong>教學法演變</strong>：<strong class="kw">四段教學法</strong>（明瞭 → 聯合 → 系統 → 方法，注重「新舊表象的類化原則」）；弟子<strong class="kw">萊因 (Rein)</strong> 擴充為<strong class="kw">五段教學法</strong>（預備 → 提示 → 比較 → 總括 → 應用）。</li>
+        <li><strong>所受批評</strong>：過於理性主義、主要由教師控制，將學生視為被動容器而忽略主動性與內在興趣，成為進步主義（杜威）批判焦點。</li>
+      </ul>
 
-                    <ul class="list-disc pl-5 space-y-1.5 mb-3">
-                        <li><strong>吉魯 (Henry Giroux) vs. 麥克拉倫 (Peter McLaren)</strong>：
-                            <strong>共同點</strong>：皆主張教育具「政治性」、教師應為「轉化型知識分子」（吉魯最早正式提出，麥克拉倫深化並融入強烈馬克思色彩與校園實務），協助學生「增能賦權」。<strong>相異點</strong>：吉魯偏向民主政治與文化研究；麥克拉倫更傾向社會主義與底層解放。
-                        </li>
-                    </ul>
-                    <div class="note-table-wrapper">
-                        <table class="note-table">
-                            <thead><tr><th>比較維度</th><th>吉魯 (Henry Giroux)</th><th>麥克拉倫 (Peter McLaren)</th></tr></thead>
-                            <tbody>
-                                <tr><td class="font-semibold">核心定義</td><td>教師非執行指令的技術員，而是結合「思辯」與「實踐」的知識分子。</td><td>教師應具備「邊界跨越者」身分，在校園揭露並挑戰不平等權力結構。</td></tr>
-                                <tr><td class="font-semibold">對教師要求</td><td>將教室轉化為民主公共領域，帶領學生批判審視社會秩序。</td><td>對「霸權」具敏感度，將學生個人痛苦與社會結構性壓迫連結。</td></tr>
-                                <tr><td class="font-semibold">語言特質</td><td>發展「批判的語言」與「希望的語言」，建立民主社會願景。</td><td>具煽動性與戰鬥性，常用馬克思主義術語批判階級、種族與物質基礎。</td></tr>
-                                <tr><td class="font-semibold">實踐重點</td><td>側重「公民素養」建構，培養參與民主政治能力。</td><td>側重「社會解放」與對抗資本主義，強調教育是階級鬥爭一部分。</td></tr>
-                                <tr><td class="font-semibold">主要著作</td><td>《教師作為轉化型知識分子》、《教育中的理論與抗拒》</td><td>《校園生活》(Life in Schools)</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                `
-            },
-            {
-                id: 6,
-                badge: "模組六",
-                title: "存在主義、現象學與詮釋學",
-                summary: "尼采精神三變、沙特、布伯、葛妮《教師即陌生人》、海德格教育觀、胡賽爾現象學與高達美詮釋學。",
-                keywords: "存在主義 尼采 精神三變 沙特 布伯 吾與汝 葛妮 格林 教師即陌生人 海德格 現象學 胡賽爾 詮釋學 高達美 視域融合 口訣",
-                html: `
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-2 mb-2">1. 存在主義 (Existentialism)</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-3">
-                        <li><strong>核心立場</strong>：重視人文學科、重估個人價值、對抗虛無主義，極度反對扼殺個性的「普遍標準」。強調「主體性」與「參與」，反對學生以旁觀者或客觀中立態度被動接收知識，主張「我能選擇、自由行動、負責任、拒絕自欺、追求本真性 (Authenticity)」。在諮商上強調「自身價值建構 ➔ 付諸行動」。</li>
-                        <li><strong>尼采</strong>：力量意志、<strong>精神三變</strong>（駱駝：忍辱負重與服從 ➔ 獅子：批判、反抗與爭取自由 ➔ 嬰兒：創造、神聖的肯定與重生）。</li>
-                        <li><strong>沙特</strong>：存在先於本質、上帝不存在。</li>
-                        <li><strong>馬丁·布伯 (M. Buber)</strong>：主張師生應建立「吾與汝 (I-Thou)」的互為主體平等對話，而非工具化的「吾與它」。</li>
-                        <li><strong>葛妮／格林 (Maxine Greene)</strong>：著《教師即陌生人》，融合存在主義與現象學，強調「釋放想像力」與師生「主體間性」真誠相待；強烈反對官僚體制將師生關係工具化、客體化與冰冷疏離（<strong>常考陷阱</strong>：誤以為客觀無私的冷漠距離是良好師生關係）。教師應以「歸鄉者」或「陌生人」的新鮮批判視角檢視熟悉規範。</li>
-                    </ul>
-                    <div class="mnemonic-box my-3 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-sm">
-                        <strong>💡 生活口訣（尼采精神三變）：</strong>「<strong>先當社畜扛重擔（駱駝）➔ 變怒獅嗆老闆（獅子）➔ 像寶寶純粹玩創作（嬰兒）</strong>」。
-                    </div>
-                    <p class="font-semibold mt-4 mb-1">海德格 (Martin Heidegger)《存在與時間》教育觀比較：</p>
-                    <div class="note-table-wrapper">
-                        <table class="note-table">
-                            <thead><tr><th>比較特徵</th><th>傳統教育觀</th><th>海德格教育觀</th></tr></thead>
-                            <tbody>
-                                <tr><td class="font-semibold">目標</td><td>知識的累積與技能訓練。</td><td>存在意義的領悟與本真性。</td></tr>
-                                <tr><td class="font-semibold">師生關係</td><td>教導與接受（囤積式）。</td><td>共同探究與「讓學」。</td></tr>
-                                <tr><td class="font-semibold">思維方式</td><td>計算、邏輯與實用。</td><td>沉思、開啟與揭示。</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <ul class="list-disc pl-5 space-y-1.5 mt-3 mb-4">
-                        <li><strong>存在主義教育實踐（申論必背）</strong>：
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>師生關係</strong>：建立「吾與汝 (I-Thou)」互為主體的真誠生命交流。</li>
-                                <li><strong>兩項課程觀</strong>：(1) 重視人文學科與藝術課程（文學、哲學、歷史、藝術能深刻描繪情感、痛苦、死亡與抉擇，喚醒存在意識）；(2) 重視情意與生命教育課程（探究生命意義、道德與價值觀，為選擇負責）。</li>
-                                <li><strong>兩項教學觀</strong>：(1) 教師為「喚醒者」，實施非指導性教學（不灌輸絕對真理，提供多樣選擇情境讓學生自主探索）；(2) 善用「蘇格拉底詰問法」與真誠對話（打破標準答案，促使學生直面內心矛盾、澄清價值與獨立思考）。</li>
-                            </ul>
-                        </li>
-                    </ul>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>學說名稱</th>
+              <th>對心靈的看法</th>
+              <th>教育重點與教學實踐</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="kw">心靈實體說</strong></td>
+              <td>心靈天生有獨立器官與官能（記憶、推理、意志等）</td>
+              <td><strong>形式訓練說</strong>：像鍛鍊肌肉般，苦讀磨練意志、背誦訓練記憶。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">心靈狀態說</strong></td>
+              <td>心靈非實體，是後天觀念（表象）互動構成的狀態流</td>
+              <td>赫爾巴特：重視教材系統排列、新舊經驗類化。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">行為主義心靈論</strong></td>
+              <td>心靈是「黑盒子」，僅是刺激與反應（S-R）的連結</td>
+              <td>環境控制、行為訓練。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">完形心理學</strong></td>
+              <td>心靈是整體知覺的重組與頓悟</td>
+              <td>理解整體結構、發現學習。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">實驗主義（杜威）</strong></td>
+              <td>心靈是與環境互動、解決問題的工具</td>
+              <td>做中學、經驗改造。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-6 mb-2">2. 現象學（胡賽爾）與詮釋學（高達美）</h3>
-                    <ul class="list-disc pl-5 space-y-1.5">
-                        <li><strong>胡賽爾 (現象學)</strong>：關注學生個別需求，反對要求學生有一致的樣子。
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>四大核心</strong>：意向性、生活世界、互為主體、回到本質。</li>
-                                <li><strong>研究方法</strong>：存而不論（懸置）、還原原貌、以不同觀點想像、綜合性理解。</li>
-                                <li><strong>班級管理意義（現象學心理輔導）</strong>：<strong>打破標籤</strong>（不以搗蛋鬼定義學生）、<strong>共情理解</strong>（透過學生視角看待亂局）、<strong>延遲審判</strong>（未釐清真相與意義決定系統前，懸置判斷、不輕易處罰）。</li>
-                            </ul>
-                        </li>
-                        <li><strong>高達美 (Gadamer) 詮釋學</strong>：旨在揭示事情本來的面貌。<strong>六大關鍵術語串聯</strong>：我們帶著<strong>偏見 (1)</strong> 置身於<strong>歷史效果 (2)</strong> 中，透過<strong>語言 (6)</strong> 作為媒介，在<strong>詮釋學循環 (4)</strong> 與<strong>對話 (5)</strong> 過程中與他者交流，最終達成<strong>視域融合 (3)</strong>。</li>
-                    </ul>
-                `
-            },
-            {
-                id: 7,
-                badge: "模組七",
-                title: "女性主義、後現代主義與新自由主義",
-                summary: "吉利根與諾丁斯關懷倫理、李歐塔、德希達、多爾 4R、哈伯瑪斯、傅柯教室空間監視與家長學校選擇權。",
-                keywords: "女性主義 關懷倫理 吉利根 諾丁斯 後現代 李歐塔 德希達 多爾 4R 哈伯瑪斯 傅柯 規訓 秧田式 蜂巢式 新自由主義 學校選擇權 教育券 口訣",
-                html: `
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-2 mb-2">1. 女性主義與關懷倫理學</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-4">
-                        <li><strong>核心關懷</strong>：從受壓迫中解放出來、結合台灣性平教育。</li>
-                        <li><strong>吉利根 (Gilligan) 關懷倫理發展三階段</strong>：自我生存 ➔ 自我犧牲 ➔ 平等的道德。
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>前習俗道德期</strong>：<strong>自我生存</strong>。（<em>過渡期 1</em>：女性從利己者逐漸體認到對他人的責任感）</li>
-                                <li><strong>習俗道德期</strong>：在責任感驅使下，<strong>犧牲自我照顧他人</strong>，忽略自身需求。（<em>過渡期 2</em>：照顧他人與照顧自身產生矛盾—例：婦女懷孕想墮胎，因曾將首胎送養身心受創，且身體、經濟、情感尚未準備好—意識到自己與家人一樣有被關懷的需求，<strong>關懷是一種普遍需求</strong>）</li>
-                                <li><strong>後習俗道德期</strong>：形成<strong>非暴力的道德原則</strong>，調和利己與犧牲，追求「<strong>不傷害彼此</strong>」的平等道德（最適合指引人類關係衝突解方）。</li>
-                            </ul>
-                        </li>
-                        <li><strong>諾丁斯 (Noddings) 關懷倫理四方法</strong>：<strong>身教、對話、實踐、肯定</strong>。</li>
-                    </ul>
+      <div class="box-case">
+        <span class="box-title">📝 實戰破題：114 年教檢《教育理念與實務》綜合題（AI 教學內容檢驗）</span>
+        <ul>
+          <li><strong>第一關 — 理性主義檢驗（抓邏輯矛盾）</strong>：知識源於理性思維、邏輯演繹與先驗原則。先不急著查資料，直接運用<strong class="kw">演繹推理</strong>檢視 AI 回答結構是否符合邏輯規則、有無自相矛盾或偷換概念、前提與結論間有無因果謬誤，確認整體具備<strong class="kw">內部一致性與無矛盾性</strong>。</li>
+          <li><strong>第二關 — 經驗主義檢驗（抓事實幻覺）</strong>：知識源於感官經驗與實證觀察。透過<strong class="kw">實證對照與實驗試教</strong>檢驗：將 AI 教案於課堂實際試教並觀察學生反應；針對專有名詞、統計數字、歷史年份、法條或文獻引用，上網交叉比對權威文獻（或實際執行程式碼測試），確認沒有憑空捏造（Hallucination）。</li>
+        </ul>
+      </div>
+    </section>
 
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-6 mb-2">2. 後現代主義與後結構主義</h3>
-                    <ul class="list-disc pl-5 space-y-1.5 mb-3">
-                        <li><strong>核心立場</strong>：反對現代性霸權與普遍真理、批判為當權者服務的「後設敘事（宏大敘事）」（如透過工業、科學知識進行殖民社會控制）與工業革命 SOP 技術導向教育。
-                            <ul class="list-circle pl-5 mt-1 space-y-1">
-                                <li><strong>教育目的</strong>：解構主流知識與權力、重視多元與差異、培養批判思考與自主詮釋。</li>
-                                <li><strong>課程教學啟示</strong>：課程多元、去中心化教學、強調地方性知識與生活經驗、跨領域非線性課程。</li>
-                            </ul>
-                        </li>
-                        <li><strong>李歐塔 (J.-F. Lyotard)</strong>：著《後現代處境》，倡導「小型敘事」、多元在地、動態循環開放、助學生實現自我，批判現代主義將師生關係化為消費者與服務提供者。指出資訊科技使知識「商品化」與「資訊化」，教師不再是單向傳授的知識權威，而應轉變為<strong>引導學生運用科技網路檢索資料、整合訊息以解決問題</strong>。</li>
-                        <li><strong>德希達 (J. Derrida)</strong>：解構主義大師，提出「延異」理論，主張文本意義多元、開放、不斷變異且推遲，強烈反對追求意義的確定性與客觀性。</li>
-                        <li><strong>多爾 (Doll) 後現代課程觀 4R</strong>：<strong>豐富 (Rich)、循環 (Recursive)、關聯 (Relational)、嚴密 (Rigorous)</strong>。</li>
-                        <li><strong>哈伯瑪斯 (Habermas) 溝通行動理論</strong>：在不受權力影響下達成四項有效宣稱：<strong>可理解性、正確性、真實性、真誠性</strong>。</li>
-                        <li><strong>傅柯 (M. Foucault，後結構主義，常與艾波比較)</strong>：知識與權力不可分；微觀權力論與「權力展演」（探討規訓、監控在身體上的刻印）；「全景敞視主義」使權力自動化。《規訓與懲罰》規訓權力三手段：<strong>層級監督、規範化裁判、檢查／考試</strong>。</li>
-                    </ul>
-                    <div class="mnemonic-box my-3 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200 text-sm space-y-1">
-                        <div><strong>💡 生活口訣（多爾 4R）：</strong>「<strong>風（豐）巡（循）官（關）嚴（嚴）</strong>」（風紀股長巡邏管很嚴）。</div>
-                        <div><strong>💡 生活口訣（哈伯瑪斯四宣稱）：</strong>「<strong>聽得懂（理解）、合規範（正確）、是事實（真實）、沒騙人（真誠）</strong>」。</div>
-                        <div><strong>💡 生活口訣（傅柯規訓三手段）：</strong>「<strong>盯著你（監督）、貼標籤打分數（裁判）、考試排排名（檢查）</strong>」。</div>
-                    </div>
-                    <div class="note-table-wrapper">
-                        <table class="note-table">
-                            <thead><tr><th>座位型態</th><th>監視方式</th><th>權力效果與優缺點</th><th>適用教學情境與理由</th></tr></thead>
-                            <tbody>
-                                <tr><td class="font-semibold">圖一：傳統秧田式</td><td>威權集中式「雙重全景凝視」（前方授課教師俯瞰＋後方導師席監控）。</td><td>高強度自我審查與身體規訓，迅速維持秩序與專注；但學生被動受控，抑制自主思考與主體性。</td><td>單向講述、需要高度靜態秩序或測驗之情境。</td></tr>
-                                <tr><td class="font-semibold">圖二：分組蜂巢式</td><td>打破單向垂直凝視，轉為「同儕相互凝視 (Peer Gaze)」與教師流動巡視，權力去中心化。</td><td>降低威權焦慮、促進平權對話與合作學習；但傳統紀律控管力道降，缺自律易分心。</td><td><strong>英語口語表達與主題式小組合作學習</strong>：(1) 營造低焦慮對話空間，勇於開口激盪；(2) 異質分組促成同儕鷹架支持，補足高師生比限制。</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+    <!-- ==================== 模組 2 ==================== -->
+    <section class="module-card" id="mod-2">
+      <h2 class="module-header">模組 2：自然、兒童中心與實用主義</h2>
 
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-6 mb-2">3. 新自由主義與家長學校選擇權</h3>
-                    <ul class="list-disc pl-5 space-y-1.5">
-                        <li><strong>形成背景與邏輯</strong>：由「新自由主義」主導並與「後現代主義」匯流。認為公立學校缺乏競爭導致效率低落與官僚化，故將教育視為商品、家長視為消費者，透過自由市場的「選擇」與「競爭」迫使學校提升辦學績效（帶濃厚現代性效率色彩）；亦鼓勵增設私校擴大大學招生容量以厚植人力資本。</li>
-                        <li><strong>家長「學校選擇權」意涵</strong>：打破「按學區強迫分發」的僵化制度，尊重家長作為教育消費者的權利，依教育理念與孩子適性需求自由選擇公私立或其他教育型態，促成良性競爭。</li>
-                        <li><strong>落實三項政策作為</strong>：(1) 發行「<strong>教育券</strong>」（政府發憑證供家長自由支付公私校學費，打破公立獨占並賦權弱勢）；(2) 推動「<strong>特許學校</strong>」或「<strong>公辦民營學校</strong>」（如我國《公立高級中等以下學校委託私人辦理條例》引進民間多元理念）；(3) <strong>開放學區制／非學校型態實驗教育</strong>（放寬戶籍允許越區就讀特色／磁性學校，或依法保障在家自行教育 Homeschooling）。</li>
-                    </ul>
-                `
-            },
-            {
-                id: 8,
-                badge: "模組八",
-                title: "考前秒殺庫：哲學流派關鍵字與情境題應用",
-                summary: "四大哲學流派核心關鍵字速查，搭配「小寧職涯焦慮」滿分申論擬答重點。",
-                keywords: "秒殺庫 存在主義 實用主義 理性主義 經驗主義 小寧 職涯焦慮 申論擬答 本真性 工具主義",
-                html: `
-                    <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400 mt-2 mb-2">1. 四大流派抉擇關鍵字總表（以「小寧職涯焦慮」情境為例）</h3>
-                    <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-sm mb-4 border border-slate-200 dark:border-slate-700">
-                        <strong>📌 情境背景：</strong>取得教師證的準教師小寧，在「繼續升學」、「找穩定學校教職」、「從事符合個人教育理念的工作」間焦慮猶豫。
-                    </div>
-                    <div class="note-table-wrapper">
-                        <table class="note-table">
-                            <thead>
-                                <tr><th>哲學流派</th><th>核心學理關鍵字（必背）</th><th>職涯／教育抉擇考量核心（申論擬答重點）</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="font-semibold">存在主義<br>(Existentialism)</td>
-                                    <td>存在先於本質、自由選擇、自負其責、本真性 (Authenticity)、拒絕自欺、焦慮與意義創造</td>
-                                    <td>擺脫世俗對「穩定」的盲從，真誠面對內心，優先選「符合個人教育理念的工作」；體認焦慮是自由抉擇必然歷程，勇於承擔代價創造生命意義。</td>
-                                </tr>
-                                <tr>
-                                    <td class="font-semibold">實用主義<br>(Pragmatism)</td>
-                                    <td>工具主義 (Instrumentalism)、做中學、經驗重組與改造、真理即有用（解決實際問題效用）</td>
-                                    <td>評估哪條路徑最能作為實踐理念與解決問題的有效工具。若選「穩定教職」能立即在現場做中學並修正理念；若升學或他職，須評估解決未來生涯問題的實質效用。</td>
-                                </tr>
-                                <tr>
-                                    <td class="font-semibold">理性主義<br>(Rationalism)</td>
-                                    <td>先驗理性、演繹邏輯、本質主義</td>
-                                    <td>考量本質原則、邏輯一致性與無矛盾性。</td>
-                                </tr>
-                                <tr>
-                                    <td class="font-semibold">經驗主義<br>(Empiricism)</td>
-                                    <td>感官經驗、後天實證、歸納法</td>
-                                    <td>考量客觀數據、感官事實與實證結果。</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                `
-            }
-        ];
+      <h3>一、盧梭 × 史賓賽 × 皮亞傑三方總表</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較項目</th>
+              <th>盧梭 (J. J. Rousseau)</th>
+              <th>史賓賽 (H. Spencer)</th>
+              <th>皮亞傑 (J. Piaget)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>理論派別</strong></td>
+              <td>自然主義、浪漫主義</td>
+              <td>實用主義、進化論、科學主義</td>
+              <td>認知發展論、建構主義</td>
+            </tr>
+            <tr>
+              <td><strong>教育目的</strong></td>
+              <td>培養「<strong class="kw">自然人</strong>」，保存良善本性</td>
+              <td>為「<strong class="kw">未來的完美生活</strong>」做準備</td>
+              <td>發展認知結構，培養具創造力與批判力的主體</td>
+            </tr>
+            <tr>
+              <td><strong>學生觀</strong></td>
+              <td>兒童有其獨特地位（發現兒童），非縮小的成人</td>
+              <td>兒童是進化的個體，應透過科學方法訓練</td>
+              <td>兒童是「<strong class="kw">主動的科學家</strong>」，透過環境互動建構知識</td>
+            </tr>
+            <tr>
+              <td><strong>課程重點</strong></td>
+              <td><strong>生活導向</strong>：反對書本，強調感官經驗與身體活動</td>
+              <td><strong>科學導向</strong>：強調科學知識最有價值，具高度實用性</td>
+              <td><strong>發展導向</strong>：課程應符合兒童認知發展階段</td>
+            </tr>
+            <tr>
+              <td><strong>教學方法</strong></td>
+              <td>消極教育、自然後果法、做中學</td>
+              <td>自然後果說、由簡單到複雜、自我發現</td>
+              <td>發現學習、提供與發展階段相稱的具體環境</td>
+            </tr>
+            <tr>
+              <td><strong>道德觀</strong></td>
+              <td>順應自然天性，遠離社會汙染</td>
+              <td>自然後果說：讓孩子承擔行為的自然結果</td>
+              <td><strong class="kw">從他律到自律</strong>：隨認知成熟與社會互動發展</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-        /**
-         * 2. 應用程式執行期狀態管理 (In-Memory State)
-         */
-        let modulesState = ORIGINAL_MODULES.map(m => ({ ...m, isEdited: false }));
-        let currentView = 'home';          // 'home' | 'notes'
-        let activeModuleFilter = 'all';    // 'all' 或單一模組 id (1~8)
-        let currentFontSize = 16;          // 字體大小範圍：12px ~ 24px
-        let editingModuleId = null;        // 紀錄目前正在編輯的模組 ID
-        let autoSaveTimer = null;          // 雲端自動存檔防抖動計時器 (Debounce)
+      <h3>二、三大核心深掘考點</h3>
+      <ul>
+        <li><strong>盧梭（《愛彌兒》與社會契約論）</strong>：關鍵字為<strong class="kw">消極教育</strong>、自然處罰（自然後果法）、發展先於學習（呼應皮亞傑）、社會契約論（共同利益）。</li>
+        <li><strong>史賓賽（《教育論》— 生活預備說）五類活動重要性排序</strong>：
+          <ol>
+            <li><strong class="kw">直接與間接自我生存</strong>（最重要）</li>
+            <li><strong class="kw">養育子女</strong></li>
+            <li><strong class="kw">社會與政治生活</strong></li>
+            <li><strong class="kw">休閒娛樂與藝文活動</strong>（最後）</li>
+          </ol>
+        </li>
+        <li><strong>皮亞傑（認知與道德的平行發展）</strong>：
+          <ul>
+            <li>著名類比：「<strong class="kw">邏輯是思想的道德，而道德則是行為的邏輯</strong>」。</li>
+            <li><strong>道德感並非天賦</strong>：非生來就有，也非單純跳躍式發展，而是隨年齡與認知逐漸形成。</li>
+            <li><strong>與心智發展平行</strong>：道德判斷隨認知結構（如去中心化、邏輯推理）成熟同步演進；道德階段（他律 → 自律）與認知階段（具體運算 → 形式運算）互相對應且平行。</li>
+          </ul>
+        </li>
+      </ul>
 
-        /**
-         * 3. 系統初始化：載入模組總覽卡片與初始字體設定
-         */
-        window.onload = function () {
-            renderHomeCards(modulesState);
-            updateFontDisplay();
+      <div class="box-mnemonic">
+        <span class="box-title">💡 史賓賽生活預備說排序口訣</span>
+        「先活命（直接／間接生存） → 養小孩（養育子女） → 管社會（社會政治） → 最後才玩樂（休閒藝文）」。
+      </div>
+
+      <h3>三、兒童中心、愛與民主自由教育先驅</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>代表人物</th>
+              <th>稱號／創辦機構</th>
+              <th>核心教育主張與秒殺關鍵字</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>裴斯泰洛齊</strong></td>
+              <td>平民教育之父</td>
+              <td>教育無他，唯「<strong class="kw">愛與榜樣</strong>」。</td>
+            </tr>
+            <tr>
+              <td><strong>福祿貝爾</strong></td>
+              <td>幼教之父</td>
+              <td>承繼「愛與榜樣」；發明第一套系統性教具「<strong class="kw">恩物</strong>」；強調透過「遊戲」學習。</td>
+            </tr>
+            <tr>
+              <td><strong>巴斯道</strong></td>
+              <td>泛愛學校創辦人</td>
+              <td><strong class="kw">嚴禁體罰</strong>，重視博愛與自然教學。</td>
+            </tr>
+            <tr>
+              <td><strong>尼爾 (A. S. Neill)</strong></td>
+              <td>英國夏山學校創辦人</td>
+              <td>自由教育與民主學校先驅；著名實踐為「<strong class="kw">學校大會／自治會</strong>」，全體師生平等立法與表決、共同制定校規與解決衝突（對比柏拉圖《理想國》精英集權）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>四、杜威 (J. Dewey) — 實用、實驗與工具主義</h3>
+      <ul>
+        <li><strong>核心主張</strong>：<strong class="kw">工具主義</strong> (Instrumentalism)、做中學 (Learning by doing)、經驗的重組與改造、真理即有用（知識與思想是解決現實問題的工具）、探究及解決問題的教育觀。</li>
+        <li><strong>反省性思維教學四原則</strong>：<strong class="kw">目標性、主動性、完整性、繼續性</strong>。</li>
+        <li><strong>反省性思維五步驟</strong>（起源於「疑難的情境」）：
+          <ol>
+            <li><strong class="kw">遭遇困難</strong>（發現問題／暗示、提示）</li>
+            <li><strong class="kw">界定問題</strong>（確定問題／理智化）</li>
+            <li><strong class="kw">提出假設</strong></li>
+            <li><strong class="kw">推論結果</strong>（推論解決方案／推理）</li>
+            <li><strong class="kw">透過行動驗證假設</strong>（驗證與實踐）</li>
+          </ol>
+        </li>
+      </ul>
+
+      <div class="box-case">
+        <span class="box-title">📝 實戰破題：杜威反省思維案例（李老師教學歷程）</span>
+        觀察照片（<strong>遭遇困難</strong>） → 思考破壞原因（<strong>確定問題</strong>） → 討論解決方法（<strong>提出假設與推論</strong>） → 分享行動策略（<strong>尋求驗證與實踐</strong>），完整符應反省性思維的動態解題歷程。
+      </div>
+    </section>
+
+    <!-- ==================== 模組 3 ==================== -->
+    <section class="module-card" id="mod-3">
+      <h2 class="module-header">模組 3：四大教育哲學與當代思潮</h2>
+
+      <h3>一、當代四大教育哲學總覽</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>哲學派別</th>
+              <th>代表人物</th>
+              <th>核心主張與課程重點</th>
+              <th>教師／學生角色與關鍵字</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="kw">永恆主義</strong></td>
+              <td><strong>赫欽斯</strong></td>
+              <td>人生來想學習；重視<strong>博雅課程</strong>與<strong>偉大經典</strong></td>
+              <td>「最好的教育造就最好的人，沒有不可教的學生」。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">精粹主義</strong></td>
+              <td>（唯實論延伸）</td>
+              <td>強調<strong>努力</strong>、紀律、<strong>體罰</strong>、<strong>教科書</strong></td>
+              <td>學習以<strong>老師為中心</strong>，傳授基本精華知識。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">進步主義</strong></td>
+              <td><strong>杜威、克伯區</strong></td>
+              <td>以<strong>學生興趣</strong>為中心、<strong>做中學</strong>、問題解決</td>
+              <td>克伯區提出「方案學習法」與重視學生即時心理。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">重建主義</strong></td>
+              <td>（後進步主義）</td>
+              <td>教育是<strong>改變社會的動能</strong>；重建社會文化、文化教育學</td>
+              <td>把社區問題帶入學校、國際化課程；步驟：<strong>問題覺知 → 原因分析 → 行動策略擬定</strong>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box-mnemonic">
+        <span class="box-title">💡 四大教育哲學秒殺口訣</span>
+        「<strong>永</strong>恆讀經典、<strong>精</strong>粹背課本、<strong>進</strong>步做中學、<strong>重</strong>建改社會」。
+      </div>
+
+      <h3>二、進步主義與克伯區深掘（申論必考）</h3>
+      <ul>
+        <li><strong>克伯區（方案學習法／計劃法）</strong>：問題中心、貼近學生即時心理。歷程：師生共同決定課程目標 → 擬定計畫 → 執行 → 評量（透過觀察、紀錄、評量調整學習經驗）。</li>
+        <li><strong>進步主義三項主要教育理念</strong>：
+          <ol>
+            <li><strong class="kw">以學生為中心 (Child-Centered Education)</strong>：擺脫傳統教師或學科本位灌輸，改以學生興趣、本能、特殊需要與既有經驗出發，配合認知發展階段主動探索。</li>
+            <li><strong class="kw">做中學 (Learning by Doing)</strong>：知識非死記硬背條文，而是個體與環境交互作用產物；透過實作、實驗與探究，在解決真實生活問題中主動建構有意義知識。</li>
+            <li><strong class="kw">學校即社會，教育即生活 (School is Society; Education is Life)</strong>：學校本身就是真實生活延伸，非僅未來生活準備場所；課程聯結社會經驗，培養公民素養與人際合作能力。</li>
+          </ol>
+        </li>
+        <li><strong>進步主義對我國教育之兩項啟示</strong>：
+          <ol>
+            <li><strong>落實「終身學習」，貫徹「教育即生長」願景</strong>：避免過度升學主義與智育評量磨滅學習興趣；教師扮演引導者，激發主動探究動機，使學生離校後持續進行「經驗的重組與改造」。</li>
+            <li><strong>營造「民主境教」，推動「素養導向」校園生活</strong>：學校是民主生活搖籃，加強學生自治與親師生共治，重視校園環境（潛在課程）薰陶；透過跨領域主題或專題探究，在合作中解決真實問題，將知識轉化為生活素養。</li>
+          </ol>
+        </li>
+      </ul>
+
+      <h3>三、新自由主義與家長「學校選擇權」</h3>
+      <p><strong>思潮與邏輯</strong>：家長「學校選擇權」是<strong class="kw">新自由主義</strong>主導下，與<strong class="kw">後現代主義</strong>思潮匯流的產物。認為公立學校缺乏競爭導致效率低落與官僚化，將教育視為商品、家長視為「消費者」，透過自由市場的「選擇」與「競爭」迫使學校提升績效（帶有效率與標準化評量的現代性色彩），並鼓勵增設私校增加大學招生容量、厚植人力資本。</p>
+
+      <div class="box-case">
+        <span class="box-title">📝 實戰申論：家長「學校選擇權」意涵與三項政策作為</span>
+        <ul>
+          <li><strong>(1) 學校選擇權之意涵 (4分)</strong>：打破傳統「按學區強迫分發」僵化制度，主張教育選擇回歸市場機制，尊重家長作為教育消費者的基本權利；允許家長依自身教育理念與孩子適性需求，自由選擇公私立學校或其他教育型態，促進學校良性競爭、提升教育品質。</li>
+          <li><strong>(2) 三項政策作為 (6分)</strong>：
+            <ol>
+              <li><strong class="kw">發行「教育券 (Educational Vouchers)」</strong>：政府發放教育經費憑證給家長自由支付公私校學費，打破公校獨占，實質賦予弱勢家庭選擇私校權力。</li>
+              <li><strong class="kw">推動「特許學校」或「公辦民營學校」</strong>：如我國《公立高級中等以下學校委託私人辦理條例》，允許民間引入多元教育理念經營公立學校。</li>
+              <li><strong class="kw">開放「學區制」或推動「非學校型態實驗教育」</strong>：放寬戶籍限制允許「越區就讀」特色學校（如磁性學校）；或依法保障家長實施「在家自行教育（Homeschooling）」之權利。</li>
+            </ol>
+          </li>
+        </ul>
+      </div>
+
+      <h3>四、生態文化教育理論</h3>
+      <p><strong>鮑爾斯 (C. A. Bowers)</strong> 倡導「生態文化教育理論」，主張<strong class="kw">批判與保存並行</strong>，重視「<strong class="kw">文化公地</strong>」。</p>
+    </section>
+
+    <!-- ==================== 模組 4 ==================== -->
+    <section class="module-card" id="mod-4">
+      <h2 class="module-header">模組 4：分析哲學、倫理學與正義懲罰</h2>
+
+      <h3>一、分析哲學（概念的釐清與應用）</h3>
+      <ul>
+        <li><strong>皮特斯 (R. S. Peters) 教育三規準</strong>：<strong class="kw">認知性、價值性、自願性</strong>。</li>
+        <li><strong>謝夫勒 (I. Scheffler) 教學隱喻與定義</strong>：
+          <ul>
+            <li><strong>教學意向</strong>：若無教學意向，即使他人學到了，哲學上也只能稱作「學習」，絕非「教學」。</li>
+            <li><strong>合理與道德</strong>：教學隱含促成學生理解並遵守合理、道德的教學方法，不同於單向傳遞訊息的「告訴（Telling）」。</li>
+            <li><strong>延伸判斷</strong>：「無言之教」仍屬教學；教「事實」和教「規範」不同。</li>
+          </ul>
+        </li>
+        <li><strong>教師三種權威</strong>：<strong class="kw">行政權威、學術權威、道德權威</strong>。</li>
+      </ul>
+
+      <h3>二、懲罰四類型與「修復式正義」陷阱辨析</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>懲罰類型</th>
+              <th>核心目的</th>
+              <th>時間導向</th>
+              <th>關鍵特徵與舉例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="kw">報應性懲罰</strong></td>
+              <td>維護正義與公平（以牙還牙）</td>
+              <td>過去導向</td>
+              <td>強調「惡有惡報」，犯錯受罰以抵銷罪過，不問未來是否改過（如打破玻璃照價賠償、殺人償命）。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">感化性懲罰</strong></td>
+              <td>導正行為、品格重塑（最符合教育本質）</td>
+              <td>未來導向（受罰者）</td>
+              <td>視為「治療與教育」，透過輔導、勞動服務或寫悔過書讓學生覺悟並改過向善。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">恕道性懲罰</strong></td>
+              <td>推己及人、追求<strong>實質公平</strong>、修復關係</td>
+              <td>關係導向</td>
+              <td>反對機械式齊一化，考量動機、情境與個別背景給予彈性處理，透過彌補重新融入團體（皮德思分類較少獨立並列，常與修復式正義或感化重疊）。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">懲戒性懲罰</strong></td>
+              <td>殺雞儆猴、預防再犯</td>
+              <td>未來導向（群體）</td>
+              <td>透過公開處罰讓當事人不敢再犯並警告旁觀者（如朝會公開記過）。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box-mnemonic">
+        <span class="box-title">⚠️ 高頻考點與陷阱：修復式正義（恕道性精神）</span>
+        <ul>
+          <li><strong>核心精神</strong>：「降低衝突、促進和解及修復關係」；確保安全與尊重的對話環境，聚焦於「傷害與修補」，而非「指責與懲罰」。</li>
+          <li><strong>優點</strong>：以「因材施罰與修復關係」為核心，引導霸凌者建立同理心並承擔責任，協助受害者重獲愛與歸屬感，建立包容的班級文化。</li>
+          <li><strong>缺點（必考陷阱）</strong>：若缺乏完善的輔導機制，可能無法讓加害者深刻體認法律責任，或造成受害者「<strong class="kw">被強迫原諒的二次傷害</strong>」。</li>
+        </ul>
+      </div>
+
+      <h3>三、三大規範倫理學與康德價值類型</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>倫理學派</th>
+              <th>代表學者</th>
+              <th>核心主張與關鍵字</th>
+              <th>教育意涵</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="kw">德行倫理學</strong></td>
+              <td><strong>亞里斯多德</strong></td>
+              <td>德行論、品格養成</td>
+              <td>透過品德核心價值的實踐，培養學生正確的道德行為與習慣。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">義務論</strong></td>
+              <td><strong>康德</strong></td>
+              <td>道德是絕對的、<strong>動機比行為重要</strong>、定言律令、「人是目的，而非工具」</td>
+              <td>鼓勵學生自我探索成為理性自律的人，發展主體性且不為外部功利制約；<strong>不可說謊</strong>。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">效益論</strong></td>
+              <td><strong>邊沁、密爾</strong></td>
+              <td>行為後果、<strong>最大多數人的幸福</strong>、利大於弊、監獄是矯正機構</td>
+              <td>著眼實質成效，允許「善意的謊言」。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>價值類型</th>
+              <th>哲學稱呼</th>
+              <th>核心定義</th>
+              <th>記憶口訣</th>
+              <th>學校教育實例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="kw">工具性價值</strong></td>
+              <td>外在價值 (Extrinsic)</td>
+              <td>事物作為達成外在目的之「手段」，追求實用與功利結果</td>
+              <td>「教育是手段」</td>
+              <td>讀書為了考高分、進名校、找高薪工作、獲取社會地位。</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">非工具性價值</strong></td>
+              <td>內在價值 (Intrinsic)</td>
+              <td>事物「本身即為目的」，追求內在精神充實與健全人格</td>
+              <td>「教育是目的」</td>
+              <td>純粹享受求知樂趣、培養道德自律、美感體驗、探索自我價值。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>四、關懷倫理學、社會正義與能力取向</h3>
+      <ul>
+        <li><strong>女性主義與關懷倫理學</strong>（從受壓迫中解放出來；延伸至台灣性平教育）：
+          <ul>
+            <li><strong>吉利根 (Gilligan) 三階段</strong>：<strong class="kw">自我生存 → 自我犧牲 → 平等的道德</strong>。
+              <br>① 前習俗道德期：自我生存（過渡期：由利己體認對他人責任感）。
+              <br>② 習俗道德期：在責任感驅使下犧牲自我照顧他人、忽略自身需求（過渡期：照顧他人與自身矛盾，體認關懷是普遍需求）。
+              <br>③ 後習俗道德期：形成<strong class="kw">非暴力的道德原則</strong>，調和利己與犧牲，追求「不傷害彼此」的道德（最適合指引人類關係衝突）。
+            </li>
+            <li><strong>諾丁斯 (Noddings) 關懷四要素</strong>：<strong class="kw">身教、對話、實踐、肯定</strong>。</li>
+          </ul>
+        </li>
+        <li><strong>社會脈絡倫理與正義四分法</strong>：
+          <ul>
+            <li><strong>羅爾斯 (Rawls) 正義論</strong>：公平、差異原則（分配、程序、匡正、修復正義）。</li>
+            <li><strong>盧梭社會契約論</strong>：共同利益、培養利他行為、囚徒困境、公民不服從。</li>
+            <li><strong>正義四分法</strong>：
+              <br>• <strong class="kw">需求的正義 (Justice of Need)</strong>：各取所需（如 10 歲哥哥與 2 歲妹妹食量不同，分到不同大小蛋糕，但兩人都同樣吃飽滿足）。
+              <br>• <strong class="kw">分配性正義</strong>：社會資源與負擔合理分配的總體概念（初期「給一樣多」偏向形式平等）。
+              <br>• <strong class="kw">補償性正義</strong>：對過去遭受不公、損害或弱勢團體給予補救與補償。
+              <br>• <strong class="kw">報酬的正義</strong>：付出多少努力或貢獻即獲得多少回報（應報／比例原則）。
+            </li>
+          </ul>
+        </li>
+        <li><strong>能力取向與人類核心能力</strong>：不只看到資源，還要看能做什麼、成為什麼的<strong>機會與自由</strong>。人類核心能力包括：生命、身體健康、情感、理性實踐、人際關係。</li>
+      </ul>
+
+      <h3>五、品德教育實踐（台灣品德教育）</h3>
+      <ul>
+        <li><strong>創新品德教育 6E 教學方法</strong>：<strong class="kw">典範學習、啟發思辨、體驗反思、環境形塑、勸勉激勵、正向期許</strong>。</li>
+        <li><strong>道德教學模式</strong>：角色扮演、價值澄清、價值分析、道德兩難。</li>
+        <li><strong>班級經營實踐</strong>：生活實踐、共同討論班規、培養民主素養、平等同理對話、建立紀律、觀念取替。</li>
+      </ul>
+
+      <div class="box-case">
+        <span class="box-title">📝 實戰破題：教師說「善意謊言」的倫理學對決</span>
+        <ul>
+          <li><strong>義務論（康德）</strong>：誠實是絕對責任（定言律令）；即使出於善意，說謊仍違背道德律，且將學生視為達成目的之手段，違背「人是目的，而非工具」。</li>
+          <li><strong>效益論（邊沁、密爾）</strong>：以行為後果與「最大幸福原則」評判；若善意謊言能建立自信、增強學習動機且總體利益遠大於欺瞞代價（利大於弊），則合乎道德。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== 模組 5 ==================== -->
+    <section class="module-card" id="mod-5">
+      <h2 class="module-header">模組 5：存在主義、現象學、詮釋學與文化教育</h2>
+
+      <h3>一、存在主義（Existentialism）</h3>
+      <p><strong>核心主張</strong>：重視人文學科、重估個人價值、對抗虛無主義，極度反對建立扼殺個性的「普遍標準」。強調<strong class="kw">主體性與參與</strong>（我能選擇、自由行動、負責任、互為主體師生對話）；反對學生以旁觀者或客觀中立態度被動吸收知識，應透過選擇與行動創造意義（存在諮商亦重視自身價值建構與付諸行動）。</p>
+
+      <ul>
+        <li><strong>沙特 (J.-P. Sartre)</strong>：「<strong class="kw">存在先於本質</strong>」、上帝不存在。</li>
+        <li><strong>尼采 (F. Nietzsche)</strong>：力量意志、<strong class="kw">精神三變</strong>（駱駝：忍辱負重與服從 → 獅子：批判反抗與爭取自由 → 嬰兒：創造、神聖肯定與重生）。</li>
+        <li><strong>馬丁·布伯 (M. Buber)</strong>：提倡「<strong class="kw">吾與汝 (I-Thou)</strong>」互為主體關係，反對客體化的「吾與它 (I-It)」。</li>
+        <li><strong>葛妮 (Maxine Greene)</strong>：《<strong class="kw">教師即陌生人</strong>》、釋放想像力。融合存在主義與現象學，強調主體間性與真誠相待，反對現代官僚體制將師生關係工具化、客體化、冰冷疏離；教師應進入學生生命脈絡，以「歸鄉者」或「陌生人」的新鮮批判視角檢視熟悉規範。（<strong>陷阱</strong>：切勿誤以為客觀無私的冷漠距離是良好師生關係）。</li>
+        <li><strong>海德格 (M. Heidegger)</strong>：著有《存在與時間》，深受現象學與存在主義影響：</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較特徵</th>
+              <th>傳統教育觀</th>
+              <th>海德格教育觀</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>目標</strong></td>
+              <td>知識的累積與技能訓練</td>
+              <td><strong class="kw">存在意義的領悟與本真性</strong></td>
+            </tr>
+            <tr>
+              <td><strong>師生關係</strong></td>
+              <td>教導與接受（囤積式）</td>
+              <td><strong class="kw">共同探究與「讓學」</strong></td>
+            </tr>
+            <tr>
+              <td><strong>思維方式</strong></td>
+              <td>計算、邏輯與實用</td>
+              <td><strong class="kw">沉思、開啟與揭示</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box-case">
+        <span class="box-title">📝 實戰申論 1：存在主義的師生關係、課程觀與教學觀</span>
+        <ul>
+          <li><strong>(1) 師生關係 (2分)</strong>：建立布伯「<strong>吾與汝 (I-Thou)</strong>」互為主體關係，視學生為具獨立人格與自由意志的個體，透過真誠對話與生命交流達到平等精神互動。</li>
+          <li><strong>(2) 兩項課程觀 (4分)</strong>：① <strong>重視人文學科與藝術課程</strong>（文學、哲學、歷史與藝術能深刻描繪情感、痛苦、死亡與抉擇掙扎，喚醒存在意識）；② <strong>重視情意與生命教育課程</strong>（涵蓋道德、價值觀、情感與生命教育，引導探究生命意義並為選擇負責）。</li>
+          <li><strong>(3) 兩項教學觀 (4分)</strong>：① <strong>教師為「喚醒者」，實施非指導性教學</strong>（不灌輸絕對真理，提供多樣選擇情境讓學生自主探索決定）；② <strong>善用「蘇格拉底詰問法」與真誠對話</strong>（打破標準答案框架，透過提問與反思直面內心矛盾、澄清價值觀並培養獨立思考）。</li>
+        </ul>
+      </div>
+
+      <div class="box-case">
+        <span class="box-title">📝 實戰申論 2：小寧職涯焦慮題（存在主義 vs. 實用主義）</span>
+        <ul>
+          <li><strong>(1) 存在主義</strong>：核心觀點為「<strong>存在先於本質</strong>」與自由意志，須面對焦慮、追求不自欺的<strong class="kw">本真性 (Authenticity)</strong> 並自負全責。<strong>考量重點</strong>：擺脫外在社會框架或對工作穩定的盲從，真誠面對內心渴望，優先選擇「符合個人教育理念的工作」，勇於承擔挑戰並創造生命意義。</li>
+          <li><strong>(2) 實用主義</strong>：核心觀點為「<strong>工具主義</strong>」與做中學，真理效用取決於行動與實踐結果，著重經驗連續重組改造。<strong>考量重點</strong>：評估哪條路徑最能作為實踐理念與解決真實問題的有效工具；若選穩定教職，可立即投入現場「做中學」修正理念；若升學或他職，則須評估其實質效用與行動價值。</li>
+        </ul>
+      </div>
+
+      <h3>二、現象學與詮釋學</h3>
+      <ul>
+        <li><strong>現象學（胡賽爾 E. Husserl）</strong>：關注學生個別需求，不要求一致的樣子。
+          <ul>
+            <li><strong>四大核心</strong>：<strong class="kw">意向性、生活世界、互為主體、回到本質</strong>。</li>
+            <li><strong>研究方法</strong>：<strong class="kw">存而不論（懸置）、還原原貌、以不同觀點想像、綜合性理解</strong>。</li>
+            <li><strong>班級管理實踐（現象學心理輔導）</strong>：① <strong>打破標籤</strong>（不以搗蛋鬼定義學生）；② <strong>共情理解</strong>（透過學生視角看待亂局）；③ <strong>延遲審判</strong>（在未釐清真相與學生意義決定系統前，懸置、回到事物本身，不輕易處罰）。</li>
+          </ul>
+        </li>
+        <li><strong>詮釋學（高達美 Gadamer）</strong>：揭示事情本來的面貌。</li>
+      </ul>
+
+      <div class="box-mnemonic">
+        <span class="box-title">💡 高達美 (Gadamer) 六大關鍵術語一句話口訣</span>
+        「我們帶著<strong class="kw">偏見（1）</strong>置身於<strong class="kw">歷史效果（2）</strong>中，透過<strong class="kw">語言（6）</strong>作為媒介，在<strong class="kw">詮釋學循環（4）</strong>與<strong class="kw">對話（5）</strong>過程中與他者交流，最終達成<strong class="kw">視域融合（3）</strong>」。
+      </div>
+
+      <h3>三、文化教育學：斯普朗格（Eduard Spranger）</h3>
+      <p><strong>定位與對比</strong>：德國文化教育學派、<strong class="kw">新康德主義</strong>代表；教育目的為「啟發生命、傳遞價值、創造文化」。<strong>與批判教育學對比</strong>：斯普朗格重視「文化傳統的延續」，批判教育學偏向「傳統權威的挑戰」。</p>
+      <ul>
+        <li><strong>文化傳遞與人格啟發</strong>：將文化結晶傳授下一代，透過文化價值喚醒學生內在精神生命，基礎為具備「開顯性」的<strong class="kw">教育之愛</strong>。</li>
+        <li><strong>同感與全人教育</strong>：教師具<strong class="kw">同感作用 (Sympathy)</strong>，進入學生生命狀態理解其主觀意義決定系統（呼應現象學生活世界）；專業化前須先奠定均衡全人教育，避免流於單一價值狹隘。</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>斯普朗格人格類型</th>
+              <th>追求價值</th>
+              <th>特徵與導向</th>
+              <th>對應霍蘭德 (RIASEC)</th>
+              <th>現代職業示例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="kw">理論型</strong></td>
+              <td><strong>真</strong>（真理）</td>
+              <td>追求客觀知識、邏輯與系統性理解</td>
+              <td><strong>I</strong> 研究型</td>
+              <td>科學家、分析師、研發人員</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">經濟型</strong></td>
+              <td><strong>利</strong>（實用）</td>
+              <td>重視實用性、效率、物質報酬與資源分配</td>
+              <td><strong>E</strong> 企業型</td>
+              <td>創業家、管理職、業務人員</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">審美型</strong></td>
+              <td><strong>美</strong>（美感）</td>
+              <td>追求和諧、感官體驗與自我獨特表達</td>
+              <td><strong>A</strong> 藝術型</td>
+              <td>設計師、藝術家、創意企劃</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">社會型</strong></td>
+              <td><strong>愛</strong>（利他）</td>
+              <td>重視利他、奉獻、人際關懷與同情心</td>
+              <td><strong>S</strong> 社會型</td>
+              <td>教師、輔導員、社會工作者</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">權力型</strong></td>
+              <td><strong>權</strong>（支配）</td>
+              <td>追求影響力、支配地位、領導力與競爭力</td>
+              <td><strong>E</strong> 企業型（部分）</td>
+              <td>政治家、高階主管</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">宗教型</strong></td>
+              <td><strong>聖</strong>（神聖）</td>
+              <td>追求生命意義、神聖感與宇宙絕對者連結</td>
+              <td><strong>S/A/I</strong>（視活動而定）</td>
+              <td>哲學家、身心靈導師</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== 模組 6 ==================== -->
+    <section class="module-card" id="mod-6">
+      <h2 class="module-header">模組 6：批判教育學與後現代主義</h2>
+
+      <h3>一、批判教育學（邊界教育學）核心精神</h3>
+      <ul>
+        <li><strong>核心本質</strong>：教育絕非中立，而是「文化政治學」與道德精神事業，亦是社會檢驗工具，追求激進解放目標。核心在於「<strong class="kw">自我啟蒙與反思</strong>」，看透社會結構對自己的宰制（虛假意識），而非單純「批判他人」。</li>
+        <li><strong>知識與實踐</strong>：歷史中的教育知識非不變真理，須不斷反思與實踐；抗拒意識形態、教學對話中的霸權與符應。</li>
+        <li><strong>高頻術語</strong>：社會階級複製／社會再製、抵抗與資本形成、文化資本、社會資本、文化創生、語言符碼、教育更政治化／政治更教育化、批判性語言與可能性語言、轉化型知識分子。</li>
+        <li><strong>鮑爾斯與金提斯 (S. Bowles &amp; H. Gintis)</strong>：馬克思主義經濟學家，提出「<strong class="kw">符應原則</strong>」。</li>
+        <li><strong>楊格 (Iris Marion Young) 壓迫的五張臉孔</strong>：<strong class="kw">暴力、剝削、無能、邊緣化、文化帝國主義</strong>。</li>
+      </ul>
+
+      <h3>二、批判教育學四大巨頭深掘</h3>
+      <p><strong>1. 弗雷勒 (Paulo Freire) — 《受壓迫者教育學》</strong>：教師是文化工作者，倡導從囤積式邁向提問式教育。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>意識覺醒階段</th>
+              <th>特徵描述</th>
+              <th>對問題的態度</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong class="kw">1. 半放逐意識</strong></td>
+              <td>聽天由命，認為現狀是上帝旨意或命運，自己無法改變</td>
+              <td>忽視問題或歸於命運</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">2. 素樸轉移意識</strong></td>
+              <td>開始想改變，但理解淺薄，易受情緒煽動，傾向爭辯</td>
+              <td>過度簡化問題、情感導向</td>
+            </tr>
+            <tr>
+              <td><strong class="kw">3. 批判意識</strong></td>
+              <td>能進行「問題呈現」與深度對話，理解壓迫的結構本質並訴諸實踐</td>
+              <td>系統化分析、理性對話與行動</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box-case">
+        <span class="box-title">📝 實戰申論：囤積式教育 vs. 提問式教育</span>
+        <ul>
+          <li><strong>(1) 囤積式教育（銀行式教育）意涵 (4分)</strong>：批判傳統教育將學生視為「空無一物的容器」或銀行帳戶，教師則是「存款人」，單向將知識灌輸儲存至學生腦中，學生僅機械背誦，剝奪創造力與批判意識，屬維持現狀的壓迫性教育。</li>
+          <li><strong>(2) 提問式教育意涵 (4分)</strong>：為打破壓迫而提出的解放教育。奠基於平等「<strong>對話 (Dialogue)</strong>」，教師將現實情境轉化為「問題」，引導結合生活經驗反思，喚醒「<strong>批判意識</strong>」，使學生成為主動探究、改變不合理社會結構的行動主體。</li>
+          <li><strong>(3) 師生角色差異 (2分)</strong>：囤積式為<strong>主客對立階級</strong>（教師絕對權威與單向傳授者 vs. 學生無知客體與被動接收者）；提問式為<strong>互為主體平等關係</strong>（教師轉為知識引導者與共同探究者 vs. 學生轉為主動建構知識參與者，教學相長）。</li>
+        </ul>
+      </div>
+
+      <p><strong>2. 吉魯 (Henry Giroux) vs. 麥克拉倫 (Peter McLaren)</strong>：「<strong class="kw">轉化型知識分子</strong>」最早由<strong>吉魯</strong>正式提出，<strong>麥克拉倫</strong>深化並融入馬克思主義與校園觀察。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>比較維度</th>
+              <th>吉魯 (Henry Giroux)</th>
+              <th>麥克拉倫 (Peter McLaren)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>核心定義</strong></td>
+              <td>教師非執行指令的技術員，而是結合「思辯」與「實踐」的知識分子</td>
+              <td>教師具「邊界跨越者」身分，在校園揭露並挑戰不平等權力結構</td>
+            </tr>
+            <tr>
+              <td><strong>對教師要求</strong></td>
+              <td>將教室轉化為民主公共領域，帶領學生批判審視社會秩序</td>
+              <td>對「霸權」具敏感度，將學生個人痛苦與社會結構壓迫連結</td>
+            </tr>
+            <tr>
+              <td><strong>語言特質</strong></td>
+              <td>發展「批判的語言」與「希望的語言」，建立民主願景</td>
+              <td>具煽動性與戰鬥性，常用馬克思術語批判階級、種族與物質基礎</td>
+            </tr>
+            <tr>
+              <td><strong>實踐重點</strong></td>
+              <td>側重「公民素養」建構，培養參與民主政治能力</td>
+              <td>側重「社會解放」與對抗資本主義，視教育為階級鬥爭一部分</td>
+            </tr>
+            <tr>
+              <td><strong>主要著作</strong></td>
+              <td>《教師作為轉化型知識分子》、《教育中的理論與抗拒》</td>
+              <td>《校園生活》(Life in Schools)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>異同速記</strong>：<strong>同</strong>—皆認同教育具政治性，教師須協助學生<strong class="kw">增能賦權 (Empowerment)</strong>；<strong>異</strong>—吉魯偏民主政治與文化研究，麥克拉倫偏社會主義與底層解放。</p>
+
+      <p><strong>3. 葛蘭西 (Antonio Gramsci) — 文化霸權</strong>：統治階級維持統治分兩種方式：<strong class="kw">強制 (Coercion)</strong>（軍警法律武力統治）vs. <strong class="kw">霸權 (Hegemony)</strong>（透過學校、教會、媒體傳播特定價值觀，使受壓迫者視為「常識」而自願服從）。教育即政治，不主動質疑教材中的理所當然，就可能成為維持不公義的幫凶。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>核心概念</th>
+              <th>對教育的詮釋</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>霸權 (Hegemony)</strong></td><td>學校是傳遞統治階級意志的場域</td></tr>
+            <tr><td><strong>常識 (Common Sense)</strong></td><td>被視為理所當然、不需質疑的權力偏見</td></tr>
+            <tr><td><strong>實踐 (Praxis)</strong></td><td>透過反省與行動來挑戰並改變現狀</td></tr>
+            <tr><td><strong>增能 (Empowerment)</strong></td><td>讓學生具備看穿霸權並自我解放的能力</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>三、後現代主義與後結構主義</h3>
+      <ul>
+        <li><strong>核心立場</strong>：反對霸權思維，質疑現代普遍真理（建築藝術才有現代主義）；批判「後設敘事（宏大敘事）」為當權者服務、以工業科學知識進行社會控制，並批判工業革命 SOP 技術導向教育。</li>
+        <li><strong>教育目的</strong>：解構主流知識與權力、重視多元與差異、培養批判思考與自主詮釋。</li>
+        <li><strong>課程教學啟示</strong>：課程多元、去中心化教學方法、強調地方性知識與生活經驗、跨領域非線性課程。</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>代表學者</th>
+              <th>核心理論與必背關鍵字</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>李歐塔 (Lyotard)</strong></td>
+              <td>《後現代處境》。倡導<strong class="kw">小型敘事</strong>、多元、在地化、動態循環與開放；批判現代師生關係為「消費者與服務提供者」。指出資訊科技使知識<strong>商品化與資訊化</strong>，打破教師單向權威，教師轉為引導學生運用科技網路檢索與整合訊息以解決問題。</td>
+            </tr>
+            <tr>
+              <td><strong>德希達 (Derrida)</strong></td>
+              <td><strong class="kw">解構主義</strong>大師，提出「<strong class="kw">延異</strong>」理論：文本意義多元、開放、不斷變異且推遲，強烈反對追求確定性與客觀性。</td>
+            </tr>
+            <tr>
+              <td><strong>多爾 (W. Doll)</strong></td>
+              <td>後現代課程觀 <strong class="kw">4R</strong>：<strong>豐富 (Rich)、循環 (Recursive)、關聯 (Relational)、嚴密 (Rigorous)</strong>。</td>
+            </tr>
+            <tr>
+              <td><strong>哈伯瑪斯 (Habermas)</strong></td>
+              <td><strong class="kw">溝通行動理論</strong>：不受權力影響的理想溝通，具四效度宣稱—<strong>可理解性、正確性、真實性、真誠性</strong>。</td>
+            </tr>
+            <tr>
+              <td><strong>傅柯 (M. Foucault)</strong></td>
+              <td><strong class="kw">微觀權力論</strong>（權力展演；常與教育社會學<strong>艾波</strong>比較）。知識與權力不可分；<strong>規訓</strong>將權力刻在人心與身體使其順從；<strong>全景敞視主義</strong>使權力自動化。《規訓與懲罰》規訓權力三手段：<strong class="kw">層級監督、規範化裁判、檢查／考試</strong>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box-case">
+        <span class="box-title">📝 實戰破題：傅柯空間規訓與教室座位安排（傳統秧田式 vs. 分組蜂巢式）</span>
+        <ul>
+          <li><strong>(1) 監視方式及其效果 (6分)</strong>：
+            <ul>
+              <li><strong>圖一（傳統秧田式：前講桌、後導師席）— 雙重全景監視與身體規訓</strong>：採威權集中式<strong>雙重凝視 (Front &amp; Rear Surveillance)</strong>，前後監控使學生處於隨時被觀看結構。<strong>效果</strong>：高強度自我審查與內化規訓，迅速維持秩序與專注；但易被動受控，抑制自主思考與主體性。</li>
+              <li><strong>圖二（分組蜂巢式）— 同儕相互凝視與權力去中心化</strong>：打破單向垂直凝視，轉為<strong>同儕相互凝視 (Peer Gaze)</strong> 與教師流動巡視。<strong>效果</strong>：降低權力壓迫與威權焦慮，促進平權對話與合作學習；但傳統紀律控管力道降低，缺乏自律易分心。</li>
+            </ul>
+          </li>
+          <li><strong>(2) 圖二適用之教學情境及理由 (4分)</strong>：適用<strong>英語口語表達與主題式小組合作學習</strong>（議題討論、專案探究）。理由：① <strong>營造低焦慮對話空間</strong>（去除教師單向威權凝視，勇於開口練習與激盪）；② <strong>促進同儕學習與鷹架支持</strong>（異質分組方便高成就學生提供鷹架，補足高師生比下教師難以兼顧個體差異的限制）。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 回到頂部按鈕 -->
+  <button type="button" class="back-to-top" id="btn-back-top" title="回到頁面頂端">⬆️ TOP</button>
+
+  <!-- ======================================================================
+       雲端同步與備份彈出視窗 (Google Apps Script 雲端存取 + JSON 檔案備份)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="cloud-modal" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="cloud-modal-title">☁️ 筆記雲端同步與備份中心</h2>
+        <button type="button" class="modal-close" id="btn-cloud-close" aria-label="關閉">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label for="gas-url-input">Google Apps Script 網頁應用程式網址 (Web App URL)：</label>
+        <input type="url" id="gas-url-input" class="form-input" placeholder="https://script.google.com/macros/s/....../exec">
+      </div>
+
+      <div class="modal-btn-row">
+        <button type="button" class="btn-modal primary" id="btn-save-url">💾 儲存網址</button>
+        <button type="button" class="btn-modal success" id="btn-cloud-upload">⬆️ 上傳目前筆記到雲端</button>
+        <button type="button" class="btn-modal" id="btn-cloud-download">⬇️ 從雲端載入最新筆記</button>
+      </div>
+
+      <div class="status-msg" id="cloud-status">狀態：尚未設定雲端網址（目前修改會自動保存在本機瀏覽器）。</div>
+
+      <hr style="margin: 1rem 0; border: 0; border-top: 1px solid var(--border-color);">
+
+      <div class="form-group">
+        <label>📂 離線 JSON 檔案備份（免設定雲端也能跨裝置移轉）：</label>
+        <div class="modal-btn-row">
+          <button type="button" class="btn-modal" id="btn-export-json">📤 匯出筆記檔 (.json)</button>
+          <button type="button" class="btn-modal" id="btn-import-json-trigger">📥 匯入筆記檔 (.json)</button>
+          <input type="file" id="import-json-file" accept=".json" style="display:none;">
+        </div>
+      </div>
+
+      <details style="margin-top: 0.8rem;">
+        <summary style="cursor: pointer; font-weight: 700;">📖 首次使用？點此展開「3 分鐘建立免費 Google 雲端後端」程式碼</summary>
+        <p style="font-size: 0.85rem; margin: 0.5rem 0;">
+          1. 前往 <strong>Google 雲端硬碟</strong> → 新增「Google Apps Script」。<br>
+          2. 貼上以下程式碼並儲存 → 點選右上角「部署」→「新增部署作業」→ 類型選「網頁應用程式」→ 存取權限選「<strong>所有人</strong>」→ 複製產生的網址貼到上方輸入框即可！
+        </p>
+        <pre class="gas-code">// Google Apps Script：將筆記存成 Google Drive 中的單一文字檔
+const FILE_NAME = "edu_philosophy_notes_cloud.html";
+
+function doGet() {
+  const files = DriveApp.getFilesByName(FILE_NAME);
+  const content = files.hasNext() ? files.next().getBlob().getDataAsString("UTF-8") : "";
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, html: content }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  const files = DriveApp.getFilesByName(FILE_NAME);
+  if (files.hasNext()) {
+    files.next().setContent(data.html);
+  } else {
+    DriveApp.createFile(FILE_NAME, data.html, MimeType.PLAIN_TEXT);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, time: new Date().toISOString() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      </details>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       JavaScript 互動邏輯（完整註解：主題、字體、遮罩、列印、編輯、雲端同步）
+       ====================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* --------------------------------------------------------------------
+         1. 常數與本機儲存鍵值 (localStorage Keys)
+         -------------------------------------------------------------------- */
+      const STORAGE_KEYS = {
+        DARK_MODE: "edu_phil_dark_mode",
+        FONT_SIZE: "edu_phil_font_size",
+        NOTES_HTML: "edu_phil_notes_html_v1",
+        CLOUD_URL: "edu_phil_gas_url"
+      };
+
+      const MIN_FONT = 14;
+      const MAX_FONT = 28;
+      const DEFAULT_FONT = 18;
+
+      /* --------------------------------------------------------------------
+         2. 取得常用 DOM 元素
+         -------------------------------------------------------------------- */
+      const notesRoot = document.getElementById("notes-root");
+      const btnFontDec = document.getElementById("btn-font-dec");
+      const btnFontInc = document.getElementById("btn-font-inc");
+      const fontSizeLabel = document.getElementById("font-size-label");
+      const btnMaskToggle = document.getElementById("btn-mask-toggle");
+      const btnDarkToggle = document.getElementById("btn-dark-toggle");
+      const btnEditToggle = document.getElementById("btn-edit-toggle");
+      const editBanner = document.getElementById("edit-banner");
+      const btnEditDone = document.getElementById("btn-edit-done");
+      const btnResetDefault = document.getElementById("btn-reset-default");
+      const btnQuickCloudSave = document.getElementById("btn-quick-cloud-save");
+      const btnPrint = document.getElementById("btn-print");
+      const btnBackTop = document.getElementById("btn-back-top");
+
+      // 雲端同步視窗元素
+      const cloudModal = document.getElementById("cloud-modal");
+      const btnCloudOpen = document.getElementById("btn-cloud-open");
+      const btnCloudClose = document.getElementById("btn-cloud-close");
+      const gasUrlInput = document.getElementById("gas-url-input");
+      const btnSaveUrl = document.getElementById("btn-save-url");
+      const btnCloudUpload = document.getElementById("btn-cloud-upload");
+      const btnCloudDownload = document.getElementById("btn-cloud-download");
+      const cloudStatus = document.getElementById("cloud-status");
+      const btnExportJson = document.getElementById("btn-export-json");
+      const btnImportJsonTrigger = document.getElementById("btn-import-json-trigger");
+      const importJsonFile = document.getElementById("import-json-file");
+
+      // 保留初始預設筆記內容，供「還原預設筆記」使用
+      const ORIGINAL_NOTES_HTML = notesRoot.innerHTML;
+
+      /* --------------------------------------------------------------------
+         3. 初始化：還原使用者先前儲存的字體、夜間模式、本機編輯與雲端網址
+         -------------------------------------------------------------------- */
+      let currentFontSize = parseInt(localStorage.getItem(STORAGE_KEYS.FONT_SIZE), 10) || DEFAULT_FONT;
+      applyFontSize(currentFontSize);
+
+      if (localStorage.getItem(STORAGE_KEYS.DARK_MODE) === "true") {
+        document.body.classList.add("dark-mode");
+        btnDarkToggle.textContent = "☀️ 日間";
+      }
+
+      const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTES_HTML);
+      if (savedNotes) {
+        notesRoot.innerHTML = savedNotes;
+      }
+
+      const savedCloudUrl = localStorage.getItem(STORAGE_KEYS.CLOUD_URL) || "";
+      if (savedCloudUrl) {
+        gasUrlInput.value = savedCloudUrl;
+        setCloudStatus("已載入儲存的雲端網址，可隨時上傳或下載。");
+      }
+
+      /* --------------------------------------------------------------------
+         4. 字體大小調整功能 (A- / A+)
+         -------------------------------------------------------------------- */
+      function applyFontSize(size) {
+        currentFontSize = Math.min(MAX_FONT, Math.max(MIN_FONT, size));
+        document.documentElement.style.setProperty("--font-size-base", currentFontSize + "px");
+        fontSizeLabel.textContent = currentFontSize + "px";
+        localStorage.setItem(STORAGE_KEYS.FONT_SIZE, String(currentFontSize));
+      }
+
+      btnFontDec.addEventListener("click", function () {
+        applyFontSize(currentFontSize - 2);
+      });
+
+      btnFontInc.addEventListener("click", function () {
+        applyFontSize(currentFontSize + 2);
+      });
+
+      /* --------------------------------------------------------------------
+         5. 夜間模式切換功能
+         -------------------------------------------------------------------- */
+      btnDarkToggle.addEventListener("click", function () {
+        const isDark = document.body.classList.toggle("dark-mode");
+        btnDarkToggle.textContent = isDark ? "☀️ 日間" : "🌙 夜間";
+        localStorage.setItem(STORAGE_KEYS.DARK_MODE, String(isDark));
+      });
+
+      /* --------------------------------------------------------------------
+         6. 背誦遮罩模式（點擊關鍵字個別揭曉／再點蓋回）
+         -------------------------------------------------------------------- */
+      btnMaskToggle.addEventListener("click", function () {
+        const isMask = document.body.classList.toggle("mask-mode");
+        btnMaskToggle.classList.toggle("btn-active", isMask);
+        btnMaskToggle.textContent = isMask ? "🙈 遮罩中" : "👁️ 背誦遮罩";
+        // 每次重新開啟遮罩時，重置先前揭曉狀態
+        if (isMask) {
+          notesRoot.querySelectorAll(".kw.revealed").forEach(function (el) {
+            el.classList.remove("revealed");
+          });
+        }
+      });
+
+      // 使用事件委派，即使編輯或從雲端載入新筆記後，點擊遮罩依然有效
+      notesRoot.addEventListener("click", function (e) {
+        if (!document.body.classList.contains("mask-mode")) return;
+        if (notesRoot.getAttribute("contenteditable") === "true") return;
+        const target = e.target.closest(".kw");
+        if (target) {
+          target.classList.toggle("revealed");
+        }
+      });
+
+      /* --------------------------------------------------------------------
+         7. 筆記直接編輯與本機自動儲存
+         -------------------------------------------------------------------- */
+      function setEditMode(enabled) {
+        notesRoot.setAttribute("contenteditable", enabled ? "true" : "false");
+        editBanner.classList.toggle("show", enabled);
+        btnEditToggle.classList.toggle("btn-active", enabled);
+        btnEditToggle.textContent = enabled ? "✅ 結束編輯" : "✏️ 編輯筆記";
+        if (!enabled) {
+          saveNotesToLocal();
+        }
+      }
+
+      function saveNotesToLocal() {
+        localStorage.setItem(STORAGE_KEYS.NOTES_HTML, notesRoot.innerHTML);
+      }
+
+      btnEditToggle.addEventListener("click", function () {
+        const isEditing = notesRoot.getAttribute("contenteditable") === "true";
+        setEditMode(!isEditing);
+      });
+
+      btnEditDone.addEventListener("click", function () {
+        setEditMode(false);
+      });
+
+      // 編輯輸入時自動防抖寫入 localStorage，避免意外關閉遺失資料
+      let saveTimer = null;
+      notesRoot.addEventListener("input", function () {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveNotesToLocal, 500);
+      });
+
+      btnResetDefault.addEventListener("click", function () {
+        if (confirm("確定要還原為原始預設筆記嗎？本機未上傳雲端的修改將會清除。")) {
+          notesRoot.innerHTML = ORIGINAL_NOTES_HTML;
+          localStorage.removeItem(STORAGE_KEYS.NOTES_HTML);
+          setEditMode(false);
+        }
+      });
+
+      /* --------------------------------------------------------------------
+         8. 雲端同步功能 (Google Apps Script POST / GET) + JSON 匯出匯入
+         -------------------------------------------------------------------- */
+      function setCloudStatus(msg) {
+        cloudStatus.textContent = "狀態：" + msg;
+      }
+
+      function openCloudModal() {
+        cloudModal.classList.add("open");
+      }
+
+      function closeCloudModal() {
+        cloudModal.classList.remove("open");
+      }
+
+      btnCloudOpen.addEventListener("click", openCloudModal);
+      btnCloudClose.addEventListener("click", closeCloudModal);
+      cloudModal.addEventListener("click", function (e) {
+        if (e.target === cloudModal) closeCloudModal();
+      });
+
+      btnSaveUrl.addEventListener("click", function () {
+        const url = gasUrlInput.value.trim();
+        localStorage.setItem(STORAGE_KEYS.CLOUD_URL, url);
+        setCloudStatus(url ? "已儲存雲端網址！" : "已清除雲端網址。");
+      });
+
+      async function uploadToCloud() {
+        const url = gasUrlInput.value.trim() || localStorage.getItem(STORAGE_KEYS.CLOUD_URL) || "";
+        if (!url) {
+          openCloudModal();
+          setCloudStatus("請先貼上您的 Google Apps Script 網址並點選儲存。");
+          return;
+        }
+        saveNotesToLocal();
+        setCloudStatus("正在上傳筆記至雲端，請稍候...");
+        try {
+          // 使用 text/plain 避免瀏覽器觸發 CORS preflight 攔截
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ html: notesRoot.innerHTML })
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            setCloudStatus("✅ 已成功儲存至雲端！（" + new Date().toLocaleTimeString() + "）");
+          } else {
+            setCloudStatus("⚠️ 雲端回應異常，請檢查 Apps Script 部署權限是否為「所有人」。");
+          }
+        } catch (err) {
+          setCloudStatus("❌ 上傳失敗：" + err.message);
+        }
+      }
+
+      async function downloadFromCloud() {
+        const url = gasUrlInput.value.trim() || localStorage.getItem(STORAGE_KEYS.CLOUD_URL) || "";
+        if (!url) {
+          setCloudStatus("請先輸入 Google Apps Script 網址。");
+          return;
+        }
+        setCloudStatus("正在從雲端讀取最新筆記...");
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && data.ok && data.html) {
+            notesRoot.innerHTML = data.html;
+            saveNotesToLocal();
+            setCloudStatus("✅ 已從雲端載入最新筆記！（" + new Date().toLocaleTimeString() + "）");
+          } else {
+            setCloudStatus("ℹ️ 雲端目前尚無已儲存的筆記檔案，請先點選「上傳」。");
+          }
+        } catch (err) {
+          setCloudStatus("❌ 載入失敗：" + err.message);
+        }
+      }
+
+      btnCloudUpload.addEventListener("click", uploadToCloud);
+      btnCloudDownload.addEventListener("click", downloadFromCloud);
+      btnQuickCloudSave.addEventListener("click", function () {
+        openCloudModal();
+        uploadToCloud();
+      });
+
+      // JSON 檔案匯出（離線備份）
+      btnExportJson.addEventListener("click", function () {
+        const payload = {
+          title: "教育哲學六大模組筆記",
+          exportedAt: new Date().toISOString(),
+          html: notesRoot.innerHTML
         };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "edu_philosophy_notes_backup.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        setCloudStatus("已匯出離線備份檔 (.json)。");
+      });
 
-        /**
-         * 4. 視圖切換邏輯（模組總覽 / 單一模組 / 全部模組）
-         */
-        function showHomeView() {
-            if (editingModuleId !== null) {
-                saveModuleEdit(editingModuleId, true);
-            }
-            currentView = 'home';
-            document.getElementById('home-view').classList.remove('hidden');
-            document.getElementById('notes-view').classList.add('hidden');
-            renderHomeCards(modulesState);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+      // JSON 檔案匯入
+      btnImportJsonTrigger.addEventListener("click", function () {
+        importJsonFile.click();
+      });
 
-        function openModule(moduleId) {
-            if (editingModuleId !== null && editingModuleId !== moduleId) {
-                saveModuleEdit(editingModuleId, true);
-            }
-            currentView = 'notes';
-            activeModuleFilter = moduleId;
-            document.getElementById('home-view').classList.add('hidden');
-            document.getElementById('notes-view').classList.remove('hidden');
-            renderSidebarNav();
-            renderNotesArea();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function openAllModules() {
-            if (editingModuleId !== null) {
-                saveModuleEdit(editingModuleId, true);
-            }
-            currentView = 'notes';
-            activeModuleFilter = 'all';
-            document.getElementById('home-view').classList.add('hidden');
-            document.getElementById('notes-view').classList.remove('hidden');
-            renderSidebarNav();
-            renderNotesArea();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        /**
-         * 5. 渲染模組總覽卡片與關鍵字篩選
-         */
-        function renderHomeCards(list) {
-            const grid = document.getElementById('module-cards-grid');
-            if (!grid) return;
-
-            if (!list || list.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                        找不到符合關鍵字的模組，請嘗試其他搜尋詞。
-                    </div>
-                `;
-                return;
-            }
-
-            grid.innerHTML = list.map(m => `
-                <button onclick="openModule(${m.id})" class="group text-left flex flex-col justify-between p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-500 transition-all duration-200">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-900">
-                                ${m.badge}
-                            </span>
-                            ${m.isEdited ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">已修改</span>' : ''}
-                        </div>
-                        <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition mb-2">
-                            ${m.title}
-                        </h3>
-                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                            ${m.summary}
-                        </p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                        <span>進入閱讀與編輯</span>
-                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    </div>
-                </button>
-            `).join('');
-        }
-
-        function filterHomeCards(query) {
-            const q = (query || '').trim().toLowerCase();
-            if (!q) {
-                renderHomeCards(modulesState);
-                return;
-            }
-            const filtered = modulesState.filter(m =>
-                m.title.toLowerCase().includes(q) ||
-                m.summary.toLowerCase().includes(q) ||
-                m.keywords.toLowerCase().includes(q) ||
-                m.html.toLowerCase().includes(q)
-            );
-            renderHomeCards(filtered);
-        }
-
-        /**
-         * 6. 渲染側邊導覽列與主要筆記內容區塊
-         */
-        function renderSidebarNav() {
-            const nav = document.getElementById('sidebar-nav');
-            if (!nav) return;
-
-            const allBtnClass = activeModuleFilter === 'all'
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
-
-            const itemsHtml = modulesState.map(m => {
-                const isActive = activeModuleFilter === m.id;
-                const cls = isActive
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
-                return `
-                    <button onclick="openModule(${m.id})" class="shrink-0 text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-between gap-2 ${cls}">
-                        <span class="truncate">${m.badge}｜${m.title.split('：')[0]}</span>
-                        ${m.isEdited ? `<span class="w-2 h-2 rounded-full ${isActive ? 'bg-emerald-300' : 'bg-emerald-500'} shrink-0" title="已修改"></span>` : ''}
-                    </button>
-                `;
-            }).join('');
-
-            nav.innerHTML = `
-                <button onclick="openAllModules()" class="shrink-0 text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${allBtnClass}">
-                    📚 全部八大模組
-                </button>
-                ${itemsHtml}
-            `;
-        }
-
-        function renderNotesArea() {
-            const container = document.getElementById('notes-container');
-            const printSubtitle = document.getElementById('print-subtitle');
-            const showAllBtn = document.getElementById('btn-show-all');
-            if (!container) return;
-
-            const targetModules = activeModuleFilter === 'all'
-                ? modulesState
-                : modulesState.filter(m => m.id === activeModuleFilter);
-
-            if (printSubtitle) {
-                printSubtitle.textContent = activeModuleFilter === 'all'
-                    ? '完整八大模組總覽'
-                    : `${targetModules[0].badge}：${targetModules[0].title}`;
-            }
-
-            if (showAllBtn) {
-                showAllBtn.classList.toggle('hidden', activeModuleFilter === 'all');
-            }
-
-            container.innerHTML = targetModules.map(m => {
-                const isEditing = editingModuleId === m.id;
-                return `
-                    <article id="module-card-${m.id}" class="note-card bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                        <!-- 模組卡片標頭與編輯操作列 -->
-                        <div class="px-5 sm:px-7 py-4 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5">
-                                <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">
-                                    ${m.badge}
-                                </span>
-                                <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-                                    ${m.title}
-                                </h2>
-                                ${m.isEdited ? '<span class="no-print px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">已自訂修改</span>' : ''}
-                            </div>
-
-                            <!-- 編輯與還原按鈕組 (列印時自動隱藏) -->
-                            <div class="no-print flex flex-wrap items-center gap-2">
-                                ${isEditing ? `
-                                    <div class="inline-flex items-center gap-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-1 mr-1">
-                                        <button type="button" onmousedown="event.preventDefault(); execFormat('bold')" class="px-2 py-1 rounded-lg text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800" title="粗體">B</button>
-                                        <button type="button" onmousedown="event.preventDefault(); execFormat('underline')" class="px-2 py-1 rounded-lg text-xs underline hover:bg-slate-100 dark:hover:bg-slate-800" title="底線">U</button>
-                                        <button type="button" onmousedown="event.preventDefault(); execFormat('hiliteColor', '#fef08a')" class="px-2 py-1 rounded-lg text-xs bg-yellow-200 text-slate-900 font-semibold hover:bg-yellow-300" title="黃色螢光筆">螢光筆</button>
-                                    </div>
-                                    <button onclick="saveModuleEdit(${m.id})" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
-                                        儲存修改
-                                    </button>
-                                    <button onclick="cancelModuleEdit()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition">
-                                        結束編輯
-                                    </button>
-                                ` : `
-                                    <button onclick="startModuleEdit(${m.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                        修改筆記
-                                    </button>
-                                    ${m.isEdited ? `
-                                        <button onclick="askResetModule(${m.id})" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
-                                            還原預設
-                                        </button>
-                                    ` : ''}
-                                `}
-                            </div>
-                        </div>
-
-                        <!-- 筆記正文區 (支援 contentEditable 即時修改與雲端自動存檔) -->
-                        <div class="p-5 sm:p-7">
-                            <div id="note-body-${m.id}" oninput="handleAutoSaveInput(${m.id})" class="note-content ${isEditing ? 'editing-active' : ''}" contenteditable="${isEditing ? 'true' : 'false'}">
-                                ${m.html}
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        /**
-         * 7. 修改筆記與雲端自動存檔相關邏輯（開始編輯、即時防抖存檔、格式化、儲存、取消、還原預設）
-         */
-        function handleAutoSaveInput(moduleId) {
-            if (editingModuleId !== moduleId) return;
-            const editor = document.getElementById(`note-body-${moduleId}`);
-            if (!editor) return;
-
-            const target = modulesState.find(m => m.id === moduleId);
-            if (target) {
-                target.html = editor.innerHTML;
-                target.isEdited = true;
-            }
-            if (window.updateCloudStatus) {
-                window.updateCloudStatus('saving', '自動存檔中...');
-            }
-
-            // 防抖動 (Debounce)：停止輸入 1.2 秒後自動寫入雲端
-            clearTimeout(autoSaveTimer);
-            autoSaveTimer = setTimeout(() => {
-                if (target && window.cloudSaveModule) {
-                    window.cloudSaveModule(moduleId, target.html);
-                }
-            }, 1200);
-        }
-
-        function startModuleEdit(moduleId) {
-            if (editingModuleId !== null && editingModuleId !== moduleId) {
-                saveModuleEdit(editingModuleId, true);
-            }
-            editingModuleId = moduleId;
-            renderNotesArea();
-            const editor = document.getElementById(`note-body-${moduleId}`);
-            if (editor) editor.focus();
-            showToast('已進入編輯模式，修改內容將自動存檔至雲端');
-        }
-
-        function execFormat(command, value = null) {
-            try {
-                document.execCommand(command, false, value);
-                if (editingModuleId !== null) {
-                    handleAutoSaveInput(editingModuleId);
-                }
-            } catch (e) {
-                console.error('格式套用失敗:', e);
-            }
-        }
-
-        function saveModuleEdit(moduleId, silent = false) {
-            clearTimeout(autoSaveTimer);
-            const editor = document.getElementById(`note-body-${moduleId}`);
-            if (editor) {
-                const target = modulesState.find(m => m.id === moduleId);
-                if (target) {
-                    target.html = editor.innerHTML;
-                    target.isEdited = true;
-                    if (window.cloudSaveModule) {
-                        window.cloudSaveModule(moduleId, target.html);
-                    }
-                }
-            }
-            editingModuleId = null;
-            renderSidebarNav();
-            renderNotesArea();
-            if (!silent) {
-                showToast('筆記修改已儲存並同步至雲端！');
-            }
-        }
-
-        function cancelModuleEdit() {
-            clearTimeout(autoSaveTimer);
-            editingModuleId = null;
-            renderNotesArea();
-            showToast('已離開編輯模式');
-        }
-
-        function askResetModule(moduleId) {
-            const modal = document.getElementById('confirm-modal');
-            const confirmBtn = document.getElementById('modal-confirm-btn');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            confirmBtn.onclick = function () {
-                const original = ORIGINAL_MODULES.find(m => m.id === moduleId);
-                const target = modulesState.find(m => m.id === moduleId);
-                if (original && target) {
-                    target.html = original.html;
-                    target.isEdited = false;
-                    if (window.cloudDeleteModule) {
-                        window.cloudDeleteModule(moduleId);
-                    }
-                }
-                closeModal();
-                renderSidebarNav();
-                renderNotesArea();
-                showToast('已還原為系統預設筆記並更新雲端');
-            };
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('confirm-modal');
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        /**
-         * 接收來自雲端的即時同步資料，套用至本地狀態與畫面
-         */
-        window.applyCloudNotes = function (cloudDataMap) {
-            modulesState.forEach(m => {
-                if (editingModuleId === m.id) return;
-                if (cloudDataMap[m.id]) {
-                    m.html = cloudDataMap[m.id];
-                    m.isEdited = true;
-                } else {
-                    const orig = ORIGINAL_MODULES.find(o => o.id === m.id);
-                    if (orig) {
-                        m.html = orig.html;
-                        m.isEdited = false;
-                    }
-                }
-            });
-            if (currentView === 'home') {
-                renderHomeCards(modulesState);
+      importJsonFile.addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const parsed = JSON.parse(evt.target.result);
+            if (parsed && parsed.html) {
+              notesRoot.innerHTML = parsed.html;
+              saveNotesToLocal();
+              setCloudStatus("✅ 已成功匯入備份筆記！");
             } else {
-                renderSidebarNav();
-                renderNotesArea();
+              setCloudStatus("❌ 檔案格式不符，缺少筆記內容。");
             }
+          } catch (err) {
+            setCloudStatus("❌ 解析失敗：" + err.message);
+          }
         };
+        reader.readAsText(file, "UTF-8");
+        importJsonFile.value = "";
+      });
 
-        /**
-         * 8. 字體大小縮放與夜間模式切換
-         */
-        function changeFontSize(delta) {
-            currentFontSize = Math.min(24, Math.max(12, currentFontSize + delta));
-            updateFontDisplay();
-            showToast(`字體大小已調整為 ${currentFontSize}px`);
+      /* --------------------------------------------------------------------
+         9. 列印筆記功能（列印前先結束編輯狀態，確保版面整潔）
+         -------------------------------------------------------------------- */
+      btnPrint.addEventListener("click", function () {
+        if (notesRoot.getAttribute("contenteditable") === "true") {
+          setEditMode(false);
         }
+        window.print();
+      });
 
-        function resetFontSize() {
-            currentFontSize = 16;
-            updateFontDisplay();
-            showToast('字體已恢復預設 16px');
-        }
-
-        function updateFontDisplay() {
-            document.documentElement.style.setProperty('--note-font-size', `${currentFontSize}px`);
-            const label = document.getElementById('font-size-label');
-            if (label) label.textContent = `${currentFontSize}px`;
-        }
-
-        function toggleDarkMode() {
-            const htmlEl = document.documentElement;
-            const isDark = htmlEl.classList.toggle('dark');
-            const modeText = document.getElementById('dark-mode-text');
-            if (modeText) {
-                modeText.textContent = isDark ? '日間模式' : '夜間模式';
-            }
-            showToast(isDark ? '已切換為夜間護眼模式' : '已切換為日間明亮模式');
-        }
-
-        /**
-         * 9. 列印筆記功能（確保在列印前自動結束編輯並展開筆記區塊）
-         */
-        function printNotes() {
-            if (editingModuleId !== null) {
-                saveModuleEdit(editingModuleId, true);
-            }
-            if (currentView === 'home') {
-                openAllModules();
-                setTimeout(() => window.print(), 250);
-            } else {
-                window.print();
-            }
-        }
-
-        function printAllModules() {
-            openAllModules();
-            setTimeout(() => window.print(), 250);
-        }
-
-        /**
-         * 10. 自訂懸浮提示訊息 (Toast)
-         */
-        function showToast(message) {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            toast.className = 'px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-lg transition-all duration-300';
-            toast.textContent = message;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 2500);
-        }
-    </script>
-
-    <!-- =========================================
-         雲端資料庫自動存檔模組 (ES Module)
-         ========================================= -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithCustomToken, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // 讀取環境提供的應用程式 ID 與設定值
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-
-        /**
-         * 更新頁首的雲端同步狀態徽章
-         * @param {'synced'|'saving'|'offline'|'error'} state
-         * @param {string} text
-         */
-        function updateCloudStatus(state, text) {
-            const dot = document.getElementById('cloud-status-dot');
-            const label = document.getElementById('cloud-status-text');
-            if (!dot || !label) return;
-
-            dot.className = 'w-2 h-2 rounded-full';
-            if (state === 'synced') {
-                dot.classList.add('bg-emerald-500');
-            } else if (state === 'saving') {
-                dot.classList.add('bg-amber-400', 'animate-pulse');
-            } else if (state === 'error') {
-                dot.classList.add('bg-rose-500');
-            } else {
-                dot.classList.add('bg-slate-400');
-            }
-            label.textContent = text;
-        }
-        window.updateCloudStatus = updateCloudStatus;
-
-        /**
-         * 初始化雲端連線：先完成身分驗證，再啟動即時資料監聽
-         */
-        async function initCloudSync() {
-            if (!firebaseConfig) {
-                updateCloudStatus('offline', '單機暫存模式');
-                return;
-            }
-
-            try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                // 優先使用環境驗證權杖登入，否則進行匿名登入
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                currentUser = auth.currentUser;
-                if (!currentUser) {
-                    updateCloudStatus('error', '雲端驗證失敗');
-                    return;
-                }
-
-                // 監聽使用者專屬筆記集合（嚴格遵循私人資料路徑）
-                const userNotesCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'edu_philosophy_notes');
-                onSnapshot(
-                    userNotesCol,
-                    (snapshot) => {
-                        const cloudDataMap = {};
-                        snapshot.forEach((docSnap) => {
-                            const data = docSnap.data();
-                            if (data && typeof data.moduleId === 'number' && typeof data.html === 'string') {
-                                cloudDataMap[data.moduleId] = data.html;
-                            }
-                        });
-                        if (window.applyCloudNotes) {
-                            window.applyCloudNotes(cloudDataMap);
-                        }
-                        updateCloudStatus('synced', '雲端已同步');
-                    },
-                    (error) => {
-                        console.error('雲端監聽發生錯誤:', error);
-                        updateCloudStatus('error', '雲端連線異常');
-                    }
-                );
-            } catch (error) {
-                console.error('雲端初始化失敗:', error);
-                updateCloudStatus('error', '雲端連線失敗');
-            }
-        }
-
-        /**
-         * 將單一模組的修改內容自動儲存至雲端
-         */
-        window.cloudSaveModule = async function (moduleId, htmlContent) {
-            if (!currentUser || !db) {
-                updateCloudStatus('offline', '單機暫存（未連雲端）');
-                return;
-            }
-            try {
-                updateCloudStatus('saving', '雲端存檔中...');
-                const noteDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'edu_philosophy_notes', `module_${moduleId}`);
-                await setDoc(noteDocRef, {
-                    moduleId: moduleId,
-                    html: htmlContent,
-                    updatedAt: Date.now()
-                });
-                updateCloudStatus('synced', '已自動存檔至雲端');
-            } catch (error) {
-                console.error('雲端存檔失敗:', error);
-                updateCloudStatus('error', '存檔失敗');
-            }
-        };
-
-        /**
-         * 還原預設筆記時，從雲端刪除該模組的自訂修改紀錄
-         */
-        window.cloudDeleteModule = async function (moduleId) {
-            if (!currentUser || !db) return;
-            try {
-                updateCloudStatus('saving', '更新雲端中...');
-                const noteDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'edu_philosophy_notes', `module_${moduleId}`);
-                await deleteDoc(noteDocRef);
-                updateCloudStatus('synced', '雲端已同步');
-            } catch (error) {
-                console.error('清除雲端紀錄失敗:', error);
-                updateCloudStatus('error', '雲端更新失敗');
-            }
-        };
-
-        // 啟動雲端自動存檔系統
-        initCloudSync();
-    </script>
+      /* --------------------------------------------------------------------
+         10. 回到頂部按鈕
+         -------------------------------------------------------------------- */
+      btnBackTop.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
 </body>
 </html>
