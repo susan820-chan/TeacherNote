@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>105–115年中等教檢・國學常識互動特訓網（歷屆11年）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+          },
+          colors: {
+            paper: '#FAF8F5',
+            ink: '#1F2937',
+            celadon: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+              900: '#134E4A',
+            },
+            seal: {
+              50: '#FEF2F2',
+              600: '#DC2626',
+              700: '#B91C1C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 3D 翻轉字卡樣式 */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    /* 細緻捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(15, 118, 110, 0.35);
+      border-radius: 9999px;
+    }
+    /* 淡入動畫 */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+    /* 護眼暖光閱讀模式（降低藍光，適合長時間與夜間閱讀） */
+    html.sepia body {
+      background-color: #F4ECD8 !important;
+      color: #3B2E20 !important;
+    }
+    html.sepia header {
+      background-color: rgba(244, 236, 216, 0.94) !important;
+      border-color: #DFD1B4 !important;
+    }
+    html.sepia .bg-white {
+      background-color: #FAF3E3 !important;
+    }
+    html.sepia .bg-paper {
+      background-color: #F4ECD8 !important;
+    }
+    html.sepia .bg-stone-50,
+    html.sepia .bg-stone-50\/70,
+    html.sepia .bg-stone-50\/50,
+    html.sepia .bg-stone-100 {
+      background-color: #EFE4CC !important;
+    }
+    html.sepia .border-stone-200,
+    html.sepia .border-stone-100 {
+      border-color: #DFD1B4 !important;
+    }
+    html.sepia .text-slate-900,
+    html.sepia .text-slate-800 {
+      color: #2E2216 !important;
+    }
+    html.sepia .text-slate-700,
+    html.sepia .text-stone-600,
+    html.sepia .text-stone-500 {
+      color: #5C4936 !important;
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 bg-paper/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-stone-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- 品牌識別 -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+        <div class="w-10 h-10 rounded-xl bg-celadon-700 text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm border border-celadon-600 relative">
+          國
+          <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-seal-700 rounded-sm text-[9px] flex items-center justify-center font-sans font-bold">檢</span>
+        </div>
+        <div>
+          <h1 class="font-serif font-bold text-base sm:text-lg tracking-wide text-slate-900 dark:text-white leading-tight">
+            中等教檢・國學常識特訓
+          </h1>
+          <p class="text-[11px] sm:text-xs text-stone-500 dark:text-slate-400">
+            105–115 年（近 11 年）全類科國語文核心考點
+          </p>
+        </div>
+      </div>
+
+      <!-- 桌機導覽分頁 -->
+      <nav class="hidden md:flex items-center gap-1 bg-stone-100 dark:bg-slate-900 p-1 rounded-xl border border-stone-200 dark:border-slate-800">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
+          考情總覽
+        </button>
+        <button data-tab="quiz" onclick="switchTab('quiz')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
+          互動刷題
+        </button>
+        <button data-tab="flashcards" onclick="switchTab('flashcards')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all">
+          翻轉字卡
+        </button>
+        <button data-tab="notebook" onclick="switchTab('notebook')" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          錯題與速查
+          <span id="nav-mistake-badge" class="hidden px-1.5 py-0.5 text-[11px] rounded-full bg-seal-600 text-white font-bold">0</span>
+        </button>
+      </nav>
+
+      <!-- 右側工具按鈕 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- 字體大小調整控制 -->
+        <div class="inline-flex items-center rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5 shadow-2xs" role="group" aria-label="字體大小調整">
+          <button id="font-dec-btn" onclick="changeFontSize(-1)" title="縮小字體"
+            class="px-2 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 disabled:opacity-35 transition-colors">
+            A-
+          </button>
+          <span id="font-size-label" class="hidden sm:inline-block px-1.5 text-[11px] font-medium text-stone-500 dark:text-slate-400 select-none min-w-[2.2rem] text-center">
+            中
+          </span>
+          <button id="font-inc-btn" onclick="changeFontSize(1)" title="放大字體"
+            class="px-2 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 disabled:opacity-35 transition-colors">
+            A+
+          </button>
+        </div>
+
+        <!-- 閱讀模式切換（日間／護眼暖光／夜間深色） -->
+        <button id="theme-toggle" onclick="toggleTheme()" title="切換閱讀模式（日間／護眼暖光／夜間深色）"
+          class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors text-xs font-medium text-slate-700 dark:text-slate-200">
+          <!-- 日間太陽圖示 -->
+          <svg id="icon-sun" class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+          <!-- 護眼暖光圖示 -->
+          <svg id="icon-sepia" class="w-4 h-4 hidden text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <!-- 夜間深色月亮圖示 -->
+          <svg id="icon-moon" class="w-4 h-4 hidden text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+          <span id="theme-label" class="hidden lg:inline">日間</span>
+        </button>
+
+        <!-- 返回主頁 index.html 按鈕 -->
+        <a href="index.html" title="返回主頁"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-celadon-700 hover:bg-celadon-800 text-white text-xs font-semibold shadow-2xs transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5" />
+          </svg>
+          <span class="hidden sm:inline">返回主頁</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 手機版底部橫向分頁列 -->
+    <div class="md:hidden border-t border-stone-200 dark:border-slate-800 bg-paper dark:bg-slate-950 px-2 py-1.5 flex justify-around gap-1">
+      <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn-mobile flex-1 py-2 rounded-lg text-xs font-medium text-center transition-all">考情總覽</button>
+      <button data-tab="quiz" onclick="switchTab('quiz')" class="nav-btn-mobile flex-1 py-2 rounded-lg text-xs font-medium text-center transition-all">互動刷題</button>
+      <button data-tab="flashcards" onclick="switchTab('flashcards')" class="nav-btn-mobile flex-1 py-2 rounded-lg text-xs font-medium text-center transition-all">翻轉字卡</button>
+      <button data-tab="notebook" onclick="switchTab('notebook')" class="nav-btn-mobile flex-1 py-2 rounded-lg text-xs font-medium text-center transition-all">錯題速查</button>
+    </div>
+  </header>
+
+  <!-- 主要內容容器 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 頁籤 1：考情總覽 ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-6 animate-fade-up">
+      <!-- Hero 橫幅 -->
+      <div class="rounded-2xl bg-gradient-to-br from-celadon-800 via-celadon-700 to-teal-900 text-white p-6 sm:p-8 shadow-lg relative overflow-hidden">
+        <div class="absolute right-4 -bottom-6 text-[130px] font-serif font-black text-white/5 select-none pointer-events-none leading-none">
+          典
+        </div>
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+            105–115 年度・中等學校教師資格考試（全類科國語文）
+          </div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold tracking-wide mb-2">
+            橫跨 11 年歷屆考點・掌握教檢國學命題脈絡
+          </h2>
+          <p class="text-teal-50/90 text-sm sm:text-base leading-relaxed mb-6">
+            完整收錄 105–115 年共 11 個年度、55 題高頻核心國學常識，從經典傳統考點到 110 年改制後的素養整合題型一網打盡，並搭配全白話解析翻轉字卡，助你一次上岸！
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="startQuickQuiz('random10')" class="px-5 py-2.5 rounded-xl bg-white text-celadon-800 font-semibold text-sm shadow-sm hover:bg-teal-50 transition-all active:scale-95">
+              立即測驗：隨機 10 題
+            </button>
+            <button onclick="startQuickQuiz('timed')" class="px-5 py-2.5 rounded-xl bg-celadon-900/60 hover:bg-celadon-900 text-white border border-white/25 font-medium text-sm transition-all active:scale-95">
+              限時模擬測驗（隨機 20 題）
+            </button>
+            <button onclick="switchTab('flashcards')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium text-sm transition-all active:scale-95">
+              白話字卡速背
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 個人學習統計儀表板 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-stone-500 dark:text-slate-400 font-medium">已練習題數</p>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stat-answered" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">0</span>
+            <span id="stat-total-q" class="text-xs text-stone-400">/ 55 題</span>
+          </div>
+          <div class="mt-3 h-1.5 w-full bg-stone-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="stat-progress-bar" class="h-full bg-celadon-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-stone-500 dark:text-slate-400 font-medium">累計答對率</p>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span id="stat-accuracy" class="text-2xl sm:text-3xl font-bold text-celadon-700 dark:text-teal-400">--</span>
+            <span class="text-sm font-medium text-celadon-700 dark:text-teal-400">%</span>
+          </div>
+          <p class="mt-2 text-[11px] text-stone-500 dark:text-slate-400">目標：教檢通過門檻 60 分以上</p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-stone-500 dark:text-slate-400 font-medium">待複習錯題與收藏</p>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stat-mistakes" class="text-2xl sm:text-3xl font-bold text-seal-600 dark:text-red-400">0</span>
+            <span class="text-xs text-stone-400">題</span>
+          </div>
+          <button onclick="switchTab('notebook')" class="mt-2 text-xs text-celadon-700 dark:text-teal-400 font-medium hover:underline">
+            前往錯題本 →
+          </button>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <p class="text-xs text-stone-500 dark:text-slate-400 font-medium">已熟記必考字卡</p>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stat-cards" class="text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-400">0</span>
+            <span id="stat-cards-total" class="text-xs text-stone-400">/ 12 張</span>
+          </div>
+          <button onclick="switchTab('flashcards')" class="mt-2 text-xs text-amber-600 dark:text-amber-400 font-medium hover:underline">
+            繼續翻卡記憶 →
+          </button>
+        </div>
+      </div>
+
+      <!-- 依年度快速選題 & 五大命題領域分析 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 左：歷屆 11 年年度直達 -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-serif font-bold text-lg text-slate-900 dark:text-white">依年度精準練習（105–115年）</h3>
+            <span class="text-xs text-stone-500 dark:text-slate-400">各年度 5 題，共 55 題</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1" id="year-cards-container">
+            <!-- JS 動態生成 -->
+          </div>
+        </div>
+
+        <!-- 右：近 5 年國學常識五大命題領域 -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-stone-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif font-bold text-lg text-slate-900 dark:text-white mb-1">五大高頻考點佔比</h3>
+            <p class="text-xs text-stone-500 dark:text-slate-400 mb-5">點擊領域可直接篩選該類別題目練習</p>
+            <div class="space-y-4" id="category-bars-container">
+              <!-- JS 動態生成 -->
+            </div>
+          </div>
+          <div class="mt-6 pt-4 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-stone-500 dark:text-slate-400">想重新檢視學習紀錄？</span>
+            <button onclick="openResetModal()" class="text-xs text-seal-600 dark:text-red-400 hover:underline font-medium">
+              重置所有紀錄
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 頁籤 2：互動刷題系統 ==================== -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-5 animate-fade-up">
+      <!-- 篩選與模式控制列 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-stone-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-year" onchange="applyQuizFilters()" class="px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-celadon-600">
+              <option value="all">全部年度（105–115）</option>
+              <option value="115">115 年度</option>
+              <option value="114">114 年度</option>
+              <option value="113">113 年度</option>
+              <option value="112">112 年度</option>
+              <option value="111">111 年度</option>
+              <option value="110">110 年度</option>
+              <option value="109">109 年度</option>
+              <option value="108">108 年度</option>
+              <option value="107">107 年度</option>
+              <option value="106">106 年度</option>
+              <option value="105">105 年度</option>
+            </select>
+
+            <select id="filter-category" onchange="applyQuizFilters()" class="px-3 py-2 rounded-xl bg-stone-50 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-celadon-600">
+              <option value="all">全部國學分類</option>
+              <option value="經史子集">經史子集</option>
+              <option value="韻文詩詞">韻文詩詞</option>
+              <option value="散文與文學觀">散文與文學觀</option>
+              <option value="應用文與文化">應用文與文化</option>
+              <option value="文字與修辭">文字與修辭</option>
+            </select>
+
+            <button onclick="shuffleCurrentQuiz()" class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-sm font-medium transition-colors">
+              🔀 隨機洗牌
+            </button>
+          </div>
+
+          <!-- 模式切換 + 計時器 -->
+          <div class="flex items-center gap-2">
+            <div class="inline-flex rounded-xl bg-stone-100 dark:bg-slate-800 p-1 text-xs font-medium">
+              <button id="mode-practice-btn" onclick="setQuizMode('practice')" class="px-3 py-1.5 rounded-lg transition-all bg-white dark:bg-slate-700 shadow-sm text-celadon-700 dark:text-teal-300">
+                即時解析
+              </button>
+              <button id="mode-exam-btn" onclick="setQuizMode('exam')" class="px-3 py-1.5 rounded-lg transition-all text-stone-600 dark:text-slate-300">
+                模擬測驗
+              </button>
+            </div>
+            <div id="exam-timer" class="hidden px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-mono font-bold">
+              ⏱ 00:00
+            </div>
+          </div>
+        </div>
+
+        <!-- 題號進度導覽點 -->
+        <div class="pt-2 border-t border-stone-100 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div id="quiz-dots" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <!-- JS 動態生成題號圓點 -->
+          </div>
+          <span id="quiz-counter" class="text-xs font-semibold text-stone-500 dark:text-slate-400 whitespace-nowrap">
+            第 1 / 25 題
+          </span>
+        </div>
+      </div>
+
+      <!-- 題目卡片主體 -->
+      <div id="quiz-card" class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-8 border border-stone-200 dark:border-slate-800 shadow-sm">
+        <!-- 標籤列 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-year-badge" class="px-2.5 py-1 rounded-lg bg-celadon-50 dark:bg-teal-950 text-celadon-800 dark:text-teal-300 text-xs font-bold border border-celadon-100 dark:border-teal-800">
+              115 年度
+            </span>
+            <span id="q-cat-badge" class="px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-stone-700 dark:text-slate-300 text-xs font-medium">
+              散文與文學觀
+            </span>
+            <span id="q-tag-badge" class="text-xs text-stone-400 dark:text-slate-500">
+              #文學觀點
+            </span>
+          </div>
+
+          <button id="bookmark-btn" onclick="toggleBookmarkCurrent()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-medium hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors">
+            <span id="bookmark-icon">☆</span>
+            <span id="bookmark-text">加入收藏</span>
+          </button>
+        </div>
+
+        <!-- 題幹 -->
+        <h3 id="q-stem" class="font-serif text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed mb-6">
+          載入題目中...
+        </h3>
+
+        <!-- 選項列表 -->
+        <div id="q-options" class="space-y-3">
+          <!-- JS 動態生成 4 個選項 -->
+        </div>
+
+        <!-- 即時詳解區塊 -->
+        <div id="q-explanation-box" class="hidden mt-6 rounded-2xl border p-5 animate-fade-up">
+          <div class="flex items-center gap-2 font-bold text-base mb-2" id="q-result-header"></div>
+          <p id="q-explanation-text" class="text-sm leading-relaxed text-slate-700 dark:text-slate-200 mb-3"></p>
+          <div class="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60">
+            <p class="text-xs font-bold text-amber-800 dark:text-amber-300 mb-1">📌 教檢高頻延伸考點</p>
+            <p id="q-tip-text" class="text-xs sm:text-sm text-amber-900/90 dark:text-amber-200/90 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- 底部導覽按鈕 -->
+        <div class="mt-8 pt-5 border-t border-stone-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-prev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 text-sm font-medium hover:bg-stone-50 dark:hover:bg-slate-800 disabled:opacity-40 transition-colors">
+            ← 上一題
+          </button>
+
+          <div class="hidden sm:block text-xs text-stone-400">
+            快捷鍵：按 A–D 或 1–4 作答，Enter 下一題
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-submit-exam" onclick="finishExamMode()" class="hidden px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-sm transition-colors">
+              交卷看成績
+            </button>
+            <button id="btn-next" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-celadon-700 hover:bg-celadon-800 text-white text-sm font-semibold shadow-sm transition-colors">
+              下一題 →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 模擬測驗結算卡片 -->
+      <div id="exam-summary-card" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-stone-200 dark:border-slate-800 shadow-sm text-center animate-fade-up">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-celadon-50 dark:bg-teal-950 text-celadon-700 dark:text-teal-300 flex items-center justify-center text-3xl mb-4">
+          🎓
+        </div>
+        <h3 class="font-serif text-2xl font-bold text-slate-900 dark:text-white mb-2">模擬測驗完成！</h3>
+        <p id="summary-subtitle" class="text-sm text-stone-500 dark:text-slate-400 mb-6"></p>
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+          <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800">
+            <div class="text-xs text-stone-500 dark:text-slate-400">得分</div>
+            <div id="summary-score" class="text-2xl font-bold text-celadon-700 dark:text-teal-400 mt-1">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800">
+            <div class="text-xs text-stone-500 dark:text-slate-400">答對題數</div>
+            <div id="summary-correct" class="text-2xl font-bold text-slate-900 dark:text-white mt-1">0/0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-stone-50 dark:bg-slate-800">
+            <div class="text-xs text-stone-500 dark:text-slate-400">花費時間</div>
+            <div id="summary-time" class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">00:00</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="reviewExamAnswers()" class="px-5 py-2.5 rounded-xl bg-celadon-700 hover:bg-celadon-800 text-white text-sm font-semibold transition-colors">
+            逐題檢視詳解
+          </button>
+          <button onclick="startQuickQuiz('random10')" class="px-5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:bg-stone-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors">
+            再測 10 題
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 頁籤 3：翻轉必考字卡 ==================== -->
+    <section id="tab-flashcards" class="tab-panel hidden space-y-6 animate-fade-up">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">國學高頻考點・3D 翻轉字卡（含白話譯解）</h2>
+          <p class="text-xs sm:text-sm text-stone-500 dark:text-slate-400 mt-1">點擊卡片即可翻面檢視記憶口訣與白話翻譯，文言名句一看就懂！</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="card-filter" onchange="renderFlashcard()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 text-sm font-medium">
+            <option value="all">全部分類（12 張）</option>
+            <option value="經史子集">經史子集</option>
+            <option value="韻文詩詞">韻文詩詞</option>
+            <option value="散文與文學觀">散文與文學觀</option>
+            <option value="應用文與文化">應用文與文化</option>
+            <option value="文字與修辭">文字與修辭</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 3D 字卡主體 -->
+      <div class="max-w-2xl mx-auto">
+        <div class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer select-none" onclick="flipCard()">
+          <div id="flashcard-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+            <!-- 正面 -->
+            <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-3xl border-2 border-stone-200 dark:border-slate-800 shadow-md p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="fc-cat" class="px-3 py-1 rounded-full bg-celadon-50 dark:bg-teal-950 text-celadon-700 dark:text-teal-300 text-xs font-bold">分類</span>
+                <span id="fc-index" class="text-xs font-mono text-stone-400">1 / 12</span>
+              </div>
+              <div class="text-center px-2">
+                <p class="text-xs text-stone-400 uppercase tracking-widest mb-2">考點提問</p>
+                <h3 id="fc-front" class="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-relaxed"></h3>
+              </div>
+              <div class="text-center text-xs text-stone-400 flex items-center justify-center gap-1.5">
+                <span>👆 點擊卡片翻面看解答</span>
+              </div>
+            </div>
+
+            <!-- 背面 -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-celadon-800 to-slate-900 text-white rounded-3xl border-2 border-celadon-600 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-white/15 text-teal-100 text-xs font-bold">核心速記解析</span>
+                <span id="fc-mastered-pill" class="text-xs text-emerald-300 font-medium hidden">✓ 已熟記</span>
+              </div>
+              <div class="overflow-y-auto my-2 pr-1">
+                <div id="fc-back" class="text-sm sm:text-base leading-relaxed text-teal-50 whitespace-pre-line"></div>
+              </div>
+              <div class="text-center text-xs text-teal-200/70">
+                點擊可翻回正面
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 字卡控制按鈕 -->
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <button onclick="prevCard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:bg-stone-50 dark:hover:bg-slate-800 text-sm font-medium transition-colors">
+            ← 上一張
+          </button>
+
+          <button id="fc-master-btn" onclick="toggleMasterCard()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition-colors">
+            ⭐ 標記為已熟記
+          </button>
+
+          <button onclick="nextCard()" class="px-4 py-2.5 rounded-xl bg-celadon-700 hover:bg-celadon-800 text-white text-sm font-medium transition-colors">
+            下一張 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 頁籤 4：錯題本與考前速查 ==================== -->
+    <section id="tab-notebook" class="tab-panel hidden space-y-8 animate-fade-up">
+      <!-- 錯題與收藏清單 -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-stone-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-slate-900 dark:text-white">個人錯題與收藏本</h2>
+            <p class="text-xs text-stone-500 dark:text-slate-400 mt-0.5">答錯的題目會自動收錄於此，亦可手動收藏重點題目</p>
+          </div>
+          <button id="btn-practice-mistakes" onclick="practiceMistakes()" class="hidden px-4 py-2 rounded-xl bg-seal-600 hover:bg-seal-700 text-white text-sm font-semibold shadow-sm transition-colors">
+            🎯 針對清單重測
+          </button>
+        </div>
+
+        <div id="mistakes-list" class="space-y-3">
+          <!-- JS 動態生成 -->
+        </div>
+      </div>
+
+      <!-- 教檢國學必考速查表 -->
+      <div class="space-y-4">
+        <h2 class="font-serif text-xl font-bold text-slate-900 dark:text-white">考前 5 分鐘・國學常識速查表</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 速查卡片 1 -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-serif font-bold text-base text-celadon-700 dark:text-teal-400 mb-3 flex items-center gap-2">
+              <span>📜</span> 常見年齡代稱速查
+            </h3>
+            <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm">
+              <div class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>總角／垂髫</b>：幼童</div>
+              <div class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>豆蔻年華</b>：女 13–14 歲</div>
+              <div class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>志學／及笄</b>：15 歲</div>
+              <div class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>二八／破瓜</b>：女 16 歲</div>
+              <div class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>弱冠</b>：男 20 歲</div>
+              <div class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>花信年華</b>：女 24 歲</div>
+              <div class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>而立／不惑</b>：30／40 歲</div>
+              <div class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>知命／耳順</b>：50／60 歲</div>
+              <div class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>從心／古稀</b>：70 歲</div>
+              <div class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>耄耋／期頤</b>：80–90／100 歲</div>
+            </div>
+          </div>
+
+          <!-- 速查卡片 2 -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-serif font-bold text-base text-celadon-700 dark:text-teal-400 mb-3 flex items-center gap-2">
+              <span>✉️</span> 書信提稱語與題辭速查
+            </h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>父母長輩</b>：膝下、膝前、尊鑒、鈞鑒</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>師長</b>：函丈、壇席、道鑒、講席</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>平輩親友</b>：大鑒、台鑒、惠鑒、足下</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>醫界開業</b>：杏林春暖、懸壺濟世、華佗再世</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>教育界</b>：杏壇之光、春風化雨、作育英才</li>
+            </ul>
+          </div>
+
+          <!-- 速查卡片 3 -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-serif font-bold text-base text-celadon-700 dark:text-teal-400 mb-3 flex items-center gap-2">
+              <span>📚</span> 四史與重要史書體例
+            </h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>《史記》（司馬遷）</b>：紀傳體通史，正史之祖</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>《漢書》（班固）</b>：紀傳體斷代史之祖</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>《左傳》（左丘明）</b>：編年體斷代史（春秋三傳）</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>《資治通鑑》（司馬光）</b>：編年體通史</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>《戰國策》（劉向編）</b>：國別史，縱橫家言論</li>
+            </ul>
+          </div>
+
+          <!-- 速查卡片 4 -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-stone-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-serif font-bold text-base text-celadon-700 dark:text-teal-400 mb-3 flex items-center gap-2">
+              <span>🖋️</span> 重要文學主張比較
+            </h3>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>曹丕〈典論論文〉</b>：文章經國之大業，不朽之盛事</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>韓愈</b>：文以明道、不平則鳴、唯陳言之務去</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>白居易</b>：文章合為時而著，歌詩合為事而作</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>歐陽脩</b>：詩窮而後工（〈梅聖俞詩集序〉）</li>
+              <li class="p-2 rounded-lg bg-stone-50 dark:bg-slate-800"><b>周敦頤</b>：文以載道（《通書・文辭》）</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-stone-200 dark:border-slate-800 py-5 text-center text-xs text-stone-500 dark:text-slate-400">
+    <div class="max-w-6xl mx-auto px-4">
+      本互動特訓網依教育部 105–115 年高級中等以下學校及幼兒園教師資格考試（全類科國語文能力測驗）命題趨勢與核心國學考點編製，僅供備考練習使用。
+    </div>
+  </footer>
+
+  <!-- 自訂確認重置彈窗（不使用 confirm/alert） -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-stone-200 dark:border-slate-800 shadow-xl animate-fade-up">
+      <h3 class="font-serif text-lg font-bold text-slate-900 dark:text-white mb-2">確定要重置所有進度嗎？</h3>
+      <p class="text-sm text-stone-500 dark:text-slate-400 mb-5">這將會清除你的作答紀錄、答對率統計、錯題收藏與已熟記的字卡。</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-stone-200 dark:border-slate-700 text-sm font-medium hover:bg-stone-50 dark:hover:bg-slate-800">
+          取消
+        </button>
+        <button onclick="confirmResetAll()" class="px-4 py-2 rounded-xl bg-seal-600 hover:bg-seal-700 text-white text-sm font-semibold">
+          確定重置
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示訊息 Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-lg animate-fade-up"></div>
+
+  <script>
+    /* =========================================================================
+       1. 核心題庫資料（105–115 年度中等教檢國學常識高頻考點 55 題）
+       ========================================================================= */
+    const QUESTION_BANK = [
+      // ---------- 115 年度 ----------
+      {
+        id: 1, year: '115', category: '散文與文學觀', tag: '文學觀點',
+        stem: '若某篇古典詩論首段指出：「蓋愈窮則愈工，然則非詩之能窮人，殆窮者而後工也。」這段敘述最符合下列哪一種文學觀點？',
+        options: ['文以載道', '詩窮而後工', '文章合為時而著', '獨抒性靈，不拘格套'],
+        answer: 1,
+        explanation: '引文出自北宋歐陽脩〈梅聖俞詩集序〉，主張詩人往往在仕途失意、生活困頓之際，情感更為深沉鬱結，因而能寫出精妙動人的詩篇，即「詩窮而後工」。',
+        tip: '教檢常考文學觀點配對：周敦頤「文以載道」、歐陽脩「詩窮而後工」、白居易「文章合為時而著，歌詩合為事而作」、袁宏道（公安派）「獨抒性靈，不拘格套」。'
+      },
+      {
+        id: 2, year: '115', category: '經史子集', tag: '詩經六義',
+        stem: '《詩經・周南・關雎》開篇寫道：「關關雎鳩，在河之洲。窈窕淑女，君子好逑。」以水鳥和鳴起頭，進而引出君子思慕淑女之情。這種表現手法屬於《詩經》六義中的哪一項？',
+        options: ['賦', '比', '興', '雅'],
+        answer: 2,
+        explanation: '朱熹《詩集傳》界定：「興者，先言他物以引起所詠之詞也。」〈關雎〉先寫河洲上的雎鳩和鳴，藉以引發下文男女愛慕之情，正是「興」的經典範例。',
+        tip: '《詩經》六義中，「風、雅、頌」為體裁（音樂性質），「賦、比、興」為作法（表現手法）：賦＝直陳其事、比＝譬喻、興＝託物起興。'
+      },
+      {
+        id: 3, year: '115', category: '經史子集', tag: '史書體例',
+        stem: '下列關於中國重要史書及其體例的配對，何者敘述完全正確？',
+        options: [
+          '《史記》— 編年體通史，上起黃帝、下迄漢武帝',
+          '《漢書》— 紀傳體斷代史，為中國斷代史之祖',
+          '《資治通鑑》— 紀傳體通史，由北宋司馬光主編',
+          '《左傳》— 國別史，詳記春秋時期各國政事'
+        ],
+        answer: 1,
+        explanation: '東漢班固所撰《漢書》專記西漢一代史事，是中國第一部「紀傳體斷代史」。(A)《史記》為紀傳體通史；(C)《資治通鑑》為編年體通史；(D)《左傳》為編年體斷代史（國別史為《國語》、《戰國策》）。',
+        tip: '記法口訣：「兩馬通史，班固斷代；史漢紀傳，左通編年」。'
+      },
+      {
+        id: 4, year: '115', category: '應用文與文化', tag: '書信提稱語',
+        stem: '小華考上正式教師後，寫信向大學時期的指導教授報喜並致謝。信件開頭稱謂之後的「提稱語」，下列哪一個選項最為適切？',
+        options: ['膝下', '函丈', '青鑒', '大鑒'],
+        answer: 1,
+        explanation: '「函丈」原指古時講學時師生座位間相距一丈，後專作寫信給師長的提稱語（亦可稱壇席、道鑒）。(A)膝下用於父母；(C)青鑒用於晚輩；(D)大鑒用於平輩。',
+        tip: '提稱語高頻必考：父母（膝下／膝前）、師長（函丈／壇席／道鑒）、平輩（大鑒／台鑒／惠鑒）、晚輩（青鑒／如晤）。'
+      },
+      {
+        id: 5, year: '115', category: '文字與修辭', tag: '借代修辭',
+        stem: '古詩文常使用「借代」修辭，不直說本體，而以與其密切相關的事物代替。下列詩句「」中的詞語，何者「並非」使用借代？',
+        options: [
+          '臣本「布衣」，躬耕於南陽（代指平民）',
+          '無「絲竹」之亂耳，無案牘之勞形（代指音樂）',
+          '「烽火」連三月，家書抵萬金（代指戰爭）',
+          '問君能有幾多愁，恰似一江「春水」向東流（代指愁緒）'
+        ],
+        answer: 3,
+        explanation: '(D)「恰似一江春水向東流」有明確的喻詞「恰似」，將抽象的「愁」比喻為滾滾東流的春水，屬於「譬喻（明喻）」，而非借代。其餘三項皆為經典借代用法。',
+        tip: '辨別「借喻」與「借代」：譬喻重「相似性」（愁與春水皆綿延不絕）；借代重「相關性」（布衣與平民穿著相關、絲竹與樂器材質相關）。'
+      },
+
+      // ---------- 114 年度 ----------
+      {
+        id: 6, year: '114', category: '散文與文學觀', tag: '新樂府運動',
+        stem: '中唐詩人白居易在〈與元九書〉中倡導詩歌應反映社會民生疾苦，並提出哪一句著名的文學主張？',
+        options: [
+          '文章經國之大業，不朽之盛事',
+          '文章合為時而著，歌詩合為事而作',
+          '大凡物不得其平則鳴',
+          '發憤以抒情'
+        ],
+        answer: 1,
+        explanation: '白居易與元稹共同推動「新樂府運動」，主張詩歌應具有社會諷諭功能，提出「文章合為時而著，歌詩合為事而作」。(A)為曹丕〈典論論文〉；(C)為韓愈〈送孟東野序〉；(D)語出屈原《楚辭》。',
+        tip: '白居易將自己的詩分為諷諭、閒適、感傷、雜律四類，自己最看重反映民生的「諷諭詩」（如〈賣炭翁〉、〈琵琶行〉屬感傷詩）。'
+      },
+      {
+        id: 7, year: '114', category: '文字與修辭', tag: '六書造字',
+        stem: '依據許慎《說文解字》的「六書」原則，下列漢字與其造字法則的配對，何者正確？',
+        options: [
+          '「本」— 象形字',
+          '「武」— 會意字',
+          '「刃」— 形聲字',
+          '「江」— 指事字'
+        ],
+        answer: 1,
+        explanation: '「武」從止、從戈（止戈為武），合二字之義以見新義，屬於「會意字」。(A)「本」是在象形字「木」下方加抽象符號「一」表樹根，屬指事；(C)「刃」在刀鋒處加一點表刀口，屬指事；(D)「江」從水、工聲，屬形聲。',
+        tip: '六書中，象形、指事、會意、形聲是「造字之法」，轉注、假借是「用字之法」。漢字中佔比例最高的是「形聲字」（超過八成）。'
+      },
+      {
+        id: 8, year: '114', category: '韻文詩詞', tag: '近體詩格律',
+        stem: '關於唐代「七言律詩」的格律規範，下列敘述何者「錯誤」？',
+        options: [
+          '全詩共八句，計五十六字',
+          '第二、四、六、八句必須押韻，且全詩一韻到底不可換韻',
+          '頷聯（第三、四句）與頸聯（第五、六句）必須講求對仗',
+          '第一句必須押韻，且不可使用仄聲字收尾'
+        ],
+        answer: 3,
+        explanation: '近體詩（律詩、絕句）的偶數句必押平聲韻，而「第一句可押可不押」，並非必須押韻（七言詩首句入韻者較五言多，但仍非強制）。',
+        tip: '律詩四聯名稱必背：一二句「首聯」、三四句「頷聯」、五六句「頸聯」、七八句「尾聯」。中間兩聯（頷、頸）必對仗。'
+      },
+      {
+        id: 9, year: '114', category: '應用文與文化', tag: '年齡代稱',
+        stem: '下列古籍或詩文中常見的「年齡代稱」，若由年少至年長依序排列，何者正確？',
+        options: [
+          '豆蔻 → 弱冠 → 而立 → 花甲',
+          '弱冠 → 及笄 → 不惑 → 古稀',
+          '志學 → 豆蔻 → 知命 → 耳順',
+          '花信 → 弱冠 → 耳順 → 從心'
+        ],
+        answer: 0,
+        explanation: '(A)豆蔻（女子13–14歲）→ 弱冠（男子20歲）→ 而立（30歲）→ 花甲（60歲），順序完全正確。(B)及笄為15歲，小於弱冠20歲；(C)志學15歲大於豆蔻；(D)花信24歲大於弱冠20歲。',
+        tip: '容易混淆的女子年齡：豆蔻（13–14）、及笄（15）、二八／破瓜（16）、花信（24）。'
+      },
+      {
+        id: 10, year: '114', category: '經史子集', tag: '諸子百家',
+        stem: '先秦諸子思想各具特色，下列哪一組學派與其核心主張的對應「有誤」？',
+        options: [
+          '儒家 — 仁義禮智、有教無類、民貴君輕',
+          '道家 — 清靜無為、齊物逍遙、法自然',
+          '墨家 — 兼愛非攻、尚賢節用、厚葬久喪',
+          '法家 — 循名責實、法術勢兼重、信賞必罰'
+        ],
+        answer: 2,
+        explanation: '墨家反對儒家繁複的禮樂與厚葬習俗，主張的是「節葬」、「非樂」，而非「厚葬久喪」。其餘選項配對皆正確。',
+        tip: '法家集大成者為韓非子，融合了商鞅之「法」、申不害之「術」、慎到之「勢」。'
+      },
+
+      // ---------- 113 年度 ----------
+      {
+        id: 11, year: '113', category: '文字與修辭', tag: '古籍字音與詞義',
+        stem: '古籍整理常提及「箋釋」一詞（如東漢鄭玄為《毛詩》作箋）。下列選項中，何者與「箋釋」的「箋」讀音相同？',
+        options: ['肩', '簽', '盞', '貞'],
+        answer: 0,
+        explanation: '「箋」讀作「ㄐㄧㄢ」，與「肩」（ㄐㄧㄢ）同音。原義為註釋古書的文字，亦指小幅華美的紙張（如信箋、便箋）。(B)簽 ㄑㄧㄢ；(C)盞 ㄓㄢˇ；(D)貞 ㄓㄣ。',
+        tip: '教檢常結合學術專有名詞考字音，如：箋（ㄐㄧㄢ）釋、校讎（ㄔㄡˊ）、句讀（ㄉㄡˋ）、商榷（ㄑㄩㄝˋ）。'
+      },
+      {
+        id: 12, year: '113', category: '散文與文學觀', tag: '唐宋古文運動',
+        stem: '關於「唐宋古文八大家」的成員與文學貢獻，下列敘述何者正確？',
+        options: [
+          '唐代成員為韓愈、柳宗元、白居易三人',
+          '宋代成員包括歐陽脩、三蘇（蘇洵、蘇軾、蘇轍）、王安石、曾鞏',
+          '古文運動旨在提倡六朝以來講究對偶聲律的駢文',
+          '韓愈被蘇軾讚譽為「文起八代之衰」，八代是指先秦至唐代'
+        ],
+        answer: 1,
+        explanation: '唐宋八大家為唐代 2 人（韓愈、柳宗元）與宋代 6 人（歐陽脩、蘇洵、蘇軾、蘇轍、王安石、曾鞏）。(A)白居易不在其中；(C)古文運動是「反對」浮華駢文，提倡先秦兩漢質樸散文；(D)八代指東漢、魏、晉、宋、齊、梁、陳、隋。',
+        tip: '「三蘇」之中，蘇洵（父，號老泉）擅論說文、蘇軾（長子，東坡）豪放多才、蘇轍（次子，潁濱）汪洋澹泊。'
+      },
+      {
+        id: 13, year: '113', category: '韻文詩詞', tag: '宋詞體制',
+        stem: '下列關於宋詞體制與流派的敘述，何者最為正確？',
+        options: [
+          '詞牌名如〈念奴嬌〉、〈水調歌頭〉皆直接點明該詞的主題內容',
+          '詞又稱「長短句」、「詩餘」，依字數可分為小令、中調、長調',
+          '李清照與柳永皆為北宋豪放派詞人的代表',
+          '詞的格律比近體詩寬鬆，完全不講求平仄與押韻'
+        ],
+        answer: 1,
+        explanation: '詞因句式長短參差稱「長短句」，依字數分小令（58字以內）、中調（59–90字）、長調（91字以上）。(A)詞牌名只規範曲調與格律，多與內容無關；(C)李清照（跨南北宋）與柳永皆屬「婉約派」，豪放派代表為蘇軾、辛棄疾；(D)詞須按詞譜嚴格填字、講求平仄押韻。',
+        tip: '北宋「蘇辛」並稱豪放派雙壁（蘇軾開豪放先河，辛棄疾集其大成）；李清照則提出「詞別是一家」說。'
+      },
+      {
+        id: 14, year: '113', category: '應用文與文化', tag: '場合題辭',
+        stem: '在日常社交與傳統禮俗中，贈送匾額或花籃常須搭配恰當的「題辭」。下列場合與題辭的配對，何者「誤用」？',
+        options: [
+          '祝賀醫師診所開業：杏林春暖、懸壺濟世',
+          '祝賀學校校慶或教師榮退：杏壇之光、春風化雨',
+          '祝賀朋友喜獲千金（生女）：弄璋之喜、天賜麟兒',
+          '祝賀新人新婚誌喜：琴瑟友之、宜室宜家'
+        ],
+        answer: 2,
+        explanation: '「弄璋之喜」語出《詩經・小雅・斯干》，古代生男予之以璋（玉器），故用於祝賀「生男」；祝賀生女應使用「弄瓦之喜」、「明珠入掌」。',
+        tip: '教檢最愛考「杏林」（醫界，三國董奉典故）vs「杏壇」（教育界，孔子講學處），千萬別搞混！'
+      },
+      {
+        id: 15, year: '113', category: '散文與文學觀', tag: '古典小說',
+        stem: '下列關於中國明清古典小說的作品、作者與特色配對，何者正確？',
+        options: [
+          '《聊齋誌異》— 蒲松齡，為清代白話長篇章回小說',
+          '《儒林外史》— 吳敬梓，以諷刺筆法揭露科舉制度下的士林百態',
+          '《紅樓夢》— 施耐庵，細膩描寫賈史王薛四大家族興衰',
+          '《水滸傳》— 羅貫中，演繹東漢末年至西晉初年的歷史興亡'
+        ],
+        answer: 1,
+        explanation: '清代吳敬梓所著《儒林外史》是中國古典諷刺小說的巔峰之作，深刻批判八股科舉制度。(A)《聊齋誌異》為「文言短篇」志怪小說；(C)《紅樓夢》前八十回作者為曹雪芹；(D)《水滸傳》作者多題施耐庵，演繹三國歷史的是《三國演義》（羅貫中）。',
+        tip: '明代四大奇書：《三國演義》、《水滸傳》、《西遊記》、《金瓶梅》；清代兩大高峰：《紅樓夢》、《儒林外史》。'
+      },
+
+      // ---------- 112 年度 ----------
+      {
+        id: 16, year: '112', category: '文字與修辭', tag: '通假字概念',
+        stem: '古書中常見「通假字」（以音同或音近之字替代本字）的現象。下列文句「」中的字詞，何者「不屬於」通假字用法？',
+        options: [
+          '學而時習之，不亦「說」乎（《論語》）',
+          '便「要」還家，設酒殺雞作食（〈桃花源記〉）',
+          '旦日不可不「蚤」自來謝項王（〈鴻門宴〉）',
+          '落霞與孤鶩齊飛，秋水共長天一「色」（〈滕王閣序〉）'
+        ],
+        answer: 3,
+        explanation: '(D)「色」即本義「顏色、景致」，並非通假字。(A)「說」通「悅」（喜悅）；(B)「要」通「邀」（邀請）；(C)「蚤」通「早」。',
+        tip: '常見古文通假字：女→汝、倍→背（願伯具言臣之不敢倍德也）、距→拒、內→納、景→影（至若春和景明）。'
+      },
+      {
+        id: 17, year: '112', category: '經史子集', tag: '史記五體',
+        stem: '司馬遷《史記》全書一百三十篇，分為五種體裁，各司其職。請問《史記》中用來記載「諸侯國興衰」以及「孔子、陳涉等具深遠影響力之人物」的體裁是哪一種？',
+        options: ['本紀', '世家', '列傳', '書'],
+        answer: 1,
+        explanation: '《史記》五體為：本紀（記帝王政績）、世家（記諸侯及孔子、陳涉等特殊地位人物）、列傳（記各階層代表人物與四夷）、表（大事年表）、書（典章制度）。',
+        tip: '為何孔子入〈孔子世家〉？司馬遷景仰孔子雖無諸侯之位，卻有「至聖」之德澤傳世，故破格列入世家。'
+      },
+      {
+        id: 18, year: '112', category: '韻文詩詞', tag: '元曲體制',
+        stem: '元代戲曲文學高度成熟，關於「元代雜劇」與「散曲」的體制特色，下列敘述何者正確？',
+        options: [
+          '元雜劇通常由「曲、白、科」組成，其中「科」指演員的對話與獨白',
+          '元雜劇一本標準結構為「四折一楔子」，通常由正末或正旦一人主唱到底',
+          '元散曲可分為「小令」與「雜劇」兩大類，皆適合搬上舞台演出',
+          '元曲四大家為關漢卿、馬致遠、白樸與蘇軾'
+        ],
+        answer: 1,
+        explanation: '元雜劇結構多為一本四折（必要時加一楔子），由主角（正末或正旦）一人獨唱到底。(A)「白（賓白）」才是對話獨白，「科」指動作與表情；(C)散曲分「小令」與「套數（散套）」，清唱不演故事；(D)元曲四大家為關漢卿、馬致遠、白樸、鄭光祖（無蘇軾）。',
+        tip: '散曲可在固定格律外加上「襯字」，使語言更活潑口語化，這是元曲不同於宋詞的一大特色。'
+      },
+      {
+        id: 19, year: '112', category: '應用文與文化', tag: '謙稱與敬稱',
+        stem: '傳統漢語稱謂講究「對人敬稱，對己謙稱」。下列對話中的稱謂使用，何者完全合乎禮節？',
+        options: [
+          '「請問家父近來身體是否安康？」',
+          '「這是令郎的畫作，筆法稚嫩，請多指教。」',
+          '「久仰令尊大名，今日特來拜會。」',
+          '「舍兄日前剛從海外學成歸國。」'
+        ],
+        answer: 2,
+        explanation: '尊稱對方父親應稱「令尊」，(C)完全正確。(A)稱對方父親應用「令尊」，「家父」是謙稱自己父親；(B)謙稱自己兒子應用「小兒／犬子」，「令郎」是尊稱對方兒子；(D)謙稱自己「長輩或平輩兄姊」用「家」（家兄），「舍」用於比自己年輕的晚輩或弟妹（舍弟、舍妹）。',
+        tip: '稱謂鐵律：「家大舍小令外人」——對己長輩／兄姊用「家」，對己晚輩／弟妹用「舍」，對他人家屬一概尊稱「令」。'
+      },
+      {
+        id: 20, year: '112', category: '經史子集', tag: '四書源流',
+        stem: '宋代以後成為儒家核心經典與科舉取士標準的「四書」，是由哪一位學者合編並撰寫《四書章句集注》？且其中哪兩篇原屬《禮記》中的篇章？',
+        options: [
+          '程頤；《論語》、《孟子》',
+          '朱熹；《大學》、《中庸》',
+          '王陽明；《大學》、《孟子》',
+          '韓愈；《中庸》、《論語》'
+        ],
+        answer: 1,
+        explanation: '南宋理學集大成者朱熹將《禮記》中的〈大學〉、〈中庸〉二篇抽出，與《論語》、《孟子》合編為「四書」，並作《四書章句集注》，影響元明清數百年科舉教育。',
+        tip: '十三經中並無《大學》、《中庸》單行之名，因為它們本來就包含在《禮記》裡！'
+      },
+
+      // ---------- 111 年度 ----------
+      {
+        id: 21, year: '111', category: '韻文詩詞', tag: '現代新詩與作家',
+        stem: '現代詩〈你是人間的四月天〉以輕靈柔美的意象著稱，曾被認為與新月派詩人徐志摩有關。關於「新月派」新詩美學與代表作家的敘述，下列何者正確？',
+        options: [
+          '〈你是人間的四月天〉作者為冰心',
+          '徐志摩代表作有〈再別康橋〉，新月派強調格律與「音樂美、繪畫美、建築美」',
+          '新月派主張完全打破格律與標點符號，追求超現實的意象跳躍',
+          '朱自清〈背影〉是新月派最具代表性的抒情長詩'
+        ],
+        answer: 1,
+        explanation: '聞一多與徐志摩為「新月派（格律詩派）」核心代表，提倡新詩應兼具「三美」（音樂美、繪畫美、建築美）。(A)〈你是人間的四月天〉作者為林徽因；(C)為現代派／超現實主義風格；(D)〈背影〉為現代散文，非新詩。',
+        tip: '111年教檢即以林徽因〈你是人間的四月天〉入題！複習現代文學時，務必留意新月派（徐志摩、林徽因、聞一多）與台灣現代詩三大流派（現代派、藍星、創世紀）。'
+      },
+      {
+        id: 22, year: '111', category: '韻文詩詞', tag: '古詩十九首',
+        stem: '南朝梁劉勰在《文心雕龍》中盛讚某部漢代詩歌總集為「五言之冠冕」，其作品多抒發遊子思鄉、人生無常之感，並收錄於《昭明文選》。這部作品是？',
+        options: [
+          '《樂府詩集》',
+          '《古詩十九首》',
+          '《玉臺新詠》',
+          '《唐詩三百首》'
+        ],
+        answer: 1,
+        explanation: '《古詩十九首》為東漢末年無名氏文人五言古詩的代表作，由南朝梁昭明太子蕭統編入《昭明文選》，風格質樸深摯，被劉勰譽為「五言之冠冕」。',
+        tip: '《昭明文選》是中國現存最早的「詩文總集」，選錄標準為「事出於沉思，義歸乎翰藻」（重文學性，不選經子與史書）。'
+      },
+      {
+        id: 23, year: '111', category: '應用文與文化', tag: '對聯與節令',
+        stem: '傳統節日與對聯文化密不可分。下列對聯內容所描寫的節日，何者配對正確？',
+        options: [
+          '「蒲劍斬邪，艾虎驅疫」— 中秋節',
+          '「爆竹聲中一歲除，春風送暖入屠蘇」— 元宵節',
+          '「明月幾時有，把酒問青天」與「蟾宮折桂」— 端午節',
+          '「登高舒遠目，插茱萸以避邪，飲菊酒而延年」— 重陽節'
+        ],
+        answer: 3,
+        explanation: '農曆九月九日重陽節有登高、插茱萸、賞菊飲菊花酒等習俗，(D)正確。(A)蒲劍、艾虎為端午節；(B)爆竹、屠蘇酒為春節（農曆新年）；(C)蟾宮（月亮）與中秋節相關。',
+        tip: '貼春聯口訣：「面對大門，右為上聯（仄聲收尾），左為下聯（平聲收尾）」。記憶法：上仄下平。'
+      },
+      {
+        id: 24, year: '111', category: '應用文與文化', tag: '干支與時辰',
+        stem: '中國古代將一日分為十二時辰，每個時辰相當於現代兩小時。若古籍記載「夜半三更，忽聞城外鼓聲大作」，此處「夜半（子時）」對應現代時間為何？',
+        options: [
+          '21:00 至 23:00',
+          '23:00 至 01:00',
+          '01:00 至 03:00',
+          '03:00 至 05:00'
+        ],
+        answer: 1,
+        explanation: '十二地支對應時辰：子時為 23:00–01:00（夜半、三更）；丑時 01:00–03:00（四更）；寅時 03:00–05:00（五更）；亥時 21:00–23:00（二更）。',
+        tip: '五更對應速記：一更戌時（19–21）、二更亥時（21–23）、三更子時（23–01）、四更丑時（01–03）、五更寅時（03–05）。'
+      },
+      {
+        id: 25, year: '111', category: '散文與文學觀', tag: '古典散文名篇',
+        stem: '下列古典散文名篇、作者與核心主旨的配對，何者「錯誤」？',
+        options: [
+          '范仲淹〈岳陽樓記〉— 提出「先天下之憂而憂，後天下之樂而樂」的政治襟懷',
+          '歐陽脩〈醉翁亭記〉— 展現貶謫滁州後與民同樂的豁達情懷',
+          '蘇軾〈赤壁賦〉— 藉水與月闡發宇宙「變與不變」的人生哲理',
+          '歸有光〈項脊軒志〉— 屬於明代前後七子，以雄渾豪邁的邊塞氣象著稱'
+        ],
+        answer: 3,
+        explanation: '歸有光是明代「唐宋派」古文代表（反對前後七子「文必秦漢」的擬古風氣），〈項脊軒志〉以質樸細膩的筆調追憶日常瑣事與祖母、母親、妻子的深摯親情，絕非雄渾邊塞風格。',
+        tip: '明代散文流派演變：前後七子（復古派）→ 唐宋派（歸有光）→ 公安派（袁宏道，性靈小品）→ 竟陵派（幽深孤峭）。'
+      },
+
+      // ---------- 110 年度 ----------
+      {
+        id: 26, year: '110', category: '散文與文學觀', tag: '韓愈師說',
+        stem: '韓愈〈師說〉為中唐古文名篇，針對當時士大夫恥於從師的風氣加以針砭。下列關於〈師說〉的敘述，何者正確？',
+        options: [
+          '文中主張「道之所存，師之所存」，擇師不應受限於年齡長幼與地位貴賤',
+          '「巫醫、樂師、百工之人」在文中被韓愈批評為不學無術之徒',
+          '寫作對象李蟠年事已高，故韓愈稱讚其老當益壯、好學不倦',
+          '「句讀之不知，惑之不解，或師焉，或不焉」是稱讚當時士人懂得舉一反三'
+        ],
+        answer: 0,
+        explanation: '韓愈打破門第與年齡限制，提出「無貴無賤，無長無少，道之所存，師之所存也」。(B)韓愈肯定百工不恥相師，藉以反襯士大夫的傲慢；(C)李蟠年十七，乃年輕學者；(D)「小學而大遺」實為批判士人只請老師教童子句讀，自己有大疑惑卻不肯求師。',
+        tip: '「師者，所以傳道、受業、解惑也」是教檢教育理念與國語文雙重高頻考點！'
+      },
+      {
+        id: 27, year: '110', category: '應用文與文化', tag: '書信問候語',
+        stem: '撰寫傳統書信時，結尾的「問候語（祝頌語）」須依據收信對象的身分謹慎選用。下列對象與問候語的配對，何者「不恰當」？',
+        options: [
+          '寫給大學教授：敬請 教安／敬頌 道安',
+          '寫給家中父母長輩：敬請 福安／恭請 金安',
+          '寫給平輩好友：順頌 時綏／敬祝 籌安',
+          '寫給經商友人：敬請 著安／順頌 文安'
+        ],
+        answer: 3,
+        explanation: '「著安」、「文安」用於寫作界或文化界人士；寫給經商友人應使用「財安」、「籌安」或「商安」。其餘三項配對皆符合傳統書信禮儀。',
+        tip: '常見行業祝頌語速記：教育界（教安／道安）、政界（政安／勛安）、軍界（戎安）、商界（財安／籌安）、醫界（醫安）。'
+      },
+      {
+        id: 28, year: '110', category: '經史子集', tag: '春秋三傳',
+        stem: '漢代以後研究《春秋》的三大重要注釋著作合稱「春秋三傳」。下列關於春秋三傳的敘述，何者正確？',
+        options: [
+          '春秋三傳指的是《左傳》、《國語》、《戰國策》',
+          '《左傳》偏重記載詳細歷史事件，文學與史學價值極高',
+          '《公羊傳》與《穀梁傳》皆以生動的人物對話與戰爭描寫著稱',
+          '《春秋》一書字數龐大、敘事詳盡，由孔子依據魯國史官紀錄增補而成'
+        ],
+        answer: 1,
+        explanation: '春秋三傳為《左傳》、《公羊傳》、《穀梁傳》。《左傳》詳於史事且富文學性；《公羊》、《穀梁》則偏重闡發《春秋》的微言大義與書法義例。(D)《春秋》文字極為簡略（僅萬餘字），有「一字褒貶」之稱。',
+        tip: '《國語》因內容多與《左傳》相呼應，古人稱《左傳》為《春秋內傳》，稱《國語》為《春秋外傳》。'
+      },
+      {
+        id: 29, year: '110', category: '韻文詩詞', tag: '樂府詩與古體詩',
+        stem: '漢魏時期的「樂府詩」與「古體詩（古詩）」皆不拘近體詩格律，但兩者仍有顯著差異。下列比較何者正確？',
+        options: [
+          '樂府詩原由官方採集民間歌謠配樂演唱，多長短句且富敘事性',
+          '古體詩皆須配樂歌唱，故多為民間無名氏之作',
+          '樂府詩嚴格要求一韻到底，絕不可中途換韻',
+          '《古詩十九首》屬於漢代樂府詩的代表作品'
+        ],
+        answer: 0,
+        explanation: '漢武帝立「樂府」官署採詩入樂，故樂府詩可歌、多長短句、重敘事寫實（如〈孔雀東南飛〉、〈木蘭詩〉）。(B)古體詩多為文人徒詩，不入樂；(C)樂府與古詩皆可換韻；(D)《古詩十九首》為文人五言古詩，非樂府。',
+        tip: '樂府雙璧：漢代〈孔雀東南飛〉（長篇敘事詩之冠）與北朝〈木蘭詩〉。'
+      },
+      {
+        id: 30, year: '110', category: '文字與修辭', tag: '轉品修辭',
+        stem: '在句中改變詞語原有的詞性（例如名詞當動詞用、形容詞當動詞用），稱為「轉品」修辭。下列文句「」中的字，何者「未」使用轉品？',
+        options: [
+          '春風又「綠」江南岸，明月何時照我還',
+          '「老」吾老，以及人之老',
+          '不「恥」下問，是以謂之文也',
+          '「遙」知兄弟登高處，遍插茱萸少一人'
+        ],
+        answer: 3,
+        explanation: '(D)「遙」在此作副詞「遠遠地」，修飾動詞「知」，為一般用法。(A)「綠」由形容詞轉為動詞（吹綠）；(B)第一個「老」由形容詞轉為動詞（敬愛）；(C)「恥」由名詞／形容詞轉為意動詞（以……為恥）。',
+        tip: '古文常見「使動」與「意動」用法（如「綠」江南岸＝使之綠、「恥」下問＝以為恥），在修辭學上皆歸為轉品。'
+      },
+
+      // ---------- 109 年度 ----------
+      {
+        id: 31, year: '109', category: '經史子集', tag: '莊子寓言',
+        stem: '《莊子・養生主》中「庖丁解牛」的寓言廣為流傳，文中庖丁自述解牛十九年而刀刃若新發於硎，其核心處世哲理在於？',
+        options: [
+          '主張嚴刑峻法，以制度規範人心',
+          '強調順應自然紋理，避開衝突硬碰硬，即可保身養生',
+          '提倡兼愛非攻，反對一切殺生與戰爭行為',
+          '主張勤學苦練禮樂射御，成為輔佐君王的賢臣'
+        ],
+        answer: 1,
+        explanation: '莊子藉庖丁「依乎天理、因其固然、以無厚入有間」的解牛之道，比喻處世應順應自然規律、避開盤根錯節的矛盾，如此便能游刃有餘、保全生命。',
+        tip: '《莊子》全書分內篇（7篇，莊周自著，如〈逍遙遊〉、〈齊物論〉、〈養生主〉）、外篇（15篇）、雜篇（11篇），文風汪洋恣肆、善用寓言。'
+      },
+      {
+        id: 32, year: '109', category: '韻文詩詞', tag: '盛唐詩派',
+        stem: '唐代詩歌在盛唐時期達到黃金巔峰，流派紛呈。下列盛唐詩派與代表詩人的配對，何者「錯誤」？',
+        options: [
+          '山水田園詩派 — 王維、孟浩然',
+          '邊塞詩派 — 高適、岑參',
+          '浪漫詩派 — 李白（詩仙）',
+          '社會寫實詩派 — 李商隱、杜牧'
+        ],
+        answer: 3,
+        explanation: '盛唐社會寫實詩派代表為杜甫（詩聖）；李商隱與杜牧合稱「小李杜」，屬於「晚唐」詩人，並非盛唐。(A)(B)(C)皆為盛唐正確配對。',
+        tip: '唐詩四期代表：初唐四傑（王楊盧駱）→ 盛唐（李杜、王孟、高岑）→ 中唐（韓孟、元白）→ 晚唐（小李杜：李商隱、杜牧）。'
+      },
+      {
+        id: 33, year: '109', category: '應用文與文化', tag: '古代六藝',
+        stem: '古代儒家教育重視「六藝」的全人培養，但「六藝」在不同典籍中有兩種指涉。其中屬於周代貴族教育「六種基本技能」的是哪一組？',
+        options: [
+          '詩、書、禮、樂、易、春秋',
+          '禮、樂、射、御、書、數',
+          '琴、棋、書、畫、詩、酒',
+          '仁、義、禮、智、信、忠'
+        ],
+        answer: 1,
+        explanation: '周代貴族子弟必修的六種技能為「禮（禮儀）、樂（音樂）、射（射箭）、御（駕車）、書（識字書寫）、數（算數）」。(A)為儒家六種經典（又稱「六經」），漢代以後亦常合稱六藝。',
+        tip: '題目若問「孔子教學的六種技能」選「禮樂射御書數」；若問「漢武帝獨尊儒術的六經」則為《詩》《書》《禮》《樂》《易》《春秋》（《樂經》已佚）。'
+      },
+      {
+        id: 34, year: '109', category: '散文與文學觀', tag: '魏晉筆記小說',
+        stem: '魏晉南北朝是中國古典小說的萌芽期，主要分為「志人」與「志怪」兩大類。下列哪一部作品是「志人小說」的最高代表，專記東漢末至東晉名士的清談言行與軼事？',
+        options: [
+          '干寶《搜神記》',
+          '劉義慶《世說新語》',
+          '蒲松齡《聊齋誌異》',
+          '曹雪芹《紅樓夢》'
+        ],
+        answer: 1,
+        explanation: '南朝宋臨川王劉義慶召集門客編撰的《世說新語》，全書分〈德行〉、〈言語〉等 36 門，生動刻畫魏晉名士風流，是「志人小說（筆記小說）」之冠。(A)《搜神記》為志怪小說代表。',
+        tip: '常見出自《世說新語》的成語：詠絮之才、望梅止渴、坦腹東床、難兄難弟、小時了了、七步成詩。'
+      },
+      {
+        id: 35, year: '109', category: '文字與修辭', tag: '映襯修辭',
+        stem: '杜甫〈自京赴奉先縣詠懷五百字〉名句：「朱門酒肉臭，路有凍死骨。」將豪門貴族的奢靡浪費與路邊窮人的凍餓慘狀並置呈現，這種修辭技巧最主要是？',
+        options: ['映襯（對比）', '頂真', '回文', '雙關'],
+        answer: 0,
+        explanation: '將兩種截然相反或對立的現象並列對照，使語氣更強烈、主題更鮮明，稱為「映襯（對襯）」。此句透過富貴與貧苦的強烈反差，深刻控訴社會不公。',
+        tip: '映襯可細分為「反襯」（如「蟬噪林逾靜，鳥鳴山更幽」）與「對襯」（如「親賢臣，遠小人」）。'
+      },
+
+      // ---------- 108 年度 ----------
+      {
+        id: 36, year: '108', category: '經史子集', tag: '論語與孟子',
+        stem: '關於儒家經典《論語》與《孟子》的比較，下列敘述何者「錯誤」？',
+        options: [
+          '《論語》採語錄體，由孔子弟子及再傳弟子記錄孔子與弟子的言行',
+          '《孟子》文章氣勢充沛、長於譬喻論辯，是先秦說理散文的高峰',
+          '《論語》各篇篇名皆取自該篇首句的二至三個字，多與全篇主旨無直接關聯',
+          '孔子主張「性惡論」，孟子則反對之而提出「性善論」'
+        ],
+        answer: 3,
+        explanation: '主張「性惡論」（化性起偽）的是戰國儒家「荀子」，而非孔子！孔子僅言「性相近也，習相遠也」；孟子則明確主張「性善論」（四端之心）。',
+        tip: '先秦儒家三聖人性論：孔子（性相近，習相遠）、孟子（性善論，擴充四端）、荀子（性惡論，隆禮重法、化性起偽）。'
+      },
+      {
+        id: 37, year: '108', category: '散文與文學觀', tag: '唐代傳奇',
+        stem: '中國古典文言短篇小說至唐代發展成熟，情節曲折、人物生動，稱為「唐代傳奇」。下列哪一組作品全數屬於唐代傳奇？',
+        options: [
+          '〈虯髯客傳〉、〈鶯鶯傳〉、〈枕中記〉',
+          '〈桃花源記〉、〈岳陽樓記〉、〈醉翁亭記〉',
+          '〈勞山道士〉、〈種梨〉、〈畫皮〉',
+          '〈范進中舉〉、〈劉姥姥進大觀園〉、〈空城計〉'
+        ],
+        answer: 0,
+        explanation: '(A)〈虯髯客傳〉（杜光庭，豪俠類）、〈鶯鶯傳〉（元稹，愛情類）、〈枕中記〉（沈既濟，神怪諷世類）皆為唐傳奇名篇。(B)為古典散文；(C)為清代《聊齋誌異》；(D)為明清章回小說情節。',
+        tip: '「枕中記」即成語「黃粱一夢」的典故出處；〈鶯鶯傳〉則是元代王實甫《西廂記》的故事藍本。'
+      },
+      {
+        id: 38, year: '108', category: '應用文與文化', tag: '哀輓題辭',
+        stem: '傳統禮俗中，致贈輓聯或奠儀時須依往生者性別與年齡選用適切的哀輓題辭。下列哪一個題辭專用於哀悼「女性」長輩逝世？',
+        options: [
+          '南極星沉',
+          '哲人其萎',
+          '彤管流芳',
+          '泰山其頹'
+        ],
+        answer: 2,
+        explanation: '古代女史以赤管筆（彤管）記錄后妃婦女的德行，故「彤管流芳」、「懿範長存」、「婺星光黯」、「駕返瑤池」皆用於哀悼女性逝世。(A)(B)(D)多用於男性或德高望重之學者長輩。',
+        tip: '男女喪題辭辨識關鍵字：男喪見「南極、鶴、泰山、哲人」；女喪見「懿範、母儀、萱（慈母）、瑤池、婺星、彤管」。'
+      },
+      {
+        id: 39, year: '108', category: '韻文詩詞', tag: '詩經與楚辭比較',
+        stem: '《詩經》與《楚辭》並稱中國先秦文學南北雙璧。下列關於兩者的比較，何者正確？',
+        options: [
+          '《詩經》代表南方浪漫文學，多用「兮」字；《楚辭》代表北方寫實文學，以四言為主',
+          '《詩經》多為民間歌謠與朝廷樂歌，語言質樸；《楚辭》以屈原〈離騷〉為代表，富神話奇想與個人抒情',
+          '《詩經》與《楚辭》皆由孔子親自刪訂編纂而成',
+          '《楚辭》收錄作品皆為整齊的五言與七言絕句'
+        ],
+        answer: 1,
+        explanation: '《詩經》為黃河流域（北方）寫實文學之祖，以四言為主；《楚辭》為長江流域（南方）浪漫文學之祖，句式長短參差、多用楚地方言「兮」字，代表作家為屈原與宋玉。(C)《楚辭》由西漢劉向輯錄成書，非孔子所編。',
+        tip: '後世以「風騷」並稱文學（風＝《詩經》國風，騷＝《楚辭》〈離騷〉），例如「獨領風騷」。'
+      },
+      {
+        id: 40, year: '108', category: '文字與修辭', tag: '互文修辭',
+        stem: '古詩文為了字數工整與音韻和諧，常將原本應合在一起敘述的意思拆開分置上下句，解讀時須前後互相補充，稱為「互文」。下列何者屬於「互文」？',
+        options: [
+          '秦時明月漢時關，萬里長征人未還',
+          '床前明月光，疑是地上霜',
+          '欲窮千里目，更上一層樓',
+          '白日依山盡，黃河入海流'
+        ],
+        answer: 0,
+        explanation: '王昌齡〈出塞〉「秦時明月漢時關」意指「從秦漢時代以來就一直照耀著邊關的明月與雄關」，而非明月屬於秦朝、關隘屬於漢朝，此為最經典的「互文見義」。',
+        tip: '其他教檢高頻互文例句：「將軍百戰死，壯士十年歸」（將士百戰，有的戰死、有的歸來）、「不以物喜，不以己悲」（不因外物好壞與個人得失而或喜或悲）。'
+      },
+
+      // ---------- 107 年度 ----------
+      {
+        id: 41, year: '107', category: '經史子集', tag: '四部分類法',
+        stem: '清代《四庫全書》將中國古籍分為「經、史、子、集」四部。依據傳統四部分類法，下列古籍與其歸屬部類的配對，何者正確？',
+        options: [
+          '許慎《說文解字》— 經部（小學類）',
+          '司馬光《資治通鑑》— 子部',
+          '劉勰《文心雕龍》— 史部',
+          '韓非子《韓非子》— 集部'
+        ],
+        answer: 0,
+        explanation: '古代稱文字、聲韻、訓詁之學為「小學」，因屬讀經之基礎，故《說文解字》、《爾雅》皆歸入「經部」。(B)《資治通鑑》屬史部；(C)《文心雕龍》屬集部（詩文評類）；(D)《韓非子》屬子部（法家類）。',
+        tip: '最容易考倒人的四部陷阱：《說文解字》在「經部」，《世說新語》在「子部（小說家）」，《文心雕龍》與《楚辭》在「集部」！'
+      },
+      {
+        id: 42, year: '107', category: '散文與文學觀', tag: '駢文特色',
+        stem: '盛行於魏晉南北朝至初唐的「駢文（又稱四六文）」，具有鮮明的形式美感。下列哪一項「不是」駢文的主要特色？',
+        options: [
+          '句式多以四字、六字相間，講究兩兩對偶',
+          '講求聲律平仄和諧與華麗辭藻',
+          '善用歷史典故以濃縮文意',
+          '主張質樸無華、散句單行，完全排斥對仗'
+        ],
+        answer: 3,
+        explanation: '駢文以「對偶、平仄、用典、藻飾」為四大特色（如王勃〈滕王閣序〉、丘遲〈與陳伯之書〉）。主張質樸無華、散句單行的是中唐韓愈、柳宗元提倡的「古文運動」。',
+        tip: '駢文「駢」字原指兩馬並駕齊驅，引申為文章句子兩兩成對。'
+      },
+      {
+        id: 43, year: '107', category: '韻文詩詞', tag: '建安文學',
+        stem: '東漢末年建安時期戰亂頻仍，文人詩風慷慨悲涼、剛健有力，史稱「建安風骨」。其中哪一位詩人被南朝謝靈運盛讚為「天下才共一石，獨占八斗」？',
+        options: ['曹操', '曹丕', '曹植', '王粲'],
+        answer: 2,
+        explanation: '曹植（字子建）才華橫溢，代表作有〈洛神賦〉、〈白馬篇〉、〈七步詩〉等，被謝靈運譽為「才高八斗」，與父曹操、兄曹丕合稱「三曹」。',
+        tip: '三曹特色速記：曹操（古直悲涼，如〈短歌行〉）、曹丕（文學批評之祖〈典論論文〉、現存最早完整七言詩〈燕歌行〉）、曹植（骨氣奇高，詞采華茂）。'
+      },
+      {
+        id: 44, year: '107', category: '應用文與文化', tag: '二十四節氣',
+        stem: '「二十四節氣」反映華夏農耕社會的氣候與物候變化。下列四個節氣中，依照一年當中出現的先後順序排列，何者正確？',
+        options: [
+          '清明 → 芒種 → 白露 → 小雪',
+          '芒種 → 清明 → 小雪 → 白露',
+          '白露 → 清明 → 芒種 → 小雪',
+          '清明 → 白露 → 芒種 → 小雪'
+        ],
+        answer: 0,
+        explanation: '清明在春季（國曆4月初）、芒種在夏季（6月初）、白露在秋季（9月初）、小雪在冬季（11月下旬），(A)完全依照春夏秋冬順序排列。',
+        tip: '二十四節氣歌必背：「春雨驚春清穀天（春），夏滿芒夏暑相連（夏），秋處露秋寒霜降（秋），冬雪雪冬小大寒（冬）」。'
+      },
+      {
+        id: 45, year: '107', category: '文字與修辭', tag: '偏義複詞',
+        stem: '漢語中有些由兩個相反或相關詞素組成的複合詞，實際上只取其中一個字的意思，另一個字僅作陪襯，稱為「偏義複詞」。下列文句「」中的詞語，何者屬於偏義複詞？',
+        options: [
+          '陟罰臧否，不宜「異同」（〈出師表〉）',
+          '「朋友」相交，貴在以誠相待',
+          '「天地」悠悠，獨愴然而涕下',
+          '此事攸關「生死」，務必審慎考量'
+        ],
+        answer: 0,
+        explanation: '〈出師表〉「陟罰臧否，不宜異同」意指獎懲好壞不應該有「差別待遇」，「異同」偏指「異」的意思，「同」僅為襯字。(B)(C)(D)兩字皆保有實義。',
+        tip: '常見偏義複詞：忘記（偏忘）、國家（偏國）、窗戶（偏窗）、動靜（偏動）、緩急（偏急，如「人有緩急」）。'
+      },
+
+      // ---------- 106 年度 ----------
+      {
+        id: 46, year: '106', category: '經史子集', tag: '戰國策',
+        stem: '下列關於先秦重要歷史散文《戰國策》的敘述，何者「錯誤」？',
+        options: [
+          '由西漢劉向校訂編次並定名為《戰國策》',
+          '體例屬於「國別史」，分國記載戰國時期策士的言論與謀略',
+          '〈馮諼客孟嘗君〉、〈鄒忌諷齊王納諫〉皆出自本書',
+          '全書核心思想嚴守儒家仁義道德，極力反對功利與權謀'
+        ],
+        answer: 3,
+        explanation: '《戰國策》主要記錄「縱橫家」策士（如蘇秦、張儀）遊說各國君主的政治謀略，內容多崇尚功利、權變與辯才，與儒家強調的純粹仁義截然不同。',
+        tip: '出自《戰國策》的超高頻成語：畫蛇添足、狐假虎威、亡羊補牢、狡兔三窟、南轅北轍、驚弓之鳥。'
+      },
+      {
+        id: 47, year: '106', category: '散文與文學觀', tag: '台灣文學常識',
+        stem: '近年教檢相當重視台灣文學發展脈絡。下列關於台灣重要文學作家與作品的配對，何者正確？',
+        options: [
+          '賴和 — 被譽為「台灣新文學之父」，代表作有〈一桿「稱仔」〉',
+          '連橫 — 日治時期現代派新詩代表，著有《臺灣通史》',
+          '鍾理和 — 專擅海洋原住民書寫，代表作為〈亞細亞的孤兒〉',
+          '吳濁流 — 清領時期古典散文家，著有〈裨海紀遊〉'
+        ],
+        answer: 0,
+        explanation: '賴和（號懶雲）是日治時期台灣新文學運動的奠基者，以白話小說〈一桿「稱仔」〉、〈鬥鬧熱〉深刻反映殖民地人民苦難，尊稱「台灣新文學之父」。(B)連橫為古典詩史家；(C)〈亞細亞的孤兒〉作者為吳濁流，鍾理和代表作如〈笠山農場〉、〈原鄉人〉；(D)〈裨海紀遊〉作者為清初郁永河。',
+        tip: '台灣文學必考關鍵字：郁永河（清初遊記）、連橫（《臺灣通史》）、賴和（台灣新文學之父）、吳濁流（〈亞細亞的孤兒〉）、鍾理和（倒在血泊裡的筆耕者）。'
+      },
+      {
+        id: 48, year: '106', category: '韻文詩詞', tag: '南唐詞與李煜',
+        stem: '王國維《人間詞話》盛讚某位詞人：「詞至○○而眼界始大，感慨遂深，遂變伶工之詞而為士大夫之詞。」這位被譽為「詞中之帝」的五代詞人是？',
+        options: ['溫庭筠', '李煜', '柳永', '晏殊'],
+        answer: 1,
+        explanation: '南唐後主李煜亡國前寫宮廷歡樂，亡國被俘後詞風轉為深沉悲愴（如〈虞美人〉、〈浪淘沙〉），將詞的境界從原本供歌妓演唱的豔情小調（伶工之詞），提升至抒發深沉人生與家國感慨的高峰。',
+        tip: '王國維《人間詞話》亦提出成大事業大學問「三境界」說，分別引用晏殊、柳永、辛棄疾三人的詞句。'
+      },
+      {
+        id: 49, year: '106', category: '應用文與文化', tag: '信封啟封詞',
+        stem: '寄送傳統中式直式信封時，寫在收信人姓名下方的「啟封詞」是請收信人拆開信件的禮貌用語。下列哪一個啟封詞「絕對不可」寫在信封上？',
+        options: [
+          '寄給長輩：鈞啟／安啟',
+          '寄給平輩：台啟／大啟',
+          '寄給師長：道啟',
+          '寄給任何敬重之人：敬啟'
+        ],
+        answer: 3,
+        explanation: '「啟」是「拆開」的意思，「敬啟」意為「請你恭敬地拆開我的信」，這對收信人極為失禮！信封上絕對不可使用「敬啟」，而「敬緘」才是指寄信人恭敬地封口。',
+        tip: '教檢應用文千年經典陷阱：信封絕對不能寫「敬啟」或「敬收」，要改用「大啟、台啟、鈞啟、道啟」。'
+      },
+      {
+        id: 50, year: '106', category: '文字與修辭', tag: '漢字字體演變',
+        stem: '漢字歷經數千年演變，從圖畫性漸趨符號化與書寫便利。下列漢字主要字體的演變先後順序，何者正確？',
+        options: [
+          '甲骨文 → 金文 → 小篆 → 隸書 → 楷書',
+          '金文 → 甲骨文 → 隸書 → 小篆 → 楷書',
+          '甲骨文 → 小篆 → 金文 → 楷書 → 隸書',
+          '小篆 → 甲骨文 → 金文 → 隸書 → 楷書'
+        ],
+        answer: 0,
+        explanation: '漢字字體主流演變順序為：商代甲骨文 → 商周金文（鐘鼎文）→ 秦代統一文字為小篆 → 秦漢之際「隸變」產生隸書（古今文字分水嶺）→ 漢末魏晉成熟定型為楷書（正書）。',
+        tip: '「隸書」是古文字（象形意味濃）與今文字（平直方正）的分水嶺；行書與草書則與楷書約略並行發展。'
+      },
+
+      // ---------- 105 年度 ----------
+      {
+        id: 51, year: '105', category: '經史子集', tag: '禮記與學記',
+        stem: '《禮記》是先秦至秦漢間儒家學者論述禮儀與教育思想的總集。請問《禮記》中哪一篇被譽為「中國也是世界最早的專門教育論著」，提出了「教學相長」、「因材施教」等原則？',
+        options: ['〈禮運〉', '〈學記〉', '〈檀弓〉', '〈樂記〉'],
+        answer: 1,
+        explanation: '《禮記・學記》全文僅千餘字，卻系統性地闡述了教育目的、學校制度與教學原則（如「教學相長」、「豫時孫摩」、「道而弗牽，強而弗抑，開而弗達」），是教檢國語文與教育專業科目的雙料必考篇目！',
+        tip: '〈學記〉名言：「玉不琢，不成器；人不學，不知道」、「學然後知不足，教然後知困」。'
+      },
+      {
+        id: 52, year: '105', category: '散文與文學觀', tag: '文學批評名著',
+        stem: '南朝梁代是中國文學批評史的黃金時代，誕生了兩部體系完備的經典鉅著：一部全面探討各類文體與創作理論，另一部專論五言詩作家優劣並分上中下三品。這兩部書分別是？',
+        options: [
+          '曹丕〈典論論文〉、陸機〈文賦〉',
+          '劉勰《文心雕龍》、鍾嶸《詩品》',
+          '蕭統《昭明文選》、徐陵《玉臺新詠》',
+          '嚴羽《滄浪詩話》、王國維《人間詞話》'
+        ],
+        answer: 1,
+        explanation: '南朝梁劉勰《文心雕龍》為中國第一部體大思精的文學理論鉅著；同時期鍾嶸《詩品》則是中國第一部專論五言詩的詩歌批評專著，將漢魏至齊梁詩人分為上、中、下三品。',
+        tip: '文學批評里程碑：曹丕〈典論論文〉（開山之作）→ 劉勰《文心雕龍》（體系大成）→ 鍾嶸《詩品》（詩評之祖）→ 歐陽脩《六一詩話》（詩話體之祖）。'
+      },
+      {
+        id: 53, year: '105', category: '韻文詩詞', tag: '陶淵明田園詩',
+        stem: '東晉詩人陶淵明不為五斗米折腰，掛冠歸隱田園，開創自然質樸的田園詩風。下列關於陶淵明的敘述，何者「錯誤」？',
+        options: [
+          '因宅邊有五棵柳樹，自號「五柳先生」，死後親友私諡為「靖節先生」',
+          '被南朝鍾嶸《詩品》尊為「古今隱逸詩人之宗」',
+          '代表作包含〈桃花源記〉、〈歸去來辭〉與〈飲酒〉組詩',
+          '其詩風雕琢華麗、善用冷僻典故，深受當時玄言詩風影響'
+        ],
+        answer: 3,
+        explanation: '陶淵明詩風最大的特色正是「平淡自然、真淳質樸」，跳脫當時盛行的玄言詩與華麗辭藻，蘇軾讚其詩「質而實綺，癯而實腴」。',
+        tip: '陶淵明作品常反映「忘機、自得」的境界，如「採菊東籬下，悠然見南山」（用「見」而非「望」，表無意間自然映入眼簾）。'
+      },
+      {
+        id: 54, year: '105', category: '應用文與文化', tag: '季節與月份別稱',
+        stem: '古詩文常以花木或節令作為農曆月份的雅稱。下列農曆月份與別稱的配對，何者「錯誤」？',
+        options: [
+          '農曆五月 — 蒲月、榴月',
+          '農曆八月 — 桂月、仲秋',
+          '農曆九月 — 菊月、季秋',
+          '農曆十二月 — 荷月、孟冬'
+        ],
+        answer: 3,
+        explanation: '農曆十二月稱為「臘月」、「嘉平月」、「季冬」（冬季第三個月）；「荷月」為農曆六月（荷花盛開），「孟冬」則為農曆十月（冬季第一個月）。',
+        tip: '四季三個月的順序稱謂皆為「孟（第1個月）、仲（第2個月）、季（第3個月）」，如孟春（正月）、仲秋（八月）、季冬（十二月）。'
+      },
+      {
+        id: 55, year: '105', category: '文字與修辭', tag: '雙關修辭',
+        stem: '唐代劉禹錫〈竹枝詞〉：「楊柳青青江水平，聞郎江上踏歌聲。東邊日出西邊雨，道是無晴卻有晴。」末句「晴」字同時暗指天氣的「晴朗」與男女之間的「情意」，屬於哪一種修辭？',
+        options: [
+          '諧音雙關',
+          '夸飾',
+          '排比',
+          '設問'
+        ],
+        answer: 0,
+        explanation: '利用「晴」與「情」讀音相同，表面寫江邊忽晴忽雨的天氣，暗喻情人捉摸不定的心意，一語雙關，屬於極為經典的「諧音雙關」。',
+        tip: '雙關分為三類：字音雙關（諧音，如無晴／無情、蓮子／憐子）、詞義雙關（一詞兩義，如「春蠶到死絲方盡」的絲／思）、句義雙關。'
+      }
+    ];
+
+    /* =========================================================================
+       2. 3D 翻轉必考字卡資料（12 張，文言名句全附白話翻譯）
+       ========================================================================= */
+    const FLASHCARDS = [
+      {
+        id: 'fc1', category: '散文與文學觀',
+        front: '教檢必背！五大經典「文學主張」與提出者？（含白話譯解）',
+        back: '• 曹丕〈典論論文〉：「文章經國之大業，不朽之盛事」\n  ➔【白話】寫文章是治理國家的大事業，也是能流傳千古、永垂不朽的偉大成就。\n• 韓愈：「文以明道、不平則鳴、唯陳言之務去」\n  ➔【白話】文章要用來闡明儒家大道；心有委屈不平就會發聲寫作；寫作務必去除老掉牙的陳腔濫調。\n• 白居易：「文章合為時而著，歌詩合為事而作」\n  ➔【白話】文章應為反映時代問題而寫，詩歌應為社會上的真實事件而創作。\n• 歐陽脩：「詩窮而後工」\n  ➔【白話】詩人經歷失意困頓後，情感更深刻，寫出來的詩反而更精妙動人。\n• 周敦頤：「文以載道」\n  ➔【白話】文章就像車子一樣，是用來承載並傳遞聖賢道理的工具。'
+      },
+      {
+        id: 'fc2', category: '經史子集',
+        front: '《詩經》「六義」如何區分體裁與作法？（含白話譯解）',
+        back: '【體裁（音樂性質）】\n• 風：各國地方民間歌謠（十五國風）\n• 雅：朝廷貴族宴會演奏的樂歌（大雅、小雅）\n• 頌：宗廟祭祀祖先神明的樂歌（周頌、魯頌、商頌）\n\n【作法（表現手法）】\n• 賦：直陳其事 ➔【白話】直接平鋪直敘地把事情或情感講出來。\n• 比：譬喻他物 ➔【白話】拿別的事物來打比方。\n• 興：先言他物以引起所詠之辭 ➔【白話】先描寫眼前其他景物當開場白，藉此引出後面真正想表達的情感。'
+      },
+      {
+        id: 'fc3', category: '經史子集',
+        front: '《史記》的「五體」各記錄什麼內容？',
+        back: '• 本紀（12篇）：記錄歷代帝王的重要事蹟（項羽、呂后雖非正式皇帝，但因掌實權也列入）。\n• 世家（30篇）：記錄各諸侯國的興衰，以及具深遠影響的特殊人物（如孔子、陳涉）。\n• 列傳（70篇）：記錄各行各業的代表人物傳記與周邊民族歷史。\n• 表（10篇）：用表格整理歷史大事年表。\n• 書（8篇）：記錄禮樂、天文、水利、經濟等國家典章制度。\n（全書共 130 篇，為中國紀傳體通史之祖）'
+      },
+      {
+        id: 'fc4', category: '韻文詩詞',
+        front: '「近體詩（律詩）」格律的 4 大鐵則？',
+        back: '1. 字數句數固定：全詩八句（五律共 40 字、七律共 56 字）。\n2. 押韻規定：第 2、4、6、8 句一定要押「平聲韻」，且全詩一韻到底不能換韻（第 1 句可押可不押）。\n3. 對仗規定：中間兩聯（第 3–4 句「頷聯」、第 5–6 句「頸聯」）必須兩兩對仗工整。\n4. 平仄「相對、相黏」：\n  ➔【白話】同一聯的上下句平仄要相反（相對）；上一聯的下句與下一聯的上句平仄要相同（相黏）。'
+      },
+      {
+        id: 'fc5', category: '應用文與文化',
+        front: '傳統稱謂口訣「家大舍小令外人」怎麼用？（含白話原意）',
+        back: '• 家（謙稱自己長輩或兄姊）：家父、家母、家兄、家姊\n• 舍（謙稱自己晚輩或弟妹）：舍弟、舍妹、舍姪\n• 令（尊稱對方的家屬）：令尊（您父親）、令堂（您母親）、令郎（您兒子）、令嬡（您女兒）\n• 其他常見自謙詞白話原意：\n  - 拙荊：笨拙的荊釵（謙稱自己妻子）\n  - 犬子：像小狗般的孩子（謙稱自己兒子）\n  - 寒舍：簡陋清寒的屋子（謙稱自己家）'
+      },
+      {
+        id: 'fc6', category: '應用文與文化',
+        front: '「杏林」vs「杏壇」、「弄璋」vs「弄瓦」怎麼分？',
+        back: '• 杏林＝醫界 ➔【典故白話】三國名醫董奉看病不收錢，只請病癒者種杏樹，後來成林（如：杏林春暖）。\n• 杏壇＝教育界 ➔【典故白話】孔子當年坐在種滿杏樹的高壇上講學（如：杏壇之光）。\n• 弄璋＝生男 ➔【白話】古人送男嬰玉器（璋）把玩，期許他有美玉般的品德（弄璋之喜）。\n• 弄瓦＝生女 ➔【白話】古人送女嬰紡織用的陶製紡錘（瓦），期許她賢慧能幹（弄瓦之喜）。'
+      },
+      {
+        id: 'fc7', category: '文字與修辭',
+        front: '漢字「六書」中，造字法與用字法如何白話理解？',
+        back: '【造字之法（4種）】\n• 象形：直接畫出物體的樣子（如：日、月、木）。\n• 指事：用抽象符號標示概念或位置（如：上、下、本、末、刃）。\n• 會意：把兩個以上的字合起來產生新意思（如：止＋戈＝武，代表制止戰爭才是真正的武德）。\n• 形聲：一邊表意思、一邊表讀音（如：江、河，佔漢字 80% 以上）。\n\n【用字之法（2種）】\n• 轉注：部首相同、意思相通且可互相解釋的字（如：考、老）。\n• 假借：本來沒字，借用同音字來代替（如：令、長）。'
+      },
+      {
+        id: 'fc8', category: '韻文詩詞',
+        front: '元代「雜劇」與「散曲」的核心差異？',
+        back: '• 雜劇（舞台音樂劇）：標準結構是一本四折（四幕），必要時加一楔子（序幕或過場）。\n  ➔ 由「曲（歌唱）、白（對話獨白）、科（動作表情）」組成，通常由主角一人獨唱到底。\n• 散曲（純清唱詩歌）：分為「小令（單首）」與「套數（多首連唱）」，只有曲辭，沒有對話與舞台動作。\n• 襯字 ➔【白話】在固定格律外穿插的口語虛字，讓元曲更生動活潑。\n• 元曲四大家：關漢卿、馬致遠、白樸、鄭光祖。'
+      },
+      {
+        id: 'fc9', category: '應用文與文化',
+        front: '十二時辰與「五更」如何快速換算？（含古稱白話）',
+        back: '記住核心錨點：「子時＝晚上 23:00–01:00＝三更（半夜）」\n• 一更（戌時 19–21點）：黃昏 ➔【白話】太陽剛下山、天色昏暗時\n• 二更（亥時 21–23點）：人定 ➔【白話】夜深人們停止活動準備就寢時\n• 三更（子時 23–01點）：夜半 ➔【白話】午夜正中央\n• 四更（丑時 01–03點）：雞鳴 ➔【白話】公雞開始啼叫的凌晨\n• 五更（寅時 03–05點）：平旦 ➔【白話】天色即將破曉的黎明'
+      },
+      {
+        id: 'fc10', category: '經史子集',
+        front: '「四書」與「五經」分別包含哪些經典？',
+        back: '【四書（南宋朱熹合編並寫《四書章句集注》）】\n《論語》、《孟子》、《大學》、《中庸》\n➔【白話重點】《大學》與《中庸》原本只是《禮記》裡的兩篇文章，朱熹把它們單獨抽出來，跟《論語》《孟子》合成元明清科舉必考書目。\n\n【五經（儒家五部核心古籍）】\n《詩經》、《尚書》、《禮記》、《易經》、《春秋》'
+      },
+      {
+        id: 'fc11', category: '散文與文學觀',
+        front: '唐宋古文八大家有哪八位？古文運動在反對什麼？',
+        back: '【唐代（2位）】韓愈、柳宗元\n【宋代（6位）】歐陽脩、蘇洵（父）、蘇軾（兄）、蘇轍（弟）、王安石、曾鞏\n\n【古文運動白話核心】\n反對六朝以來過度追求華麗對仗、內容空洞的「駢文」，主張學習先秦兩漢那種自然流暢、有思想內涵的散文（稱為「古文」）。'
+      },
+      {
+        id: 'fc12', category: '文字與修辭',
+        front: '「借代」與「譬喻」如何一秒分辨？（含名句白話）',
+        back: '• 借代＝「相關性」（兩者有密切關聯，但不能加『像』字）\n  例：布衣（平民穿的衣服 ➔ 代指平民）、烽火（戰爭信號 ➔ 代指戰爭）、絲竹（樂器材質 ➔ 代指音樂）。\n\n• 譬喻＝「相似性」（兩者原本無關，但特徵很像，可加『像』字）\n  例：「問君能有幾多愁，恰似一江春水向東流」\n  ➔【白話】問你心裡究竟有多少煩惱憂愁？簡直就像一整條向東奔流、永遠流不完的春江水一樣！'
+      }
+    ];
+
+    /* =========================================================================
+       3. 應用程式狀態管理（含 LocalStorage 持久化）
+       ========================================================================= */
+    const STORAGE_KEY = 'ntpe_guoxue_prep_v1';
+
+    let userState = {
+      answered: {},       // { questionId: { selected: number, correct: boolean } }
+      bookmarks: [],      // [ questionId ]
+      mistakes: [],       // [ questionId ]
+      masteredCards: [],  // [ flashcardId ]
+      darkMode: false,    // 舊版相容欄位
+      themeMode: 'light', // 'light'（日間） | 'sepia'（護眼暖光） | 'dark'（夜間深色）
+      fontLevel: 1        // 0: 小(92%), 1: 中(100%), 2: 大(112%), 3: 特大(124%)
+    };
+
+    const FONT_LEVELS = [
+      { scale: '92%', label: '小' },
+      { scale: '100%', label: '中' },
+      { scale: '112%', label: '大' },
+      { scale: '124%', label: '特大' }
+    ];
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userState = { ...userState, ...parsed };
+          // 舊版 darkMode 欄位自動相容轉換
+          if (!parsed.themeMode && parsed.darkMode) {
+            userState.themeMode = 'dark';
+          }
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          userState.themeMode = 'dark';
+        }
+      } catch (e) {
+        console.warn('無法讀取本機紀錄，將使用預設狀態', e);
+      }
+      applyTheme();
+      applyFontSize();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+      } catch (e) {
+        console.warn('無法寫入本機紀錄', e);
+      }
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const sun = document.getElementById('icon-sun');
+      const sepia = document.getElementById('icon-sepia');
+      const moon = document.getElementById('icon-moon');
+      const label = document.getElementById('theme-label');
+
+      html.classList.remove('dark', 'sepia');
+      sun.classList.add('hidden');
+      sepia.classList.add('hidden');
+      moon.classList.add('hidden');
+
+      if (userState.themeMode === 'dark') {
+        html.classList.add('dark');
+        moon.classList.remove('hidden');
+        if (label) label.textContent = '夜間';
+      } else if (userState.themeMode === 'sepia') {
+        html.classList.add('sepia');
+        sepia.classList.remove('hidden');
+        if (label) label.textContent = '護眼';
+      } else {
+        sun.classList.remove('hidden');
+        if (label) label.textContent = '日間';
+      }
+      userState.darkMode = userState.themeMode === 'dark';
+    }
+
+    function toggleTheme() {
+      const order = ['light', 'sepia', 'dark'];
+      const names = { light: '日間紙感模式', sepia: '護眼暖光模式', dark: '夜間深色模式' };
+      const nextIdx = (order.indexOf(userState.themeMode) + 1) % order.length;
+      userState.themeMode = order[nextIdx];
+      applyTheme();
+      saveState();
+      showToast(`已切換為「${names[userState.themeMode]}」`);
+    }
+
+    function applyFontSize() {
+      const idx = Math.max(0, Math.min(FONT_LEVELS.length - 1, Number(userState.fontLevel ?? 1)));
+      userState.fontLevel = idx;
+      document.documentElement.style.fontSize = FONT_LEVELS[idx].scale;
+      const label = document.getElementById('font-size-label');
+      const decBtn = document.getElementById('font-dec-btn');
+      const incBtn = document.getElementById('font-inc-btn');
+      if (label) label.textContent = FONT_LEVELS[idx].label;
+      if (decBtn) decBtn.disabled = idx === 0;
+      if (incBtn) incBtn.disabled = idx === FONT_LEVELS.length - 1;
+    }
+
+    function changeFontSize(delta) {
+      const next = Math.max(0, Math.min(FONT_LEVELS.length - 1, (userState.fontLevel ?? 1) + delta));
+      if (next === userState.fontLevel) return;
+      userState.fontLevel = next;
+      applyFontSize();
+      saveState();
+      showToast(`字體大小已調整為「${FONT_LEVELS[next].label}」`);
+    }
+
+    /* =========================================================================
+       4. 執行期狀態變數、分頁切換與共用提示元件
+       ========================================================================= */
+    let activeQuestions = [...QUESTION_BANK];
+    let currentIndex = 0;
+    let quizMode = 'practice'; // 'practice' | 'exam'
+    let examAnswers = {};
+    let examFinished = false;
+    let examSeconds = 0;
+    let examTimerInterval = null;
+
+    let filteredCards = [...FLASHCARDS];
+    let currentCardIndex = 0;
+    let isCardFlipped = false;
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function updateBadges() {
+      const uniqueCount = new Set([...userState.mistakes, ...userState.bookmarks]).size;
+      const badge = document.getElementById('nav-mistake-badge');
+      if (!badge) return;
+      badge.textContent = uniqueCount;
+      badge.classList.toggle('hidden', uniqueCount === 0);
+    }
+
+    function switchTab(tabName) {
+      // 隱藏所有分頁並顯示目標分頁
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+
+      // 更新桌機導覽列樣式
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-800 text-celadon-700 dark:text-teal-300 shadow-sm flex items-center gap-1.5'
+          : 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stone-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5';
+      });
+
+      // 更新手機版底部導覽列樣式
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'nav-btn-mobile flex-1 py-2 rounded-lg text-xs font-bold text-center transition-all bg-celadon-700 text-white shadow-sm'
+          : 'nav-btn-mobile flex-1 py-2 rounded-lg text-xs font-medium text-center transition-all text-stone-600 dark:text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-900';
+      });
+
+      // 依分頁觸發對應渲染
+      if (tabName === 'dashboard') {
+        renderDashboard();
+      } else if (tabName === 'quiz') {
+        renderCurrentQuestion();
+      } else if (tabName === 'flashcards') {
+        renderFlashcard();
+      } else if (tabName === 'notebook') {
+        renderNotebook();
+      }
+
+      updateBadges();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       5. 考情總覽儀表板渲染
+       ========================================================================= */
+    function renderDashboard() {
+      const totalQ = QUESTION_BANK.length;
+      const answeredIds = Object.keys(userState.answered);
+      const answeredCount = answeredIds.length;
+      const correctCount = answeredIds.filter(id => userState.answered[id]?.correct).length;
+      const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : '--';
+      const uniqueNotebookCount = new Set([...userState.mistakes, ...userState.bookmarks]).size;
+
+      document.getElementById('stat-answered').textContent = answeredCount;
+      document.getElementById('stat-total-q').textContent = `/ ${totalQ} 題`;
+      document.getElementById('stat-progress-bar').style.width = `${Math.round((answeredCount / totalQ) * 100)}%`;
+      document.getElementById('stat-accuracy').textContent = accuracy;
+      document.getElementById('stat-mistakes').textContent = uniqueNotebookCount;
+      document.getElementById('stat-cards').textContent = userState.masteredCards.length;
+      document.getElementById('stat-cards-total').textContent = `/ ${FLASHCARDS.length} 張`;
+
+      // 渲染 115–105 年度快速選題卡片
+      const years = ['115', '114', '113', '112', '111', '110', '109', '108', '107', '106', '105'];
+      const yearNotes = {
+        '115': '文學觀、詩經六義、書信提稱語',
+        '114': '新樂府、六書、律詩格律、諸子',
+        '113': '古文八大家、宋詞、古典小說',
+        '112': '通假字、史記五體、元曲、四書',
+        '111': '新月派、古詩十九首、干支時辰',
+        '110': '師說、春秋三傳、樂府、轉品',
+        '109': '莊子寓言、盛唐詩派、六藝、世說',
+        '108': '論孟比較、唐傳奇、楚辭、互文',
+        '107': '四部分類、駢文、建安、節氣',
+        '106': '戰國策、台灣文學、李煜、字體',
+        '105': '禮記學記、文心雕龍、陶淵明'
+      };
+
+      const yearContainer = document.getElementById('year-cards-container');
+      yearContainer.innerHTML = years.map(y => {
+        const yQuestions = QUESTION_BANK.filter(q => q.year === y);
+        const yDone = yQuestions.filter(q => userState.answered[q.id] !== undefined).length;
+        const yCorrect = yQuestions.filter(q => userState.answered[q.id]?.correct).length;
+        const pct = yQuestions.length ? Math.round((yDone / yQuestions.length) * 100) : 0;
+
+        return `
+          <button onclick="jumpToFilter('year', '${y}')" class="text-left p-3.5 rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/70 dark:bg-slate-800/40 hover:border-celadon-600 dark:hover:border-teal-500 hover:bg-celadon-50/40 dark:hover:bg-teal-950/20 transition-all group">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-serif font-bold text-sm text-slate-900 dark:text-white group-hover:text-celadon-700 dark:group-hover:text-teal-300">${y} 年度</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${yDone === yQuestions.length ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' : 'bg-stone-200/70 dark:bg-slate-700 text-stone-600 dark:text-slate-300'}">
+                ${yDone}/${yQuestions.length} 題
+              </span>
+            </div>
+            <p class="text-[11px] text-stone-500 dark:text-slate-400 truncate mb-2">${yearNotes[y] || '核心國學考點'}</p>
+            <div class="h-1.5 w-full bg-stone-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div class="h-full bg-celadon-600 rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+            ${yDone > 0 ? `<p class="text-[10px] text-stone-400 mt-1">答對 ${yCorrect} / ${yDone} 題</p>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      // 渲染五大國學分類進度條
+      const categories = ['經史子集', '韻文詩詞', '散文與文學觀', '應用文與文化', '文字與修辭'];
+      const catContainer = document.getElementById('category-bars-container');
+      catContainer.innerHTML = categories.map(cat => {
+        const cQuestions = QUESTION_BANK.filter(q => q.category === cat);
+        const cDone = cQuestions.filter(q => userState.answered[q.id] !== undefined).length;
+        const pct = Math.round((cQuestions.length / totalQ) * 100);
+        const donePct = cQuestions.length ? Math.round((cDone / cQuestions.length) * 100) : 0;
+
+        return `
+          <div onclick="jumpToFilter('category', '${cat}')" class="cursor-pointer group">
+            <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+              <span class="font-medium text-slate-800 dark:text-slate-200 group-hover:text-celadon-700 dark:group-hover:text-teal-300 transition-colors">${cat}</span>
+              <span class="text-xs text-stone-500 dark:text-slate-400">已練 ${cDone}/${cQuestions.length} 題（佔比 ${pct}%）</span>
+            </div>
+            <div class="h-2.5 w-full bg-stone-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-celadon-600 to-teal-500 rounded-full transition-all duration-500" style="width: ${donePct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateBadges();
+    }
+
+    /* =========================================================================
+       6. 互動刷題引擎
+       ========================================================================= */
+    function jumpToFilter(type, value) {
+      document.getElementById('filter-year').value = type === 'year' ? value : 'all';
+      document.getElementById('filter-category').value = type === 'category' ? value : 'all';
+      setQuizMode('practice', false);
+      applyQuizFilters();
+      switchTab('quiz');
+    }
+
+    function startQuickQuiz(preset) {
+      document.getElementById('filter-year').value = 'all';
+      document.getElementById('filter-category').value = 'all';
+
+      if (preset === 'random10') {
+        activeQuestions = [...QUESTION_BANK].sort(() => Math.random() - 0.5).slice(0, 10);
+        currentIndex = 0;
+        setQuizMode('practice', false);
+        showToast('已從 105–115 年題庫隨機抽出 10 題！');
+      } else if (preset === 'timed') {
+        activeQuestions = [...QUESTION_BANK].sort(() => Math.random() - 0.5).slice(0, 20);
+        currentIndex = 0;
+        setQuizMode('exam', false);
+        showToast('20 題限時模擬測驗開始，加油！');
+      }
+      switchTab('quiz');
+    }
+
+    function applyQuizFilters() {
+      const y = document.getElementById('filter-year').value;
+      const c = document.getElementById('filter-category').value;
+      activeQuestions = QUESTION_BANK.filter(q =>
+        (y === 'all' || q.year === y) &&
+        (c === 'all' || q.category === c)
+      );
+      if (activeQuestions.length === 0) {
+        activeQuestions = [...QUESTION_BANK];
+        showToast('該組合無符合題目，已恢復全部題庫');
+        document.getElementById('filter-year').value = 'all';
+        document.getElementById('filter-category').value = 'all';
+      }
+      currentIndex = 0;
+      resetExamSession();
+      renderCurrentQuestion();
+    }
+
+    function shuffleCurrentQuiz() {
+      activeQuestions = [...activeQuestions].sort(() => Math.random() - 0.5);
+      currentIndex = 0;
+      resetExamSession();
+      renderCurrentQuestion();
+      showToast('題目順序已重新洗牌');
+    }
+
+    function setQuizMode(mode, shouldRender = true) {
+      quizMode = mode;
+      const pBtn = document.getElementById('mode-practice-btn');
+      const eBtn = document.getElementById('mode-exam-btn');
+      const timerEl = document.getElementById('exam-timer');
+
+      if (mode === 'practice') {
+        pBtn.className = 'px-3 py-1.5 rounded-lg transition-all bg-white dark:bg-slate-700 shadow-sm text-celadon-700 dark:text-teal-300 font-semibold';
+        eBtn.className = 'px-3 py-1.5 rounded-lg transition-all text-stone-600 dark:text-slate-300';
+        timerEl.classList.add('hidden');
+        stopExamTimer();
+      } else {
+        eBtn.className = 'px-3 py-1.5 rounded-lg transition-all bg-white dark:bg-slate-700 shadow-sm text-amber-700 dark:text-amber-300 font-semibold';
+        pBtn.className = 'px-3 py-1.5 rounded-lg transition-all text-stone-600 dark:text-slate-300';
+        timerEl.classList.remove('hidden');
+        resetExamSession();
+        startExamTimer();
+      }
+      document.getElementById('quiz-card').classList.remove('hidden');
+      document.getElementById('exam-summary-card').classList.add('hidden');
+      if (shouldRender) renderCurrentQuestion();
+    }
+
+    function resetExamSession() {
+      examAnswers = {};
+      examFinished = false;
+      examSeconds = 0;
+      document.getElementById('exam-timer').textContent = '⏱ 00:00';
+      document.getElementById('quiz-card').classList.remove('hidden');
+      document.getElementById('exam-summary-card').classList.add('hidden');
+    }
+
+    function startExamTimer() {
+      stopExamTimer();
+      examTimerInterval = setInterval(() => {
+        examSeconds++;
+        document.getElementById('exam-timer').textContent = `⏱ ${formatTime(examSeconds)}`;
+      }, 1000);
+    }
+
+    function stopExamTimer() {
+      if (examTimerInterval) {
+        clearInterval(examTimerInterval);
+        examTimerInterval = null;
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderQuizDots() {
+      const dotsEl = document.getElementById('quiz-dots');
+      dotsEl.innerHTML = activeQuestions.map((q, idx) => {
+        let colorClass = 'bg-stone-200 dark:bg-slate-700 text-stone-600 dark:text-slate-300';
+        if (quizMode === 'exam' && !examFinished) {
+          if (examAnswers[q.id] !== undefined) colorClass = 'bg-amber-500 text-white';
+        } else {
+          const rec = quizMode === 'exam'
+            ? (examAnswers[q.id] !== undefined ? { correct: examAnswers[q.id] === q.answer } : null)
+            : userState.answered[q.id];
+          if (rec) {
+            colorClass = rec.correct ? 'bg-emerald-500 text-white' : 'bg-seal-600 text-white';
+          }
+        }
+        const ringClass = idx === currentIndex ? 'ring-2 ring-offset-2 ring-celadon-600 dark:ring-offset-slate-900 scale-110' : '';
+        return `
+          <button onclick="goToQuestion(${idx})" class="w-7 h-7 rounded-lg text-xs font-bold flex-shrink-0 transition-all ${colorClass} ${ringClass}">
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCurrentQuestion() {
+      if (!activeQuestions.length) return;
+      const q = activeQuestions[currentIndex];
+
+      document.getElementById('quiz-counter').textContent = `第 ${currentIndex + 1} / ${activeQuestions.length} 題`;
+      document.getElementById('q-year-badge').textContent = `${q.year} 年度`;
+      document.getElementById('q-cat-badge').textContent = q.category;
+      document.getElementById('q-tag-badge').textContent = `#${q.tag}`;
+      document.getElementById('q-stem').textContent = `${currentIndex + 1}. ${q.stem}`;
+
+      // 收藏按鈕狀態
+      const isBookmarked = userState.bookmarks.includes(q.id);
+      document.getElementById('bookmark-icon').textContent = isBookmarked ? '★' : '☆';
+      document.getElementById('bookmark-text').textContent = isBookmarked ? '已收藏' : '加入收藏';
+      document.getElementById('bookmark-btn').className = isBookmarked
+        ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs font-semibold transition-colors'
+        : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200 dark:border-slate-700 text-stone-600 dark:text-slate-300 text-xs font-medium hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors';
+
+      // 判斷是否已有作答
+      const hasAnswered = quizMode === 'practice'
+        ? userState.answered[q.id] !== undefined
+        : examAnswers[q.id] !== undefined;
+      const selectedIdx = quizMode === 'practice'
+        ? userState.answered[q.id]?.selected
+        : examAnswers[q.id];
+      const showReveal = (quizMode === 'practice' && hasAnswered) || (quizMode === 'exam' && examFinished);
+
+      // 渲染選項
+      const labels = ['A', 'B', 'C', 'D'];
+      const optionsEl = document.getElementById('q-options');
+      optionsEl.innerHTML = q.options.map((opt, idx) => {
+        let style = 'border-stone-200 dark:border-slate-700 bg-stone-50/50 dark:bg-slate-800/50 hover:border-celadon-600 dark:hover:border-teal-500 hover:bg-celadon-50/40 dark:hover:bg-teal-950/20';
+        let badgeStyle = 'bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 text-slate-700 dark:text-slate-200';
+        let statusIcon = '';
+
+        if (showReveal) {
+          if (idx === q.answer) {
+            style = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-950 dark:text-emerald-100';
+            badgeStyle = 'bg-emerald-600 border-emerald-600 text-white';
+            statusIcon = '<span class="ml-auto text-emerald-600 dark:text-emerald-400 font-bold text-sm">✓ 正解</span>';
+          } else if (idx === selectedIdx && idx !== q.answer) {
+            style = 'border-seal-600 bg-seal-50 dark:bg-red-950/30 text-red-950 dark:text-red-100';
+            badgeStyle = 'bg-seal-600 border-seal-600 text-white';
+            statusIcon = '<span class="ml-auto text-seal-600 dark:text-red-400 font-bold text-sm">✕ 你的選擇</span>';
+          } else {
+            style = 'border-stone-200 dark:border-slate-800 opacity-60';
+          }
+        } else if (quizMode === 'exam' && idx === selectedIdx) {
+          style = 'border-amber-500 bg-amber-50 dark:bg-amber-950/30 ring-1 ring-amber-500';
+          badgeStyle = 'bg-amber-500 border-amber-500 text-white';
+        }
+
+        return `
+          <button onclick="selectOption(${idx})" class="w-full text-left p-4 rounded-xl border-2 transition-all flex items-center gap-3.5 ${style}">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm flex-shrink-0 ${badgeStyle}">
+              ${labels[idx]}
+            </span>
+            <span class="text-sm sm:text-base leading-relaxed">${opt}</span>
+            ${statusIcon}
+          </button>
+        `;
+      }).join('');
+
+      // 渲染詳解區
+      const expBox = document.getElementById('q-explanation-box');
+      if (showReveal) {
+        const isCorrect = selectedIdx === q.answer;
+        expBox.classList.remove('hidden');
+        expBox.className = isCorrect
+          ? 'mt-6 rounded-2xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/50 dark:bg-emerald-950/20 p-5 animate-fade-up'
+          : 'mt-6 rounded-2xl border border-red-200 dark:border-red-900/70 bg-red-50/50 dark:bg-red-950/20 p-5 animate-fade-up';
+        document.getElementById('q-result-header').innerHTML = isCorrect
+          ? `<span class="text-emerald-700 dark:text-emerald-400">🎉 答對了！正確答案為 (${labels[q.answer]})</span>`
+          : `<span class="text-seal-700 dark:text-red-400">💡 差一點！正確答案為 (${labels[q.answer]})</span>`;
+        document.getElementById('q-explanation-text').textContent = q.explanation;
+        document.getElementById('q-tip-text').textContent = q.tip;
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      // 導覽按鈕控制
+      document.getElementById('btn-prev').disabled = currentIndex === 0;
+      const isLast = currentIndex === activeQuestions.length - 1;
+      const submitBtn = document.getElementById('btn-submit-exam');
+      const nextBtn = document.getElementById('btn-next');
+
+      if (quizMode === 'exam' && !examFinished) {
+        submitBtn.classList.remove('hidden');
+        nextBtn.textContent = isLast ? '回到第 1 題' : '下一題 →';
+      } else {
+        submitBtn.classList.add('hidden');
+        nextBtn.textContent = isLast ? '重新檢視第 1 題' : '下一題 →';
+      }
+
+      renderQuizDots();
+    }
+
+    function selectOption(optionIdx) {
+      const q = activeQuestions[currentIndex];
+      if (quizMode === 'exam') {
+        if (examFinished) return;
+        examAnswers[q.id] = optionIdx;
+        renderCurrentQuestion();
+        return;
+      }
+
+      // 即時解析模式
+      const isCorrect = optionIdx === q.answer;
+      userState.answered[q.id] = { selected: optionIdx, correct: isCorrect };
+      if (!isCorrect && !userState.mistakes.includes(q.id)) {
+        userState.mistakes.push(q.id);
+      }
+      saveState();
+      updateBadges();
+      renderCurrentQuestion();
+    }
+
+    function finishExamMode() {
+      stopExamTimer();
+      examFinished = true;
+      let correctCount = 0;
+
+      activeQuestions.forEach(q => {
+        const sel = examAnswers[q.id];
+        const isCorrect = sel === q.answer;
+        if (isCorrect) correctCount++;
+        if (sel !== undefined) {
+          userState.answered[q.id] = { selected: sel, correct: isCorrect };
+        }
+        if (!isCorrect && !userState.mistakes.includes(q.id)) {
+          userState.mistakes.push(q.id);
+        }
+      });
+
+      saveState();
+      updateBadges();
+
+      const score = Math.round((correctCount / activeQuestions.length) * 100);
+      document.getElementById('summary-score').textContent = `${score} 分`;
+      document.getElementById('summary-correct').textContent = `${correctCount} / ${activeQuestions.length}`;
+      document.getElementById('summary-time').textContent = formatTime(examSeconds);
+      document.getElementById('summary-subtitle').textContent = score >= 80
+        ? '太強了！你的國學常識實力已具備教檢高分水準！'
+        : score >= 60
+          ? '已達教檢及格門檻！再把錯題補齊就能穩穩過關。'
+          : '別灰心！錯題已自動收錄到錯題本，逐題檢視詳解進步最快！';
+
+      document.getElementById('quiz-card').classList.add('hidden');
+      document.getElementById('exam-summary-card').classList.remove('hidden');
+    }
+
+    function reviewExamAnswers() {
+      document.getElementById('exam-summary-card').classList.add('hidden');
+      document.getElementById('quiz-card').classList.remove('hidden');
+      currentIndex = 0;
+      renderCurrentQuestion();
+    }
+
+    function goToQuestion(idx) {
+      currentIndex = idx;
+      renderCurrentQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderCurrentQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < activeQuestions.length - 1) {
+        currentIndex++;
+      } else {
+        currentIndex = 0;
+      }
+      renderCurrentQuestion();
+    }
+
+    function toggleBookmarkCurrent() {
+      const q = activeQuestions[currentIndex];
+      const idx = userState.bookmarks.indexOf(q.id);
+      if (idx >= 0) {
+        userState.bookmarks.splice(idx, 1);
+        showToast('已從收藏移除');
+      } else {
+        userState.bookmarks.push(q.id);
+        showToast('已加入個人收藏本');
+      }
+      saveState();
+      updateBadges();
+      renderCurrentQuestion();
+    }
+
+    /* =========================================================================
+       7. 3D 翻轉字卡邏輯
+       ========================================================================= */
+    function renderFlashcard() {
+      const cat = document.getElementById('card-filter').value;
+      filteredCards = cat === 'all' ? [...FLASHCARDS] : FLASHCARDS.filter(c => c.category === cat);
+      if (currentCardIndex >= filteredCards.length) currentCardIndex = 0;
+
+      const card = filteredCards[currentCardIndex];
+      isCardFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+
+      document.getElementById('fc-cat').textContent = card.category;
+      document.getElementById('fc-index').textContent = `${currentCardIndex + 1} / ${filteredCards.length}`;
+      document.getElementById('fc-front').textContent = card.front;
+      document.getElementById('fc-back').textContent = card.back;
+
+      const mastered = userState.masteredCards.includes(card.id);
+      document.getElementById('fc-mastered-pill').classList.toggle('hidden', !mastered);
+      const mBtn = document.getElementById('fc-master-btn');
+      mBtn.textContent = mastered ? '✓ 已標記熟記（點擊取消）' : '⭐ 標記為已熟記';
+      mBtn.className = mastered
+        ? 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors'
+        : 'px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition-colors';
+    }
+
+    function flipCard() {
+      isCardFlipped = !isCardFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isCardFlipped);
+    }
+
+    function prevCard() {
+      currentCardIndex = (currentCardIndex - 1 + filteredCards.length) % filteredCards.length;
+      renderFlashcard();
+    }
+
+    function nextCard() {
+      currentCardIndex = (currentCardIndex + 1) % filteredCards.length;
+      renderFlashcard();
+    }
+
+    function toggleMasterCard() {
+      const card = filteredCards[currentCardIndex];
+      const idx = userState.masteredCards.indexOf(card.id);
+      if (idx >= 0) {
+        userState.masteredCards.splice(idx, 1);
+      } else {
+        userState.masteredCards.push(card.id);
+        showToast('太棒了！又熟記一張必考字卡');
+      }
+      saveState();
+      renderFlashcard();
+    }
+
+    /* =========================================================================
+       8. 錯題與收藏本邏輯
+       ========================================================================= */
+    function renderNotebook() {
+      const uniqueIds = Array.from(new Set([...userState.mistakes, ...userState.bookmarks]));
+      const listEl = document.getElementById('mistakes-list');
+      const practiceBtn = document.getElementById('btn-practice-mistakes');
+
+      if (uniqueIds.length === 0) {
+        practiceBtn.classList.add('hidden');
+        listEl.innerHTML = `
+          <div class="text-center py-10 text-stone-400 dark:text-slate-500">
+            <div class="text-4xl mb-2">✨</div>
+            <p class="text-sm font-medium">目前沒有錯題或收藏題目！</p>
+            <p class="text-xs mt-1">開始刷題後，答錯或點擊星號收藏的題目會自動集中於此。</p>
+          </div>
+        `;
+        return;
+      }
+
+      practiceBtn.classList.remove('hidden');
+      const labels = ['A', 'B', 'C', 'D'];
+
+      listEl.innerHTML = uniqueIds.map(id => {
+        const q = QUESTION_BANK.find(item => item.id === id);
+        if (!q) return '';
+        const isMistake = userState.mistakes.includes(id);
+        const isBookmarked = userState.bookmarks.includes(id);
+        return `
+          <div class="p-4 rounded-xl border border-stone-200 dark:border-slate-800 bg-stone-50/70 dark:bg-slate-800/40 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-celadon-50 dark:bg-teal-950 text-celadon-700 dark:text-teal-300 text-xs font-bold">${q.year}年</span>
+                <span class="text-xs text-stone-500 dark:text-slate-400">${q.category}</span>
+                ${isMistake ? '<span class="px-2 py-0.5 rounded-md bg-red-100 dark:bg-red-950 text-seal-700 dark:text-red-300 text-[11px] font-semibold">錯題</span>' : ''}
+                ${isBookmarked ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[11px] font-semibold">★ 收藏</span>' : ''}
+              </div>
+              <button onclick="removeFromNotebook(${q.id})" class="text-xs text-stone-400 hover:text-seal-600 transition-colors">
+                ✓ 標記已熟練並移除
+              </button>
+            </div>
+            <p class="font-serif font-semibold text-sm sm:text-base text-slate-900 dark:text-white">${q.stem}</p>
+            <p class="text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 font-medium">正解：(${labels[q.answer]}) ${q.options[q.answer]}</p>
+            <p class="text-xs text-stone-600 dark:text-slate-300 leading-relaxed">${q.explanation}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeFromNotebook(id) {
+      userState.mistakes = userState.mistakes.filter(x => x !== id);
+      userState.bookmarks = userState.bookmarks.filter(x => x !== id);
+      saveState();
+      updateBadges();
+      renderNotebook();
+      showToast('已從錯題收藏本移除');
+    }
+
+    function practiceMistakes() {
+      const uniqueIds = Array.from(new Set([...userState.mistakes, ...userState.bookmarks]));
+      if (!uniqueIds.length) return;
+      activeQuestions = QUESTION_BANK.filter(q => uniqueIds.includes(q.id));
+      currentIndex = 0;
+      setQuizMode('practice', false);
+      switchTab('quiz');
+      showToast(`已載入 ${activeQuestions.length} 題錯題／收藏重測！`);
+    }
+
+    /* =========================================================================
+       9. 重置彈窗與鍵盤快捷鍵
+       ========================================================================= */
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+    function confirmResetAll() {
+      userState.answered = {};
+      userState.bookmarks = [];
+      userState.mistakes = [];
+      userState.masteredCards = [];
+      saveState();
+      closeResetModal();
+      renderDashboard();
+      showToast('所有學習紀錄已重置');
+    }
+
+    // 鍵盤快捷鍵支援（僅在刷題頁籤有效）
+    document.addEventListener('keydown', (e) => {
+      const quizVisible = !document.getElementById('tab-quiz').classList.contains('hidden');
+      const cardVisible = !document.getElementById('quiz-card').classList.contains('hidden');
+      if (!quizVisible || !cardVisible) return;
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      const key = e.key.toUpperCase();
+      if (key === 'A' || key === '1') selectOption(0);
+      else if (key === 'B' || key === '2') selectOption(1);
+      else if (key === 'C' || key === '3') selectOption(2);
+      else if (key === 'D' || key === '4') selectOption(3);
+      else if (e.key === 'Enter' || e.key === 'ArrowRight') nextQuestion();
+      else if (e.key === 'ArrowLeft') prevQuestion();
+    });
+
+    // 啟動應用程式
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      switchTab('dashboard');
+    });
+  </script>
+</body>
+</html>

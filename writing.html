@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中等教檢作文｜專屬備考筆記與案例庫</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    // 設定 Tailwind 深色模式與字體
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 隱藏水平捲軸但保留滑動功能（供行動版分頁列使用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 主動回憶遮罩效果 */
+    .recall-blur {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.25s ease;
+      cursor: pointer;
+    }
+    .recall-blur:hover,
+    .recall-blur.revealed {
+      filter: blur(0);
+      user-select: auto;
+    }
+    /* 字體縮放平滑過渡 */
+    html {
+      transition: font-size 0.2s ease;
+    }
+    /* 護眼暖色閱讀模式（低藍光紙張色調） */
+    html.theme-warm body {
+      background-color: #f4ecd8;
+      color: #433422;
+    }
+    html.theme-warm header,
+    html.theme-warm .bg-white {
+      background-color: #fbf5e6 !important;
+      border-color: #e4d5b7 !important;
+    }
+    html.theme-warm .bg-stone-50,
+    html.theme-warm .bg-stone-100 {
+      background-color: #efe4cc !important;
+    }
+    html.theme-warm .text-slate-900,
+    html.theme-warm .text-slate-800 {
+      color: #3a2c1c !important;
+    }
+    html.theme-warm .text-slate-700,
+    html.theme-warm .text-slate-600 {
+      color: #5b4631 !important;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-stone-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <!-- 書本圖示 -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">中等教檢作文｜備考速查庫</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">資訊科技教師專屬・111–115年趨勢與案例</p>
+        </div>
+      </div>
+
+      <!-- 工具按鈕區 -->
+      <div class="flex items-center flex-wrap gap-1.5 sm:gap-2 shrink-0">
+        <!-- 字體大小調整 -->
+        <div class="inline-flex items-center rounded-xl bg-stone-100 dark:bg-slate-800 p-0.5 border border-stone-200/70 dark:border-slate-700/70" role="group" aria-label="調整字體大小">
+          <button id="fontDecreaseBtn" type="button" title="縮小字體"
+            class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition-colors">
+            A-
+          </button>
+          <span id="fontSizeIndicator" class="px-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 select-none">標準</span>
+          <button id="fontIncreaseBtn" type="button" title="放大字體"
+            class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition-colors">
+            A+
+          </button>
+        </div>
+
+        <!-- 主動回憶遮罩開關 -->
+        <button id="recallToggleBtn" type="button" title="開啟遮罩自我測驗"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span id="recallBtnText" class="hidden md:inline">背誦遮罩</span>
+        </button>
+
+        <!-- 閱讀模式切換（日間／護眼暖色／夜間深色） -->
+        <button id="themeToggleBtn" type="button" aria-label="切換閱讀模式" title="切換日間／護眼／夜間模式"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors">
+          <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="warmIcon" class="w-4 h-4 hidden text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span id="themeBtnText" class="hidden sm:inline">日間</span>
+        </button>
+
+        <!-- 返回主頁按鈕 -->
+        <a href="index.html" title="返回主頁"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span class="hidden sm:inline">返回主頁</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 分頁導覽列 -->
+    <nav class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar" role="tablist">
+      <button data-tab="cases" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+        ✨ 三大專屬案例庫
+      </button>
+      <button data-tab="matcher" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800">
+        🎯 考題實戰配對
+      </button>
+      <button data-tab="trends" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800">
+        📈 近五年趨勢
+      </button>
+      <button data-tab="pitfalls" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800">
+        🛡️ 現場痛點與避雷
+      </button>
+    </nav>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- 頂部快速記憶口訣條 -->
+    <section class="mb-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-4 sm:p-5 shadow-md">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-1.5">考前 10 秒速記口訣</span>
+          <p class="text-base sm:text-lg font-bold leading-snug">
+            <span class="recall-target">① 回音與天使</span>
+            <span class="mx-1.5 opacity-60">•</span>
+            <span class="recall-target">② 遊戲與編序</span>
+            <span class="mx-1.5 opacity-60">•</span>
+            <span class="recall-target">③ 分組與 Scratch</span>
+          </p>
+        </div>
+        <p class="text-xs sm:text-sm text-indigo-100 max-w-xs leading-relaxed">
+          不必死背整篇範文！記住這三組真實畫面，進考場依題目挑選 1～2 組展開細節即可。
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 1：三大專屬案例庫 ==================== -->
+    <section id="tab-cases" class="tab-panel space-y-6">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold flex items-center gap-2">
+          <span>資訊科技教師・三大萬用真實案例</span>
+        </h2>
+        <span class="text-xs text-slate-500 dark:text-slate-400">點擊遮罩處可單獨顯示</span>
+      </div>
+
+      <!-- 案例一 -->
+      <article class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-stone-100 dark:border-slate-800 bg-rose-50/60 dark:bg-rose-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-200">案例一｜受傷與被接住</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-stone-200 dark:border-slate-700">口訣：回音與天使</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">教室裡的刺耳回音，與下課後的一道微光</h3>
+          </div>
+          <button onclick="copyCaseText(1)" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 border border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            複製大綱
+          </button>
+        </div>
+        <div class="p-5 sm:p-6 space-y-4 text-sm sm:text-base leading-relaxed">
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">核心素材</h4>
+            <p class="text-slate-700 dark:text-slate-300">遭班上多數學生集體霸凌（講課跟著複誦、停頓就跟著安靜）＋ 下課後天使學生跑來說「你的課很好玩」＋ 平日跟著學生幼稚、也被學生笑幼稚的真實情誼。</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200/70 dark:border-slate-700/60">
+              <h4 class="font-bold text-rose-700 dark:text-rose-300 mb-1.5 text-sm">📌 衝突面（感官白描）</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 recall-target">「我開口講解，台下便響起此起彼落的刻意複誦；我停下話語，全班瞬間鴉雀無聲。」不刻意醜化學生，而是誠實呈現教權受限與申訴敏感下，教師身為血肉之軀的孤立、窒息與自我懷疑。</p>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/40">
+              <h4 class="font-bold text-amber-800 dark:text-amber-300 mb-1.5 text-sm">💡 轉折面（微光時刻）</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 recall-target">就在快退回冷漠安全距離時，下課鐘響，一位天使學生走上講台輕聲說：「老師，你的課其實很好玩。」加上平日不擺架子、和孩子一起「幼稚」的輕鬆笑聲，體悟到：<strong>惡意很響亮，但善意往往安靜而堅定。</strong></p>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+            <h4 class="font-bold text-indigo-800 dark:text-indigo-300 mb-1 text-sm">🚀 高分昇華視角</h4>
+            <p class="text-sm text-slate-700 dark:text-slate-200 recall-target">打破「老師必須永遠堅強」的神話，直面教師脆弱與心理耗竭。「扶羊人」有時也需要被接住——正是這些微小的善意與真誠情誼，成為支撐自己繼續留在講台上的力量。</p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#被擁抱的那一刻</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#如何扮演稱職的扶羊人</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#情意抒懷</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#教師韌性</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 案例二 -->
+      <article class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-stone-100 dark:border-slate-800 bg-sky-50/60 dark:bg-sky-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-200">案例二｜體制與突圍</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-stone-200 dark:border-slate-700">口訣：遊戲與編序</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">在有限的框架裡，把法條與程式碼變成遊戲</h3>
+          </div>
+          <button onclick="copyCaseText(2)" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 border border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            複製大綱
+          </button>
+        </div>
+        <div class="p-5 sm:p-6 space-y-4 text-sm sm:text-base leading-relaxed">
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">核心素材</h4>
+            <p class="text-slate-700 dark:text-slate-300">資訊科技教學重視「維持學生興趣」＋ 多元教法：報告型分享資安觀念、線上遊戲記憶法律條文、流程圖結合實體遊戲、編序教學引導程式語言。</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200/70 dark:border-slate-700/60">
+              <h4 class="font-bold text-sky-700 dark:text-sky-300 mb-1.5 text-sm">📌 衝突面（教學兩難）</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 recall-target">資訊課節數有限、進度緊湊，常面臨「只重趣味會不會流於膚淺？只重硬核技術學生又會直接放棄」的拉扯。</p>
+            </div>
+            <div class="p-4 rounded-xl bg-teal-50/70 dark:bg-teal-950/20 border border-teal-200/70 dark:border-teal-800/40">
+              <h4 class="font-bold text-teal-800 dark:text-teal-300 mb-1.5 text-sm">⚙️ 實踐面（四招轉譯）</h4>
+              <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1 list-disc list-inside recall-target">
+                <li><strong>線上遊戲</strong>：搶答記憶枯燥資訊法條</li>
+                <li><strong>實體遊戲</strong>：將抽象流程圖動起來</li>
+                <li><strong>報告分享</strong>：學生自主詮釋資安觀念</li>
+                <li><strong>編序教學</strong>：搭鷹架跨越程式語言恐懼</li>
+              </ul>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+            <h4 class="font-bold text-indigo-800 dark:text-indigo-300 mb-1 text-sm">🚀 高分昇華視角</h4>
+            <p class="text-sm text-slate-700 dark:text-slate-200 recall-target">展現「個人在群體與體制中的能動性」。課綱規定是框架，但教師的專業自主就在於轉譯——維持興趣不是迎合討好，而是先點燃火種，孩子才願意走進專業的深水區。</p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#群體與個人</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#虛構與真實</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#二元知性思辨</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#教學創新</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 案例三 -->
+      <article class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-stone-100 dark:border-slate-800 bg-emerald-50/60 dark:bg-emerald-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200">案例三｜扶弱與拔尖</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-stone-200 dark:border-slate-700">口訣：分組與 Scratch</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">同一間教室裡，看見不同的星光</h3>
+          </div>
+          <button onclick="copyCaseText(3)" class="self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 border border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            複製大綱
+          </button>
+        </div>
+        <div class="p-5 sm:p-6 space-y-4 text-sm sm:text-base leading-relaxed">
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">核心素材</h4>
+            <p class="text-slate-700 dark:text-slate-300">課堂內「分組合作學習」照顧弱勢與落後學生 ＋ 課堂外帶領程度好的學生參加年度 Scratch 競賽，獲得「優選」與「佳作」。</p>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-stone-50 dark:bg-slate-800/60 border border-stone-200/70 dark:border-slate-700/60">
+              <h4 class="font-bold text-emerald-700 dark:text-emerald-300 mb-1.5 text-sm">📌 衝突面（起點落差）</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 recall-target">同一間電腦教室裡，學生程度天差地遠；齊頭式教學只會讓弱勢生淪為教室裡的客人、程度好的學生感到無聊。</p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-800/40">
+              <h4 class="font-bold text-emerald-800 dark:text-emerald-300 mb-1.5 text-sm">🌟 實踐面（雙軌並進）</h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 recall-target"><strong>扶弱：</strong>透過分組合作學習，讓弱勢生在同儕互助中找到定位與成就感。<br/><strong>拔尖：</strong>發掘高潛能學生，陪伴備戰年度 Scratch 競賽，最終抱回優選與佳作。</p>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+            <h4 class="font-bold text-indigo-800 dark:text-indigo-300 mb-1 text-sm">🚀 高分昇華視角</h4>
+            <p class="text-sm text-slate-700 dark:text-slate-200 recall-target">具體詮釋「真正的教育公平」——不是給每個人一模一樣的東西，而是<strong>給需要扶一把的孩子搭起鷹架（合作學習），給準備好起飛的孩子搭起舞台（競賽）</strong>。</p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#如果我是偏鄉教師</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#適性揚才</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#差異化教學</span>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#教育公平</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== 分頁 2：考題實戰配對 ==================== -->
+    <section id="tab-matcher" class="tab-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <h2 class="text-xl font-bold mb-1">考場題型・即時配對模擬器</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">點選下方歷屆題目或預測題型，立刻查看「主打案例」與「破題切入角度」：</p>
+
+        <!-- 題目選擇按鈕群 -->
+        <div id="promptButtons" class="flex flex-wrap gap-2 mb-6">
+          <!-- 由 JS 動態生成 -->
+        </div>
+
+        <!-- 配對結果卡片 -->
+        <div id="matcherResult" class="rounded-2xl bg-indigo-50/70 dark:bg-slate-800/80 border border-indigo-200/80 dark:border-slate-700 p-5 transition-all">
+          <!-- 由 JS 動態填入 -->
+        </div>
+      </div>
+
+      <!-- 速查總表 -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 overflow-hidden shadow-sm">
+        <div class="p-4 sm:p-5 border-b border-stone-100 dark:border-slate-800">
+          <h3 class="font-bold text-base">萬用套用速查總表</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-stone-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 border-b border-stone-200 dark:border-slate-700">
+                <th class="p-3.5 font-semibold whitespace-nowrap">考題類型</th>
+                <th class="p-3.5 font-semibold whitespace-nowrap">主打案例</th>
+                <th class="p-3.5 font-semibold">切入角度</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100 dark:divide-slate-800">
+              <tr class="hover:bg-stone-50/70 dark:hover:bg-slate-800/40">
+                <td class="p-3.5 font-medium">《被擁抱的那一刻》／情意抒懷</td>
+                <td class="p-3.5"><span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-200">案例一</span></td>
+                <td class="p-3.5 text-slate-600 dark:text-slate-300">集體模仿霸凌後的低潮，與天使學生那句「課很好玩」帶來的無形擁抱。</td>
+              </tr>
+              <tr class="hover:bg-stone-50/70 dark:hover:bg-slate-800/40">
+                <td class="p-3.5 font-medium">《如何扮演稱職的扶羊人》／陪伴</td>
+                <td class="p-3.5 whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-200">案例一</span>
+                  <span class="mx-0.5 text-xs">+</span>
+                  <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-200">案例三</span>
+                </td>
+                <td class="p-3.5 text-slate-600 dark:text-slate-300">先寫「扶弱（分組）」與「拔尖（Scratch）」的陪伴，再轉折點出老師偶爾也需要被學生反過來接住。</td>
+              </tr>
+              <tr class="hover:bg-stone-50/70 dark:hover:bg-slate-800/40">
+                <td class="p-3.5 font-medium">《群體與個人》／二元思辨</td>
+                <td class="p-3.5"><span class="px-2 py-0.5 rounded-md text-xs font-bold bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-200">案例二</span></td>
+                <td class="p-3.5 text-slate-600 dark:text-slate-300">在制式課綱（群體）中，如何透過遊戲化與編序教學（個人創意），在規範與興趣間找到平衡。</td>
+              </tr>
+              <tr class="hover:bg-stone-50/70 dark:hover:bg-slate-800/40">
+                <td class="p-3.5 font-medium">《如果我是偏鄉教師》／現場實踐</td>
+                <td class="p-3.5 whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-200">案例二</span>
+                  <span class="mx-0.5 text-xs">+</span>
+                  <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-200">案例三</span>
+                </td>
+                <td class="p-3.5 text-slate-600 dark:text-slate-300">用多元遊戲喚起動機，用分組合作拉起弱勢，用競賽帶孩子看見更大的世界。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：近五年趨勢 ==================== -->
+    <section id="tab-trends" class="tab-panel hidden space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <span class="inline-block text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">總體方向</span>
+        <h2 class="text-xl font-bold mb-2">去教育口號化，回歸人文思辨與真實情感</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          111–115 年教檢國語文作文全類科共用，題型從早期的「教育現場直球對決」，逐步轉向「隱喻陪伴」、「二元知性思辨」，乃至於純粹的「生命情感瞬間」。
+        </p>
+      </div>
+
+      <!-- 歷屆題目卡片網格 -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-200">115 年</span>
+            <span class="text-xs text-slate-400">情意抒懷／敘事</span>
+          </div>
+          <h3 class="font-bold text-base mb-1">被擁抱的那一刻</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">聚焦具體瞬間與感官記憶，考驗細膩的情感描寫與生命體悟。</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-200">114 年</span>
+            <span class="text-xs text-slate-400">二元知性思辨</span>
+          </div>
+          <h3 class="font-bold text-base mb-1">群體與個人</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">引用李安導演獲獎致詞，探討個人如何在體制與群體中互動並促成改變。</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-200">113 年</span>
+            <span class="text-xs text-slate-400">二元知性思辨</span>
+          </div>
+          <h3 class="font-bold text-base mb-1">虛構與真實</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">連動綜合題文本〈隧道〉，探討自我表達、想像療癒與面對現實的勇氣。</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-200">112 年</span>
+            <span class="text-xs text-slate-400">隱喻／情意兼論說</span>
+          </div>
+          <h3 class="font-bold text-base mb-1">如何扮演稱職的扶羊人</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">以「扶羊人」隱喻陪伴者與輔導者，強調同理與接住低潮中的他人。</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200">111 年</span>
+            <span class="text-xs text-slate-400">情境設想／論說</span>
+          </div>
+          <h3 class="font-bold text-base mb-1">如果我是偏鄉教師</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">教育現場直球題，考驗對偏鄉教育困境的理解與具體教學實踐。</p>
+        </div>
+      </div>
+
+      <!-- 四大命題趨勢 -->
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-bold text-base text-indigo-700 dark:text-indigo-300 mb-1.5">1. 從「教育直球」轉向「泛人文經驗」</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">113–115 年完全拿掉教育標籤，不再要求背誦政策口號，而是檢視準教師的反思深度與共情力。</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-bold text-base text-indigo-700 dark:text-indigo-300 mb-1.5">2. 「二元思辨」與「情意敘事」交替</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">知性題考「A 與 B」的辯證平衡（定義雙邊→衝突→融合）；情意題考五感細節與心境轉折。</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-bold text-base text-indigo-700 dark:text-indigo-300 mb-1.5">3. 高度重視「引文審題」與文本連動</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">近五年多附引文（如李安致詞、綜合題文本〈隧道〉），寫作前務必精準抓出引文轉折，不可只看標題發揮。</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-bold text-base text-indigo-700 dark:text-indigo-300 mb-1.5">4. 反對八股套版，強調「小切口深挖掘」</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">閱卷偏好真實個人經驗與具體細節，摒棄空泛道理堆砌與華詞麗藻。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：現場痛點與避雷 ==================== -->
+    <section id="tab-pitfalls" class="tab-panel hidden space-y-5">
+      <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 p-5">
+        <h2 class="text-lg font-bold text-amber-900 dark:text-amber-200 mb-1.5">核心心法：點出結構困境，落腳在專業韌性與修復可能</h2>
+        <p class="text-sm text-amber-800/90 dark:text-amber-200/80 leading-relaxed">
+          面對近年校事會議濫訴爭議、管教寒蟬效應與教師心理耗竭警訊，在考場上<strong>「只談無條件的愛」顯得失真</strong>，但<strong>「純粹宣洩憤怒」又容易失分</strong>。請用以下視角進行高分轉化：
+        </p>
+      </div>
+
+      <!-- 轉化對照卡 1 -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-5 shadow-sm">
+        <h3 class="font-bold text-base mb-3">① 校事會議與濫訴壓力</h3>
+        <div class="grid sm:grid-cols-2 gap-3.5 text-sm">
+          <div class="p-4 rounded-xl bg-red-50/80 dark:bg-red-950/25 border border-red-200/70 dark:border-red-900/50">
+            <div class="font-bold text-red-700 dark:text-red-300 mb-1">❌ 考場地雷寫法</div>
+            <p class="text-slate-700 dark:text-slate-300">痛批家長恐龍、大罵惡法、揚言放棄管教明哲保身。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/50">
+            <div class="font-bold text-emerald-700 dark:text-emerald-300 mb-1">✨ 高分轉化視角</div>
+            <p class="text-slate-700 dark:text-slate-300 recall-target">探討「制度初衷與現場落差」，強調透明溝通、保留親師信任，並在程序正義下堅守合理管教的底線。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 轉化對照卡 2 -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-5 shadow-sm">
+        <h3 class="font-bold text-base mb-3">② 教權萎縮與教師受傷</h3>
+        <div class="grid sm:grid-cols-2 gap-3.5 text-sm">
+          <div class="p-4 rounded-xl bg-red-50/80 dark:bg-red-950/25 border border-red-200/70 dark:border-red-900/50">
+            <div class="font-bold text-red-700 dark:text-red-300 mb-1">❌ 考場地雷寫法</div>
+            <p class="text-slate-700 dark:text-slate-300">抱怨學生難管、主張退回威權體罰，或陷入無力的悲情控訴。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/50">
+            <div class="font-bold text-emerald-700 dark:text-emerald-300 mb-1">✨ 高分轉化視角</div>
+            <p class="text-slate-700 dark:text-slate-300 recall-target">談論「權責對等與安全邊界」——唯有教師的人身安全與尊嚴獲得保障，教室才能成為所有孩子安心學習的場域。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 轉化對照卡 3 -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-5 shadow-sm">
+        <h3 class="font-bold text-base mb-3">③ 教師耗竭與自傷警訊</h3>
+        <div class="grid sm:grid-cols-2 gap-3.5 text-sm">
+          <div class="p-4 rounded-xl bg-red-50/80 dark:bg-red-950/25 border border-red-200/70 dark:border-red-900/50">
+            <div class="font-bold text-red-700 dark:text-red-300 mb-1">❌ 考場地雷寫法</div>
+            <p class="text-slate-700 dark:text-slate-300">歌頌「燃燒自己照亮別人」的過度犧牲，或流於極度絕望、否定教育價值。</p>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-900/50">
+            <div class="font-bold text-emerald-700 dark:text-emerald-300 mb-1">✨ 高分轉化視角</div>
+            <p class="text-slate-700 dark:text-slate-300 recall-target">翻轉「扶羊人」迷思：強調「接住學生前，必先安頓自己」，看見教師的脆弱與同儕／微光支持系統的必要。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="mt-auto border-t border-stone-200 dark:border-slate-800 py-5 text-center text-xs text-slate-400">
+    <p>中等教師資格考試・作文備考筆記｜預祝金榜題名，保持從容與真實溫度 ✨</p>
+  </footer>
+
+  <!-- Toast 提示訊息（取代 alert） -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-medium shadow-lg flex items-center gap-2">
+      <span id="toastMessage">已複製到剪貼簿</span>
+    </div>
+  </div>
+
+  <!-- 互動腳本 -->
+  <script>
+    // ==================== 1. 案例文字資料（供複製使用） ====================
+    const caseCopyData = {
+      1: `【案例一｜回音與天使（受傷與被接住）】
+• 衝突畫面：遭多數學生集體霸凌（講課跟著複誦、停頓就跟著安靜），呈現教權受限下教師身為血肉之軀的孤立與窒息。
+• 轉折微光：下課後天使學生跑來說「老師，你的課很好玩」，加上平日跟著學生幼稚、被笑幼稚的真誠情誼——惡意很響亮，善意往往安靜而堅定。
+• 昇華視角：打破老師永遠堅強的神話，扶羊人也需要被接住。`,
+      2: `【案例二｜遊戲與編序（體制與突圍）】
+• 衝突畫面：資訊課節數有限，面臨「重趣味怕膚淺、重技術怕放棄」的兩難。
+• 具體實踐：線上遊戲記憶法律條文、實體遊戲玩流程圖、報告分享資安觀念、編序教學搭鷹架學程式語言。
+• 昇華視角：課綱是框架，教師專業在於轉譯；維持興趣不是討好，而是先點燃火種再帶入專業深水區。`,
+      3: `【案例三｜分組與 Scratch（扶弱與拔尖）】
+• 衝突畫面：同一間教室學生起點落差極大，齊頭式教學讓弱勢無力、高手無聊。
+• 具體實踐：課堂內用「分組合作學習」照顧弱勢生；課堂外帶程度好的學生參加年度 Scratch 競賽，獲優選與佳作。
+• 昇華視角：真正的教育公平＝給需要扶一把的孩子搭鷹架（合作學習），給準備好起飛的孩子搭舞台（競賽）。`
+    };
+
+    // ==================== 2. 考題實戰配對資料 ====================
+    const promptMatchData = [
+      {
+        id: '115',
+        label: '115年《被擁抱的那一刻》',
+        type: '情意抒懷／瞬間刻畫',
+        cases: ['案例一：回音與天使'],
+        hook: '開頭直接切入「教室裡的刺耳回音」：開口講課就遭刻意複誦、停頓就瞬間安靜，營造極度孤立的低氣壓。',
+        body: '中段寫下課鐘響後，天使學生走上講台輕聲說「老師，你的課很好玩」的那一秒——這不是肢體擁抱，卻是靈魂被接住的瞬間，再帶出平日一起「幼稚」的輕鬆笑聲。',
+        ending: '結尾昇華：在講台上的我們常以為自己只能給出擁抱，卻忘了有時是孩子安靜而堅定的善意，擁抱了差點枯竭的大人。'
+      },
+      {
+        id: '114',
+        label: '114年《群體與個人》',
+        type: '二元知性思辨',
+        cases: ['案例二：遊戲與編序', '案例一（輔助）'],
+        hook: '先界定「群體（課綱、評量、校園規範）」與「個人（教師專業自主與學生個別興趣）」並非對立，而是互相成就的張力。',
+        body: '以資訊科技教學為例：在有限節數與制式課綱（群體）中，透過線上遊戲記法條、流程圖實體遊戲、資安報告與編序教程式（個人轉譯），讓規範長出溫度與樂趣。',
+        ending: '結尾呼應體制思辨：個人不必被群體淹沒，也不必對抗體制；在合規的前提下展現專業創意，就能促成教室裡最真實的改變。'
+      },
+      {
+        id: '113',
+        label: '113年《虛構與真實》',
+        type: '二元知性思辨',
+        cases: ['案例二：遊戲與編序'],
+        hook: '破題指出「虛構（遊戲情境、想像力）」不是逃避，而是通往「真實（硬核知識與生活素養）」的橋樑。',
+        body: '結合資訊課實務：將枯燥真實的法律條文與抽象流程圖，轉化為線上遊戲與實體遊戲情境；用編序教學一步步引導，讓學生在趣味的「虛構任務」裡，扎實掌握「真實世界」的資安與程式能力。',
+        ending: '結尾點題：好的教學懂得善用虛構的翅膀，帶孩子平安降落在真實的知識土壤上。'
+      },
+      {
+        id: '112',
+        label: '112年《如何扮演稱職的扶羊人》',
+        type: '隱喻／情意兼論說',
+        cases: ['案例三：分組與 Scratch', '案例一：回音與天使'],
+        hook: '定義「扶羊人」：不是單向的權威領導，而是看見每隻羊不同的步伐。',
+        body: '第一層寫專業陪伴：用「分組合作學習」扶起弱勢生，用「Scratch 競賽」帶領有潛力的孩子拿到優選與佳作；第二層反轉：誠實寫出被霸凌低潮時，天使學生的一句「課很好玩」如何反過來扶了老師一把。',
+        ending: '結尾翻轉八股：稱職的扶羊人不是永不倒下的超人，而是懂得安頓自己、也願意接住彼此微光的同行者。'
+      },
+      {
+        id: '111',
+        label: '111年《如果我是偏鄉教師》',
+        type: '情境設想／現場實踐',
+        cases: ['案例二：遊戲與編序', '案例三：分組與 Scratch'],
+        hook: '點出偏鄉最缺的不只是硬體，更是「學習動機」與「看見世界的舞台」。',
+        body: '端出資訊課具體策略：① 用多元遊戲（線上法條、實體流程圖、編序程式）點燃興趣；② 用分組合作學習照顧起點落後的弱勢生；③ 透過 Scratch 競賽帶孩子跨越地域限制，收穫優選與佳作的自信。',
+        ending: '結尾昇華：教育公平不是齊頭式平等，而是為落後者搭鷹架、為起飛者搭舞台。'
+      },
+      {
+        id: 'pred',
+        label: '預測題《界線與溫度／專業與脆弱》',
+        type: '校園現況反思（高機率）',
+        cases: ['案例一：回音與天使', '案例三（輔助）'],
+        hook: '直面當下校園處境：當規範日趨嚴謹、親師與師生關係變得緊繃，教師常在「保持安全距離」與「投入熱情」間掙扎。',
+        body: '以集體模仿霸凌事件切入，不訴諸情緒責罵，而是展現穩定專業的界線；同時保留能與學生一起「幼稚」的真誠溫度，以及被天使學生一句話接住的感動。',
+        ending: '結尾定調：唯有守住安全與尊嚴的界線，教師才能不耗竭，讓教室保有長久而健康的溫度。'
+      }
+    ];
+
+    // ==================== 3. 分頁切換邏輯 ====================
+    function initTabs() {
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+
+          // 更新按鈕樣式
+          tabBtns.forEach(b => {
+            b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+            b.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-stone-100', 'dark:hover:bg-slate-800');
+          });
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-stone-100', 'dark:hover:bg-slate-800');
+
+          // 顯示對應面板
+          tabPanels.forEach(panel => {
+            if (panel.id === `tab-${target}`) {
+              panel.classList.remove('hidden');
+            } else {
+              panel.classList.add('hidden');
+            }
+          });
+        });
+      });
+    }
+
+    // ==================== 4. 考題配對模擬器渲染 ====================
+    function initMatcher() {
+      const btnContainer = document.getElementById('promptButtons');
+      if (!btnContainer) return;
+
+      promptMatchData.forEach((item, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = item.label;
+        btn.dataset.id = item.id;
+        btn.className = 'matcher-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all ' +
+          (index === 0
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-stone-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-stone-200 dark:border-slate-700 hover:border-indigo-400');
+
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.matcher-btn').forEach(b => {
+            b.className = 'matcher-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all bg-stone-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-stone-200 dark:border-slate-700 hover:border-indigo-400';
+          });
+          btn.className = 'matcher-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all bg-indigo-600 text-white border-indigo-600 shadow-sm';
+          renderMatchResult(item);
+        });
+
+        btnContainer.appendChild(btn);
+      });
+
+      // 預設顯示第一個
+      renderMatchResult(promptMatchData[0]);
+    }
+
+    function renderMatchResult(item) {
+      const container = document.getElementById('matcherResult');
+      if (!container) return;
+
+      const caseBadges = item.cases
+        .map(c => `<span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">${c}</span>`)
+    // ==================== 6. 閱讀模式切換（日間／護眼／夜間） ====================
+    function initTheme() {
+      const btn = document.getElementById('themeToggleBtn');
+      const sunIcon = document.getElementById('sunIcon');
+      const warmIcon = document.getElementById('warmIcon');
+      const moonIcon = document.getElementById('moonIcon');
+      const themeBtnText = document.getElementById('themeBtnText');
+      const htmlEl = document.documentElement;
+
+      const modes = [
+        { id: 'light', label: '日間', toast: '已切換至「日間淺色」模式' },
+        { id: 'warm', label: '護眼', toast: '已切換至「護眼暖色」模式' },
+        { id: 'dark', label: '夜間', toast: '已切換至「夜間深色」模式' }
+      ];
+      let currentModeIndex = 0;
+
+      function applyTheme(modeId) {
+        htmlEl.classList.remove('dark', 'theme-warm');
+        sunIcon.classList.add('hidden');
+        warmIcon.classList.add('hidden');
+        moonIcon.classList.add('hidden');
+
+        if (modeId === 'dark') {
+          htmlEl.classList.add('dark');
+          moonIcon.classList.remove('hidden');
+          if (themeBtnText) themeBtnText.textContent = '夜間';
+        } else if (modeId === 'warm') {
+          htmlEl.classList.add('theme-warm');
+          warmIcon.classList.remove('hidden');
+          if (themeBtnText) themeBtnText.textContent = '護眼';
+        } else {
+          sunIcon.classList.remove('hidden');
+          if (themeBtnText) themeBtnText.textContent = '日間';
+        }
+      }
+
+      // 依系統偏好或本地紀錄初始化
+      try {
+        const saved = localStorage.getItem('exam-notes-theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const initialMode = saved || (prefersDark ? 'dark' : 'light');
+        const foundIdx = modes.findIndex(m => m.id === initialMode);
+        currentModeIndex = foundIdx >= 0 ? foundIdx : 0;
+        applyTheme(modes[currentModeIndex].id);
+      } catch (err) {
+        applyTheme('light');
+      }
+
+      btn.addEventListener('click', () => {
+        currentModeIndex = (currentModeIndex + 1) % modes.length;
+        const nextMode = modes[currentModeIndex];
+        applyTheme(nextMode.id);
+        showToast(nextMode.toast);
+        try {
+          localStorage.setItem('exam-notes-theme', nextMode.id);
+        } catch (err) {
+          // 忽略 iFrame 儲存限制
+        }
+      });
+    }
+
+    // ==================== 6.5 字體大小調整 ====================
+    function initFontSize() {
+      const decBtn = document.getElementById('fontDecreaseBtn');
+      const incBtn = document.getElementById('fontIncreaseBtn');
+      const indicator = document.getElementById('fontSizeIndicator');
+      if (!decBtn || !incBtn) return;
+
+      const levels = [
+        { size: 14, label: '較小' },
+        { size: 16, label: '標準' },
+        { size: 18, label: '加大' },
+        { size: 20, label: '特大' }
+      ];
+      let currentIdx = 1; // 預設 16px
+
+      function applyFontSize(idx, notify = false) {
+        currentIdx = Math.max(0, Math.min(levels.length - 1, idx));
+        const level = levels[currentIdx];
+        document.documentElement.style.fontSize = `${level.size}px`;
+        if (indicator) indicator.textContent = level.label;
+
+        decBtn.disabled = currentIdx === 0;
+        incBtn.disabled = currentIdx === levels.length - 1;
+        decBtn.classList.toggle('opacity-40', currentIdx === 0);
+        incBtn.classList.toggle('opacity-40', currentIdx === levels.length - 1);
+
+        if (notify) {
+          showToast(`字體已調整為「${level.label}」`);
+        }
+        try {
+          localStorage.setItem('exam-notes-fontsize-idx', String(currentIdx));
+        } catch (err) {
+          // 忽略 iFrame 儲存限制
+        }
+      }
+
+      try {
+        const savedIdx = parseInt(localStorage.getItem('exam-notes-fontsize-idx'), 10);
+        if (!isNaN(savedIdx) && savedIdx >= 0 && savedIdx < levels.length) {
+          currentIdx = savedIdx;
+        }
+      } catch (err) {
+        // 使用預設值
+      }
+      applyFontSize(currentIdx, false);
+
+      decBtn.addEventListener('click', () => applyFontSize(currentIdx - 1, true));
+      incBtn.addEventListener('click', () => applyFontSize(currentIdx + 1, true));
+    }
+
+    // ==================== 7. 複製大綱與 Toast 提示 ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      if (!toast || !toastMsg) return;
+
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function copyCaseText(caseNum) {
+      const text = caseCopyData[caseNum];
+      if (!text) return;
+
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(`已複製「案例 ${caseNum}」大綱！`);
+      } catch (err) {
+        showToast('複製失敗，請手動選取文字');
+      }
+    }
+
+    // ==================== 初始化 ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      initFontSize();
+      initTabs();
+      initMatcher();
+      initRecallMode();
+    });
+  </script>
+</body>
+</html>
