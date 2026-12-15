@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>課程設計五大模組｜AI 虛擬講師教學影片工作室（三軌超深度解析版）</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- 引入 Google Fonts (Noto Sans TC) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.8);
+        }
+        /* 虛擬講者呼吸微動效 */
+        @keyframes presenterBreathe {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-3px) scale(1.01); }
+        }
+        .presenter-idle {
+            animation: presenterBreathe 3.5s ease-in-out infinite;
+        }
+        /* 簡報進場動畫 */
+        @keyframes slideFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-enter {
+            animation: slideFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* 聲波律動動畫 */
+        @keyframes soundWave {
+            0%, 100% { height: 4px; }
+            50% { height: 16px; }
+        }
+        .wave-bar {
+            animation: soundWave 0.6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+    <!-- 頂部導覽列 (手機與桌面自適應：最上方集中放置分層、講師與風格控制) -->
+    <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col gap-2 sticky top-0 z-30 shadow-lg">
+        <!-- 第一排：返回首頁 + 標題 + 語速與匯出 -->
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <!-- 最左上角返回 index.html 按鈕 -->
+                <a href="index.html" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 hover:text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm flex-shrink-0" title="返回首頁 (index.html)">
+                    <i class="fa-solid fa-arrow-left text-indigo-400"></i>
+                    <span>首頁</span>
+                </a>
+
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 hidden sm:flex items-center justify-center shadow-lg shadow-purple-500/20 flex-shrink-0">
+                    <i class="fa-solid fa-clapperboard text-white text-xs"></i>
+                </div>
+                <h1 class="font-bold text-xs sm:text-base tracking-wide text-white truncate">課程設計五大模組｜AI 教學影片</h1>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+                <!-- 語速調整（最低支援至 0.5x） -->
+                <select id="speech-rate" onchange="updateRate(this.value)" aria-label="語速調整" class="bg-slate-800 border border-slate-700 text-xs text-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-indigo-500">
+                    <option value="0.5">0.5x 最慢</option>
+                    <option value="0.6">0.6x 特慢</option>
+                    <option value="0.7">0.7x 極慢</option>
+                    <option value="0.8">0.8x 超慢</option>
+                    <option value="0.9">0.9x 慢速</option>
+                    <option value="1.0" selected>1.0x 標準</option>
+                    <option value="1.2">1.2x 複習</option>
+                    <option value="1.4">1.4x 衝刺</option>
+                </select>
+
+                <!-- 匯出 D-ID / Canva 腳本包按鈕 -->
+                <button onclick="exportVideoPackage()" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-export"></i>
+                    <span class="hidden sm:inline">匯出 D-ID 腳本包</span>
+                    <span class="sm:hidden">匯出</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 第二排：最上方核心控制帶（手機可橫向滑動或自動換行，絕不超出螢幕） -->
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 pt-1.5 border-t border-slate-800/90">
+            <!-- 三階層選擇器 -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+                <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1 flex-shrink-0">
+                    <i class="fa-solid fa-stairs text-indigo-400"></i> 分層：
+                </span>
+                <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700 gap-1 flex-shrink-0">
+                    <button onclick="setFilterMode('concept')" id="filter-concept" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow whitespace-nowrap">
+                        L1 基礎概念
+                    </button>
+                    <button onclick="setFilterMode('deep')" id="filter-deep" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white whitespace-nowrap">
+                        L2 深度解析
+                    </button>
+                    <button onclick="setFilterMode('master')" id="filter-master" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white whitespace-nowrap">
+                        L3 超深度申論
+                    </button>
+                </div>
+            </div>
+
+            <!-- 講師與風格控制群組 -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <!-- 虛擬講者選擇器 -->
+                <div class="flex items-center justify-between sm:justify-end gap-1.5">
+                    <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1 flex-shrink-0">
+                        <i class="fa-solid fa-chalkboard-user text-pink-400"></i> 講師：
+                    </span>
+                    <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700 gap-1 flex-1 sm:flex-initial">
+                        <button onclick="setPresenter('female')" id="btn-female" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition bg-indigo-600 text-white flex items-center gap-1.5 shadow whitespace-nowrap">
+                            <i class="fa-solid fa-user-tie"></i> 林教授（女）
+                        </button>
+                        <button onclick="setPresenter('male')" id="btn-male" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-user-graduate"></i> 陳博士（男）
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 講授風格選擇器 -->
+                <div class="flex items-center justify-between sm:justify-end gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+                    <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1 flex-shrink-0">
+                        <i class="fa-solid fa-masks-theater text-amber-400"></i> 風格：
+                    </span>
+                    <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700 gap-1 flex-1 sm:flex-initial">
+                        <button onclick="setTeachingStyle('faithful')" id="style-faithful" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition bg-sky-600 text-white shadow whitespace-nowrap flex items-center gap-1">
+                            <i class="fa-solid fa-book-open"></i> 忠實呈現
+                        </button>
+                        <button onclick="setTeachingStyle('humorous')" id="style-humorous" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1">
+                            <i class="fa-solid fa-face-laugh-wink"></i> 風趣風格
+                        </button>
+                        <button onclick="setTeachingStyle('scholar')" id="style-scholar" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1">
+                            <i class="fa-solid fa-building-columns"></i> 學者風格
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主工作區 (手機端自然流暢排列，桌面端三欄式佈局) -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-2.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+
+        <!-- 中央（手機版優先顯示在最上方）：教學影片畫布 + AI 虛擬講者 (6 欄) -->
+        <section class="order-1 lg:order-2 lg:col-span-6 flex flex-col gap-2.5 sm:gap-3">
+            <!-- 教學影片舞台 (手機端自適應高度，絕不裁切或遮擋卡片) -->
+            <div id="video-stage" class="relative w-full min-h-[380px] sm:min-h-[470px] rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl bg-slate-950 flex flex-col justify-between select-none">
+
+                <!-- 動態背景圖庫視覺層 -->
+                <div id="slide-bg-layer" class="absolute inset-0 transition-all duration-700 bg-cover bg-center opacity-30 scale-105"></div>
+                <div id="slide-gradient-overlay" class="absolute inset-0 bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-indigo-950/90"></div>
+
+                <!-- 簡報頂部標籤 -->
+                <div class="relative z-10 px-3.5 pt-3 sm:px-7 sm:pt-5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <span id="slide-badge" class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold tracking-wide bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                            模組 1｜基礎概念
+                        </span>
+                        <span id="slide-depth-badge" class="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                            核心架構
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5 sm:gap-2 text-xs text-slate-400 flex-shrink-0">
+                        <span id="bg-theme-indicator" class="hidden md:inline-block text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300">圖庫底圖 1/2</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="slide-counter-text" class="font-mono font-bold text-slate-200">1 / 5</span>
+                    </div>
+                </div>
+
+                <!-- 簡報核心內容區 (手機端全寬排版，避免被右下角頭像壓住文字) -->
+                <div class="relative z-10 flex-1 px-3.5 py-2.5 sm:px-7 sm:py-4 flex items-start sm:items-center">
+                    <div id="slide-content-container" class="w-full sm:w-[73%] pb-16 sm:pb-0 sm:pr-2 space-y-2.5">
+                        <!-- 動態注入簡報視覺卡片 -->
+                    </div>
+                </div>
+
+                <!-- D-ID 風格 AI 虛擬講師浮動視窗 (手機版精緻不擋字，桌面版完整大頭像) -->
+                <div class="absolute bottom-3 right-3 sm:bottom-6 sm:right-5 z-20 flex flex-col items-center pointer-events-none">
+                    <div id="avatar-ring" class="relative w-16 h-16 sm:w-32 sm:h-32 rounded-full p-0.5 sm:p-1 bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 shadow-2xl shadow-indigo-500/30 presenter-idle transition-all duration-500">
+                        <div class="w-full h-full rounded-full bg-slate-800 overflow-hidden relative flex items-end justify-center border border-slate-900 sm:border-2">
+                            <!-- 動態 SVG 虛擬講者 (支援嘴型開合與眨眼) -->
+                            <svg id="avatar-svg" viewBox="0 0 200 200" class="w-full h-full">
+                                <defs>
+                                    <radialGradient id="bgGlow" cx="50%" cy="40%" r="60%">
+                                        <stop offset="0%" stop-color="#312e81"/>
+                                        <stop offset="100%" stop-color="#0f172a"/>
+                                    </radialGradient>
+                                </defs>
+                                <rect width="200" height="200" fill="url(#bgGlow)"/>
+                                <!-- 後髮 (女性) -->
+                                <path id="hair-back" d="M55,85 C45,130 50,175 65,195 L135,195 C150,175 155,130 145,85 Z" fill="#1e1b4b"/>
+                                <!-- 肩膀與西裝外套 -->
+                                <path d="M35,200 C40,160 65,148 100,148 C135,148 160,160 165,200 Z" fill="#334155"/>
+                                <path d="M78,148 L100,185 L122,148 Z" fill="#f8fafc"/>
+                                <path id="tie-or-collar" d="M95,155 L105,155 L103,182 L100,186 L97,182 Z" fill="#ec4899"/>
+                                <!-- 脖子 -->
+                                <rect x="88" y="125" width="24" height="28" rx="10" fill="#fbd3b6"/>
+                                <!-- 臉型 -->
+                                <path d="M68,85 C68,52 132,52 132,85 C132,118 118,136 100,136 C82,136 68,118 68,85 Z" fill="#fde0c8"/>
+                                <!-- 眉毛 -->
+                                <path d="M78,78 Q86,74 93,78" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <path d="M107,78 Q114,74 122,78" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <!-- 眼睛 (含眨眼群組) -->
+                                <g id="avatar-eyes">
+                                    <circle cx="85" cy="88" r="4.5" fill="#1e293b"/>
+                                    <circle cx="86.5" cy="86.5" r="1.5" fill="#ffffff"/>
+                                    <circle cx="115" cy="88" r="4.5" fill="#1e293b"/>
+                                    <circle cx="116.5" cy="86.5" r="1.5" fill="#ffffff"/>
+                                </g>
+                                <!-- 眼鏡框 -->
+                                <rect x="74" y="80" width="22" height="16" rx="4" stroke="#94a3b8" stroke-width="2" fill="none"/>
+                                <rect x="104" y="80" width="22" height="16" rx="4" stroke="#94a3b8" stroke-width="2" fill="none"/>
+                                <line x1="96" y1="87" x2="104" y2="87" stroke="#94a3b8" stroke-width="2"/>
+                                <!-- 腮紅 -->
+                                <ellipse cx="77" cy="100" rx="5" ry="2.5" fill="#fca5a5" opacity="0.45"/>
+                                <ellipse cx="123" cy="100" rx="5" ry="2.5" fill="#fca5a5" opacity="0.45"/>
+                                <!-- 動態嘴巴 (由 JS 控制開合模擬 Lip-Sync) -->
+                                <ellipse id="avatar-mouth" cx="100" cy="115" rx="8" ry="2" fill="#be123c"/>
+                                <!-- 前髮瀏海 -->
+                                <path id="hair-front" d="M66,85 C65,45 135,45 134,85 C128,65 112,62 100,68 C88,62 72,65 66,85 Z" fill="#1e1b4b"/>
+                            </svg>
+                        </div>
+                        <!-- 說話聲波狀態徽章 -->
+                        <div id="speaking-indicator" class="hidden absolute -bottom-1.5 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-indigo-400/50 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-lg whitespace-nowrap">
+                            <span class="w-1 bg-indigo-400 rounded-full wave-bar" style="animation-delay: 0s"></span>
+                            <span class="w-1 bg-purple-400 rounded-full wave-bar" style="animation-delay: 0.15s"></span>
+                            <span class="w-1 bg-pink-400 rounded-full wave-bar" style="animation-delay: 0.3s"></span>
+                            <span class="text-[9px] sm:text-[10px] font-bold text-indigo-200 ml-0.5">講解中</span>
+                        </div>
+                    </div>
+                    <!-- 講師與風格名牌 -->
+                    <div id="presenter-style-label" class="mt-2 px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-sky-500/40 text-[10px] font-bold text-sky-300 shadow-md whitespace-nowrap transition-colors duration-300">
+                        林教授｜忠實呈現
+                    </div>
+                </div>
+
+                <!-- 進度條 -->
+                <div class="relative z-20 w-full h-1.5 bg-slate-800">
+                    <div id="video-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-300" style="width: 20%"></div>
+                </div>
+            </div>
+
+            <!-- 播放器控制列 (手機觸控放大按鈕) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial">
+                    <button onclick="prevSlide()" class="p-3 sm:p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 transition" title="上一幕">
+                        <i class="fa-solid fa-backward-step"></i>
+                    </button>
+
+                    <button onclick="togglePlayAll()" id="btn-play-toggle" class="flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-3 sm:py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
+                        <i id="play-icon" class="fa-solid fa-play"></i>
+                        <span id="play-text">播放完整教學影片</span>
+                    </button>
+
+                    <button onclick="nextSlide()" class="p-3 sm:p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 transition" title="下一幕">
+                        <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                </div>
+
+                <!-- 自動連播 + 簡報底圖切換 -->
+                <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-800/80">
+                    <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none py-1">
+                        <input type="checkbox" id="auto-advance" checked class="w-4 h-4 rounded accent-indigo-500">
+                        <span>自動連播</span>
+                    </label>
+
+                    <!-- 更換簡報底圖 -->
+                    <button onclick="cycleThemeBg()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs text-slate-300 transition flex items-center gap-1.5">
+                        <i class="fa-regular fa-image text-amber-400"></i>
+                        <span>更換底圖</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 手機語音狀態提示橫幅（若瀏覽器受限或無中文語音包時顯示） -->
+            <div id="audio-status-banner" class="hidden bg-amber-950/80 border border-amber-500/40 text-amber-200 text-xs rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                <span id="audio-status-text"><i class="fa-solid fa-volume-xmark mr-1.5 text-amber-400"></i>請確認手機未開啟靜音模式，或點擊右側重試發音。</span>
+                <button onclick="speakCurrentScript(false, 0, 0)" class="px-2.5 py-1 bg-amber-600 text-white rounded-lg font-bold flex-shrink-0">重新發聲</button>
+            </div>
+        </section>
+
+        <!-- 右側（手機版排第二）：AI 旁白逐字稿與考點速記 (3 欄) -->
+        <aside class="order-2 lg:order-3 lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col lg:max-h-[calc(100vh-125px)]">
+            <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-microphone-lines text-pink-400"></i> AI 虛擬講者逐字稿
+                </h2>
+                <button onclick="previewCurrentPage()" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-xs text-indigo-300 font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-volume-high"></i> 試聽本頁
+                </button>
+            </div>
+
+            <!-- 逐字稿字體大小調整列 -->
+            <div class="flex items-center justify-between gap-2 mb-2 bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5">
+                <span class="text-[11px] text-slate-400 flex items-center gap-1">
+                    <i class="fa-solid fa-text-height text-amber-400"></i> 逐字稿字體
+                </span>
+                <div class="flex items-center gap-1">
+                    <button onclick="setScriptFontSize('sm')" id="font-size-sm" class="px-2.5 py-1 rounded text-xs font-medium text-slate-300 hover:text-white transition">小</button>
+                    <button onclick="setScriptFontSize('md')" id="font-size-md" class="px-2.5 py-1 rounded text-xs font-medium bg-indigo-600 text-white transition">中</button>
+                    <button onclick="setScriptFontSize('lg')" id="font-size-lg" class="px-2.5 py-1 rounded text-xs font-medium text-slate-300 hover:text-white transition">大</button>
+                    <button onclick="setScriptFontSize('xl')" id="font-size-xl" class="px-2.5 py-1 rounded text-xs font-medium text-slate-300 hover:text-white transition">特大</button>
+                </div>
+            </div>
+
+            <textarea id="script-editor" oninput="updateCurrentScript(this.value)" rows="6" class="w-full lg:flex-1 bg-slate-950/90 border border-slate-700/80 rounded-xl p-3 text-sm text-amber-100/95 leading-relaxed focus:outline-none focus:border-indigo-500 resize-y lg:resize-none transition-all duration-200"></textarea>
+
+            <!-- 考點速記 / 秒殺口訣卡片 -->
+            <div class="mt-3 bg-indigo-950/50 border border-indigo-500/30 rounded-xl p-3">
+                <div id="mnemonic-title" class="text-xs font-bold text-indigo-300 flex items-center gap-1.5 mb-1">
+                    <i class="fa-solid fa-bolt"></i> 本章教檢秒殺口訣
+                </div>
+                <p id="mnemonic-box" class="text-xs text-slate-200 leading-relaxed">
+                    載入中...
+                </p>
+            </div>
+        </aside>
+
+        <!-- 左側（手機版排第三）：當前階層章節分鏡 (3 欄) -->
+        <aside class="order-3 lg:order-1 lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col lg:max-h-[calc(100vh-125px)]">
+            <div class="flex items-center justify-between mb-2.5 px-1 pb-2 border-b border-slate-800">
+                <h2 id="tier-heading" class="text-xs font-bold tracking-wider text-sky-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group"></i> 第一層：基礎概念 (<span id="scene-count">5</span> 幕)
+                </h2>
+                <span id="total-duration" class="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded">約 03:45</span>
+            </div>
+
+            <div id="scene-list" class="lg:flex-1 lg:overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 pr-0.5">
+                <!-- 由 JS 動態生成章節卡片 -->
+            </div>
+        </aside>
+    </main>
+
+    <!-- 匯出 D-ID / Canva 腳本包的提示視窗 -->
+    <div id="toast-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> 已產生 Canva ＋ D-ID 15 幕完整腳本包
+                </h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                您可直接複製以下結構化簡報大綱與虛擬講者口播稿，貼入 <strong>Canva 簡報</strong> 並開啟 <strong>D-ID AI Presenters</strong> 應用程式，即可一鍵渲染成可下載的 MP4 教學影片：
+            </p>
+            <textarea id="export-preview" readonly rows="10" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 font-mono leading-relaxed"></textarea>
+            <div class="flex justify-end gap-3">
+                <button onclick="copyExportText()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                    <i class="fa-regular fa-copy"></i> <span id="copy-btn-text">一鍵複製全部腳本</span>
+                </button>
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                    關閉
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 課程設計五大模組完整資料集（三軌：concept 基礎概念 + deep 深度解析 + master 超深度申論，共 15 幕）
+        // 內容完整改編自《課程設計重點整理｜精緻化與組織化互動筆記》
+        // =========================================================================
+        const allSlidesData = [
+            // ================= 模組 1 =================
+            {
+                id: 1,
+                type: "concept",
+                module: "模組 1",
+                badgeText: "核心架構",
+                title: "108 課綱核心理念、三面九項與四階段",
+                subtitle: "成就每一個孩子、自動好、四大目標與核心素養三維合一",
+                duration: "00:45",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1200&q=80", label: "課綱藍圖" },
+                    { url: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80", label: "教育典籍" }
+                ],
+                cards: [
+                    { tag: "願景與理念", title: "一願景 × 三理念（自動好）× 四總體目標", desc: "願景：成就每一個孩子——適性揚才、終身學習。三理念：自發、互動、共好。四目標：①啟發生命潛能、②陶冶生活知能、③促進生涯發展、④涵育公民責任。" },
+                    { tag: "核心素養", title: "知識、能力、態度三維合一：三面九項", desc: "【自主行動】身心素養與自我精進、系統思考與問題解決、規劃執行與創新應用；【溝通互動】符號運用、科技資訊媒體、藝術美感；【社會參與】人際團隊、道德公民、多元文化與國際理解。" },
+                    { tag: "課程發展四階段", title: "目標 → 選擇 → 組織 → 評鑑", desc: "目標聚焦核心素養與真實實踐；選擇結合真實情境與 19 項重大議題融入；組織推動跨領域統整與校本課程；評鑑強調多元評量與促進教與學。" }
+                ],
+                boxTitle: "本章教檢秒殺口訣",
+                mnemonic: "三理念記「自動好（自發、互動、共好）」；核心素養「知識、能力、態度」三維合一；四目標記「生命、生活、生涯、公民」。",
+                script: "歡迎來到課程設計模組一的基礎概念：108 課綱總體架構。首先掌握官方關鍵字：一個核心願景是「成就每一個孩子——適性揚才、終身學習」；三大基本理念是「自發、互動、共好」，口訣為「自動好」；四大總體目標依序是啟發生命潛能、陶冶生活知能、促進生涯發展與涵育公民責任。核心素養是指適應現在生活與面對未來挑戰所需的知識、能力與態度三維合一，分為三面九項：自主行動含身心素養、系統思考、規劃創新；溝通互動含符號溝通、科技媒體、藝術美感；社會參與含人際團隊、道德公民、多元國際。最後，課程發展四階段為：目標聚焦素養實踐、選擇融入真實情境與 19 項重大議題、組織推動跨領域與校本課程、評鑑強調多元評量以促進教與學。"
+            },
+            {
+                id: 2,
+                type: "deep",
+                module: "模組 1",
+                badgeText: "深度解析",
+                title: "課程類型、節數規範（國中小 vs. 高中）與陷阱",
+                subtitle: "部定／校訂課程對照、彈性學習四大類與 1/5 跨領域上限",
+                duration: "00:50",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80", label: "課程架構" },
+                    { url: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80", label: "校園規劃" }
+                ],
+                cards: [
+                    { tag: "部定課程", title: "國家統一規劃，奠定基本學力", desc: "國中小階段稱為「領域學習課程」；高級中等學校階段稱為「部定必修」，兩者皆由國家統一規劃以確保基本學力。" },
+                    { tag: "校訂課程", title: "國中小彈性學習（4大類）vs. 高中多元彈性", desc: "國中小為「彈性學習課程」，含①統整性主題／專題／議題探究、②社團活動與技藝、③特殊需求領域、④其他類（本土語文、服務學習、學習扶助）；高中含校訂必修、多元選修、加深加廣選修、彈性學習時間（自主學習、選手培訓、充實補強、學校特色）。" },
+                    { tag: "團體與上限陷阱", title: "跨領域 1/5 上限 × 「彈性學習課程」正名陷阱", desc: "團體活動在國中小融入彈性學習，高中含班會、社團、自治會、服務學習與週會講座。國中小跨領域統整課程最多佔領域學習總節數五分之一（1/5）；且 108 課綱已將九年一貫的「彈性學習節數」正名為「彈性學習課程」。" }
+                ],
+                boxTitle: "深度辨析與考場陷阱",
+                mnemonic: "考題最大陷阱：九年一貫叫「彈性學習節數」，108 課綱在國中小已正名為正式的「彈性學習課程」！跨領域統整課程上限牢記「五分之一（1/5）」。",
+                script: "深入解析國中小與高中的課程類型與節數規範。部定課程由國家統一規劃以奠定基本學力，在國中小叫領域學習課程，在高中叫部定必修。校訂課程則是各校特色核心：國中小稱為「彈性學習課程」，包含四大類：第一統整性主題、專題或議題探究課程；第二社團活動與技藝課程；第三特殊需求領域課程；第四其他類，包含本土語文、服務學習與學習扶助。高中校訂課程則包含校訂必修、多元選修、加深加廣選修與彈性學習時間，涵蓋自主學習、選手培訓、充實增廣或補強教學與學校特色活動。務必注意兩大必考數字與陷阱：國中小跨領域統整課程最多佔領域學習課程總節數的五分之一；而且 108 課綱已將過去九年一貫的「彈性學習節數」，正式正名為「彈性學習課程」。"
+            },
+            {
+                id: 3,
+                type: "master",
+                module: "模組 1",
+                badgeText: "超深度與行政規範",
+                title: "課發會職權門檻 × 高中學習歷程檔案全解",
+                subtitle: "2/3 出席 1/2 通過、四大職權與學習歷程上傳／勾傳上限",
+                duration: "00:55",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=1200&q=80", label: "行政會議" },
+                    { url: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80", label: "歷程檔案" }
+                ],
+                cards: [
+                    { tag: "課發會組成與門檻", title: "成員結構 × 2/3 出席、1/2 通過決議門檻", desc: "成員含學校行政、年級與領域教師、教師組織及家長代表；高中強制納入「專家學者」，涉及畢業條件等會議應有選舉產生之「學生代表」。總體課程計畫須 2/3 以上出席、出席委員 1/2 以上通過始得陳報。" },
+                    { tag: "課發會四大職權", title: "審議、發展校本、評鑑、審查自編教材", desc: "①審議學校課程計畫、②發展學校本位課程、③進行課程評鑑、④審查「全年級或全校且全學期」使用之自編教材。" },
+                    { tag: "學習歷程檔案", title: "課程學習成果（6/6）× 多元表現（30/10）× 自述", desc: "基本與修課紀錄由系統匯入；「課程學習成果」為核心，須課堂產出＋教師認證＋百字簡述（每學期上傳≤6件、每學年勾傳≤6件）；「多元表現」無須教師認證（每學年上傳≤30件、勾傳≤10件）；升學再撰「學習歷程自述」。" }
+                ],
+                boxTitle: "超深度考點提示",
+                mnemonic: "課發會門檻記「三二出席、二一通過」，自編教材限「全年級／全校且全學期」；歷程檔案記「成果要認證（期6年6），多元免認證（傳30勾10）」。",
+                script: "進入模組一超深度行政與法規規範。首先是學校課程發展委員會，成員含行政、年級與各領域教師、教師組織與家長代表；高中階段強制納入專家學者，依《高級中等教育法》，涉及影響學生畢業條件的會議時，應有經選舉產生的學生代表出席。決議門檻是 2/3 以上委員出席、出席委員 1/2 以上通過。四大職權分別是：審議課程計畫、發展學校本位課程、進行課程評鑑，以及審查全年級或全校且全學期使用的自編教材。其次是高中學習歷程檔案：基本資料與修課紀錄由校務系統自動匯入；最核心的「課程學習成果」必須為課堂產出、經任課教師認證並附百字簡述，每學期至多上傳 6 件、每學年至多勾傳 6 件；「多元表現」屬課外探索無須教師認證，每學年上傳上限 30 件、勾傳上限 10 件；最後升學時再撰寫包含學習反思、就讀動機與未來計畫的「學習歷程自述」。"
+            },
+
+            // ================= 模組 2 =================
+            {
+                id: 4,
+                type: "concept",
+                module: "模組 2",
+                badgeText: "核心架構",
+                title: "課程五定義 × Goodlad 與 Glatthorn 層次模型",
+                subtitle: "從理想建議到學生實際內化的經驗與習得課程",
+                duration: "00:45",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80", label: "理論層次" },
+                    { url: "https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=1200&q=80", label: "課程演進" }
+                ],
+                cards: [
+                    { tag: "課程五定義", title: "科目、目標、計畫、經驗、研究假設", desc: "課程即科目（傳統知識）、目標（預期結果）、計畫（教學藍圖）、經驗（學生實際感受）、研究假設（Stenhouse 歷程觀，教師在現場驗證）。" },
+                    { tag: "Goodlad 五層次", title: "理想 → 正式 → 知覺 → 運作 → 經驗", desc: "理想（專家草案）→ 正式（官方108課綱與教科書）→ 知覺（教師主觀心智解讀）→ 運作（教室客觀實際施教）→ 經驗（學生實際內化）。" },
+                    { tag: "Glatthorn 六分類", title: "建議 → 書面 → 支持 → 施教 → 施測 → 習得", desc: "對應 Goodlad 外，額外獨立出「支持課程（時間分配、師資、硬體設備與經費）」與「施測課程（段考考卷、實作評量規準所檢核內容）」。" }
+                ],
+                boxTitle: "本章教檢秒殺口訣",
+                mnemonic: "Goodlad 記「理、正、知、運、經」；Glatthorn 多出硬體經費的「支持課程」與考試檢核的「施測課程」，卻少了教師主觀的「知覺課程」！",
+                script: "來到模組二基礎概念：課程定義與層次模型。課程共有五大定義：傳統知識的「科目」、預期結果的「目標」、教學藍圖的「計畫」、學生實際感受的「經驗」，以及 Stenhouse 歷程觀點中供教師現場驗證的「研究假設」。接著對照兩大必考層次模型：Goodlad 五層次依序為學者提出的「理想課程」、教育部頒布課綱的「正式課程」、教師個人主觀解讀的「知覺課程」、教室實際教學的「運作課程」，以及學生真正內化帶得走的「經驗課程」。Glatthorn 六分類則對應為建議、書面、施教與習得課程，特別的是它多出了重視師資設備與經費的「支持課程」，以及段考與規準檢核的「施測課程」，但不包含教師主觀的知覺層次。"
+            },
+            {
+                id: 5,
+                type: "deep",
+                module: "模組 2",
+                badgeText: "深度解析",
+                title: "三大隱微課程辨析 × 課程設計理論取向",
+                subtitle: "潛在／懸缺／空白課程分辨 × 學科、學生、社會與擇宜藝術",
+                duration: "00:50",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=1200&q=80", label: "隱微課程" },
+                    { url: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80", label: "理論光譜" }
+                ],
+                cards: [
+                    { tag: "三大隱微課程", title: "潛在（Hidden）× 懸缺（Null）× 空白課程", desc: "【潛在】無形中透過校園文化、班規、師生互動習得的價值態度；【懸缺／空無（Eisner）】應教卻刻意不教或遭意識形態排除的內容（如被節略的歷史）；【空白】課表刻意留白供自主探索沉澱的時間。" },
+                    { tag: "學科與學生取向", title: "文化遺產傳承 vs. 個人經驗與自我實現", desc: "【學科取向】重視文化遺產傳承與精煉（代表：永恆主義、精粹主義）；【學生取向】重視個人經驗與內在自我實現（代表：進步、經驗／實驗、存在、人本主義）。" },
+                    { tag: "社會與多元折衷", title: "社會適應／重建 × Schwab「擇宜藝術」", desc: "【社會取向】分社會適應（配合現有需求）與社會重建（以時事衝突培養批判意識與民主改革）；另有認知、科技、人文、教師即研究者，以及實務現場折衷融合各理論的 Schwab「擇宜藝術」。" }
+                ],
+                boxTitle: "深度辨析與考場陷阱",
+                mnemonic: "最愛混淆三兄弟：「無意教卻學到是潛在；應該教卻故意略過是艾斯納懸缺（空無）；課表刻意留空給學生自主學習是空白課程！」",
+                script: "深入辨析三大最常混淆的課程概念。第一「潛在課程」，是非預期、無形中透過校園文化、班規與師生互動習得的價值態度；第二艾斯納提出的「懸缺課程」又稱空無課程，是指學校應該教卻刻意不教，因意識形態、價值判斷或時數而被忽略排除的內容，例如被教科書節略的歷史事實；第三「空白課程」，則是課表中刻意留白、無固定進度，供學生自由探索或沉澱的自主學習時間。在設計理論取向上：學科取向強調文化遺產精煉，代表為永恆與精粹主義；學生取向重視自我實現，代表為進步、經驗、存在與人本主義；社會取向分為配合現狀的社會適應，以及透過新聞衝突培養批判與改革的社會重建；實務現場折衷融合各理論的智慧，則稱為 Schwab 的「擇宜藝術」。"
+            },
+            {
+                id: 6,
+                type: "master",
+                module: "模組 2",
+                badgeText: "超深度與申論實戰",
+                title: "Banks 多元文化課程四模式與申論整合",
+                subtitle: "由淺入深四層次辨析：貢獻 → 附加 → 轉化 → 社會行動",
+                duration: "00:45",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1516534775068-ba3e7458af70?auto=format&fit=crop&w=1200&q=80", label: "多元文化" },
+                    { url: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1200&q=80", label: "社會行動" }
+                ],
+                cards: [
+                    { tag: "淺層不改結構", title: "1. 貢獻模式（英雄節日）× 2. 附加模式（外掛單元）", desc: "【貢獻模式】不改原課程結構，僅在特定節慶介紹英雄或文化習俗（如婦女節講女科學家）；【附加模式】不改核心架構，在既有課程外掛單元或書籍（如歷史課加入新住民章節）。" },
+                    { tag: "深層結構變革", title: "3. 轉化模式（重構視角）× 4. 社會行動模式（實踐）", desc: "【轉化模式】打破原有架構，從不同族群多元觀點重構核心概念（如多元史觀重新詮釋台灣史）；【社會行動模式】最高層次，培養批判決策力並採取實際行動（如寫信要求媒體修正歧視用語）。" },
+                    { tag: "申論高分串聯", title: "連結「懸缺課程」＋「社會重建」＋「Banks 四模式」", desc: "面對多元文化或校本課程申論題，可先以 Eisner 懸缺課程診斷主流盲點，再規劃從貢獻、附加進階至「轉化與社會行動」，呼應社會重建取向的民主改革精神。" }
+                ],
+                boxTitle: "超深度考點提示",
+                mnemonic: "Banks 四模式進階口訣：「貢獻過節講英雄，附加外掛多一章；轉化重構換史觀，社會行動寫信改世界。」前兩者不改原結構，後兩者徹底翻轉結構！",
+                script: "來到模組二超深度申論核心：Banks 多元文化課程四模式，務必熟記由淺入深的四個層次與實例。第一層「貢獻模式」，採英雄與節日取向，完全不改原本課程結構，例如婦女節講女性科學家故事。第二層「附加模式」，同樣不改原有結構，只是外掛一個單元或一本書，例如在歷史課額外加入新住民章節。第三層「轉化模式」，進入真正的結構性變革，從不同族群觀點重構核心概念，例如以多元史觀重新詮釋台灣史。第四層最高層次是「社會行動模式」，引導學生批判決策並採取真實行動，例如寫信要求媒體修正歧視用語。申論題作答時，建議串聯艾斯納的懸缺課程與社會重建取向，點出課程唯有從貢獻附加邁向轉化與社會行動，才能真正落實多元文化正義。"
+            },
+
+            // ================= 模組 3 =================
+            {
+                id: 7,
+                type: "concept",
+                module: "模組 3",
+                badgeText: "核心架構",
+                title: "經典四大課程發展模式核心光譜總覽",
+                subtitle: "目標（Tyler）、歷程（Stenhouse）、情境（Skilbeck）與寫實（Walker）",
+                duration: "00:50",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=1200&q=80", label: "經典光譜" },
+                    { url: "https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1200&q=80", label: "模式對照" }
+                ],
+                cards: [
+                    { tag: "目標 vs. 歷程", title: "線性封閉（Tyler）vs. 開放探究（Stenhouse）", desc: "【目標模式】Tyler、Bobbitt、Taba，技術科學取向與行為主義，線性四步：確定目標→選擇經驗→組織經驗→評鑑結果；【歷程模式】Stenhouse、Bruner，非技術取向、認知與後現代，不預定行為目標，重程序原則與爭議議題探究。" },
+                    { tag: "情境模式（校本核心）", title: "Skilbeck、Lawton 五步驟：情標案釋控", desc: "重視環境評估、系統思考與多元文化觀，為校本課程核心五步驟：①情境分析（SWOT）→②擬定目標→③方案設計→④解釋與實施→⑤評估與評鑑。" },
+                    { tag: "寫實／自然模式", title: "Walker（華克）實然面非線性三階段", desc: "價值取向，關注實然面「實際做了什麼」而非應然面，透過協商互動與政治角力進行三階段：1.立場（Platform）→ 2.慎思（Deliberation）→ 3.設計（Design）。" }
+                ],
+                boxTitle: "本章教檢秒殺口訣",
+                mnemonic: "「泰勒目標四步走，史登歷程重探究；史基貝克情境五步『情標案釋控』，華克寫實『立場、慎思、設計』看政治協商！」",
+                script: "模組三探討課程發展模式光譜。經典四大模式是教檢年年必考的重鎮。第一「目標模式」，代表為 Tyler、Bobbitt 與 Taba，屬技術科學取向與行為主義，強調工具理性與效率，步驟是線性封閉的確定目標、選擇經驗、組織經驗、評鑑結果。第二「歷程模式」，代表為 Stenhouse 與 Bruner，屬非技術取向與認知後現代，不預定行為目標，強調教學藝術、程序原則與探究爭議性社會議題。第三「情境模式」，代表為 Skilbeck 與 Lawton，是校本課程的核心，強調系統思考與 SWOT 情境分析，五步驟口訣為「情、標、案、釋、控」，即情境分析、擬定目標、方案設計、解釋與實施、評估與評鑑。第四「寫實或自然模式」，代表為 Walker，關注實然面實際做了什麼，由利益團體協商折衝，分三階段：立場、慎思與設計。"
+            },
+            {
+                id: 8,
+                type: "deep",
+                module: "模組 3",
+                badgeText: "深度解析",
+                title: "Tyler 目標篩選機制 × 四模式師生角色與優弊",
+                subtitle: "三大來源與雙重濾網、師生定位轉變與實務困境辨析",
+                duration: "00:45",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1200&q=80", label: "目標篩選" },
+                    { url: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1200&q=80", label: "角色光譜" }
+                ],
+                cards: [
+                    { tag: "Tyler 篩選機制", title: "三大來源 → 雙重濾網 → 具體教學目標", desc: "三大來源：①學習者需求與興趣、②當代社會生活需求、③學科專家建議；接著經過兩道「雙重濾網」：①教育哲學、②學習心理學過濾，形成具體可行的目標。" },
+                    { tag: "師生角色對照", title: "從執行工人到主動建構與課程集體", desc: "目標：師為執行工人、生為待加工產品；歷程：師為引導者與教學研究者、生為主動探究建構者；情境：師為課程設計者與行動研究者、生為學習經營者；寫實：師、家長、專家構成「課程集體」折衝妥協。" },
+                    { tag: "優點與弊端", title: "效率管理 vs. 教師素質、權力衝突與標準化", desc: "目標：優在邏輯科學易管理，弊在忽視內在情意價值；歷程：優在尊重主體教學相長，弊在高度仰賴教師素質；情境：優在因地制宜具系統觀，弊在易生權力衝突；寫實：優在貼近真實決策，弊在缺乏標準化流程。" }
+                ],
+                boxTitle: "深度辨析與考場陷阱",
+                mnemonic: "Tyler 濾網口訣：「三來源（生、社、學）過二濾網（哲學、心理學）！」看到「課程集體、政治角力、實然面」毫不猶豫選 Walker 寫實模式。",
+                script: "深入解析經典模式的細節考點！首先是必考的 Tyler 目標篩選機制：課程目標源自「學習者需求與興趣、當代社會生活需求、學科專家建議」三大來源，再經過「教育哲學」與「學習心理學」這兩道雙重濾網過濾，才形成具體目標。其次比較師生角色與優缺點：目標模式把老師當執行工人、學生當待加工產品，優點是邏輯科學易管理，但易忽視內在情意價值；歷程模式把老師當教學研究者、學生當主動探究者，能教學相長卻高度仰賴教師素質；情境模式讓老師成為行動研究者、學生為學習經營者，能因地制宜卻容易產生校內權力衝突；寫實模式則由師生家長專家組成「課程集體」協商妥協，最貼近真實決策現場，但缺乏標準化流程。"
+            },
+            {
+                id: 9,
+                type: "master",
+                module: "模組 3",
+                badgeText: "超深度與現代設計",
+                title: "現代素養導向三大設計：UbD、概念為本、設計思考",
+                subtitle: "逆向設計必考順序、Erickson 三層攀升與 Design Thinking 五步",
+                duration: "00:50",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80", label: "素養設計" },
+                    { url: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80", label: "逆向思維" }
+                ],
+                cards: [
+                    { tag: "逆向課程設計 UbD", title: "Wiggins & McTighe「以終為始」＋ 大概念", desc: "以具抽象性且可跨情境遷移的「大概念（Big Ideas）」為核心。順序必考：①確定預期學習結果（目標）→②決定可接受的評量證據（評量設計）→③規劃教學活動與學習經驗。" },
+                    { tag: "概念為本課程設計", title: "Erickson 埃里克森：超越事實、邁向理解", desc: "以零碎具體的「事實性知識（Facts）」為載體，引導學生向上攀升至抽象的「概念（Concepts）」與跨時空適用的「通則（Generalizations）」。" },
+                    { tag: "設計思考五步驟", title: "Design Thinking 以學生為中心迭代修正", desc: "①同理（Empathize）感知需求→②定義（Define）核心問題→③發想（Ideate）多元策略→④原型（Prototype）教案與學習單草案→⑤測試（Test）試教與迭代修正。" }
+                ],
+                boxTitle: "超深度考點提示",
+                mnemonic: "UbD 最大亮點：「評量證據排第二，早於教學活動設計！」Erickson 攀升階梯：「事實（Facts）→ 概念（Concepts）→ 通則（Generalizations）」。",
+                script: "模組三超深度聚焦當代最火熱的三大素養導向設計模式。第一，Wiggins 與 McTighe 的「逆向課程設計 UbD」，強調以終為始，以可跨情境遷移的「大概念」為核心，三步驟順序必考：第一確定預期學習結果，第二決定可接受的評量證據，第三才規劃教學活動與學習經驗——千萬記住評量是在教學活動之前！第二，Erickson 埃里克森的「概念為本課程設計」，主張超越事實、邁向理解，把具體零碎的事實性知識當作載體，帶領學生向上攀升到抽象概念與跨時空適用的通則。第三，「設計思考課程發展模式」，以學生為中心分為五步驟：同理感知需求、定義核心問題、發想多元策略、製作教案學習單原型，最後透過試教測試與迭代修正。"
+            },
+
+            // ================= 模組 4 =================
+            {
+                id: 10,
+                type: "concept",
+                module: "模組 4",
+                badgeText: "核心架構",
+                title: "目標敘寫公式、三大領域層次與教學研究分析",
+                subtitle: "12年國教雙向公式、ABCD／表意目標與認知／技能／情意高頻題",
+                duration: "00:50",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80", label: "目標敘寫" },
+                    { url: "https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1200&q=80", label: "教案分析" }
+                ],
+                cards: [
+                    { tag: "目標敘寫三公式", title: "12年國教公式 × 行為目標 ABCD × 表意目標", desc: "12年國教採「學習表現（動詞）＋學習內容（名詞）」；具體行為目標採 ABCD 法（Audience 對象、Behavior 行為、Condition 條件、Degree 標準）；Eisner「表意目標」不設標準答案，僅描述參與的教育性經驗情境。" },
+                    { tag: "三大領域高頻例", title: "認知（Bloom）× 技能（Simpson）× 情意（Krathwohl）", desc: "認知修正版：記憶→理解（流程圖轉文字）→應用（寫成 Scratch 條件積木）→分析→評鑑→創造；技能：知覺→準備→練習→機械→複雜→適應（網球戶外依情境調手法）→創造；情意：接受→反應→價值判斷（思辨讓座）→組織→性格形成。" },
+                    { tag: "教學研究分析", title: "教案兩大內涵：教材內容分析 × 學生特質分析", desc: "①教材內容分析（適切性與可行性、順序性、繼續性與挑戰性、統整性）；②學生特質分析（起點行為與先備知識、身心認知發展、學習風格、學習動機與態度）。" }
+                ],
+                boxTitle: "本章教檢秒殺口訣",
+                mnemonic: "高頻實例配對：「流程圖轉文字＝理解，寫成程式＝應用；戶外打網球調手法＝技能適應；思辨是否讓座＝情意價值判斷！」",
+                script: "模組四進入目標敘寫、課程組織統整與實施變革。首先看目標敘寫：十二年國教學習目標採「學習表現動詞加上學習內容名詞」；具體行為目標採 ABCD 法，涵蓋對象、行為、條件與標準；艾斯納的表意目標則不設標準答案，只描述學生將參與的教育性經驗情境。接著熟記三大領域高頻考題對照：Bloom 認知修正版由低到高是記憶、理解、應用、分析、評鑑、創造，將系統流程圖轉譯成文字屬於「理解」，寫成 Scratch 條件積木程式屬於「應用」。Simpson 技能領域中，網球戶外對打能依情境調整抽球手法屬於「適應」。Krathwohl 情意領域中，思辨年輕人坐付費座位是否該讓座給長者屬於「價值判斷」。此外，教案「教學研究分析」包含教材內容分析與學生特質分析兩大內涵。"
+            },
+            {
+                id: 11,
+                type: "deep",
+                module: "模組 4",
+                badgeText: "深度解析",
+                title: "課程組織五大原則、排列邏輯與統整型態光譜",
+                subtitle: "螺旋式課程、心理／論理組織與多學科／科際／超學科／廣域融合",
+                duration: "00:55",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=80", label: "課程統整" },
+                    { url: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80", label: "組織原則" }
+                ],
+                cards: [
+                    { tag: "五大組織原則", title: "繼續、順序（螺旋式）、統整、銜接、均衡", desc: "①繼續性（垂直重複、溫故）、②順序性（垂直加深加廣、溫故知新；Bruner 螺旋式課程＝繼續＋順序）、③統整性（水平跨領域）、④銜接性（兼顧垂直先後與水平關聯）、⑤均衡性（比例得宜）。另分心理 vs. 論理組織、探究關聯 vs. 利用關聯順序。" },
+                    { tag: "統整三光譜", title: "多學科（拼圖）→ 科際整合（交集）→ 超學科（無標籤）", desc: "【多學科】界線分明，同主題各教各的（如唐朝：國文唐詩、歷史唐史）；【科際整合】打破藩籬，概念透鏡＋導引問題協作（社區文史：歷史訪耆老＋地理商科分析）；【超學科】完全消解標籤，解決真實問題（2萬元家族輕旅行、SDGs、PBL）。" },
+                    { tag: "廣域 vs. 融合", title: "合併相近大領域 vs. 徹底打碎成新科目", desc: "【廣域課程】相近科目合成大領域（如史地公＝社會領域、108課綱自然與社會領域）；【融合課程】徹底打碎原科目界線成全新科目（如音樂＋體育＝唱遊、生物＋化學＝生化）。" }
+                ],
+                boxTitle: "深度辨析與考場陷阱",
+                mnemonic: "統整口訣：「多學科拼圖各教各的，科際整合跨界交集，超學科忘掉學科解真實任務！」廣域是合大領域（社會），融合是打碎變新科（唱遊、生化）。",
+                script: "深入解析課程組織與統整光譜。五大組織原則中：繼續性是垂直縱向重複出現即溫故；順序性或程序性是垂直由簡入繁加深加廣即溫故知新，布魯納的「螺旋式課程」就是繼續性加順序性；統整性是水平跨領域關聯；銜接性兼顧垂直與水平；均衡性講求科目比例得宜。排列邏輯分依學生興趣的心理組織與依學科邏輯的論理組織，以及專家發現知識的探究關聯順序與生活實作的利用關聯順序。統整型態由淺入深：多學科界線分明如拼圖，同一時期教唐詩與唐史卻各教各的；科際整合打破藩籬，以概念透鏡分工協作社區文史；超學科完全消解學科標籤，專注解決如兩萬元打造家族輕旅行等真實世界任務。最後區分廣域課程是相近科目合成大領域如社會領域，融合課程則是徹底打碎成新科目如唱遊與生化。"
+            },
+            {
+                id: 12,
+                type: "master",
+                module: "模組 4",
+                badgeText: "超深度與批判觀點",
+                title: "課程實施取向、變革解方與後現代批判教育學",
+                subtitle: "忠實／調適／締造、CBAM 與抗拒三支箭、Doll 4R、Freire 與 Apple",
+                duration: "01:00",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80", label: "變革實施" },
+                    { url: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80", label: "批判反思" }
+                ],
+                cards: [
+                    { tag: "實施三大取向", title: "忠實（R-D-D-A）× 相互調適（蘭德）× 課程締造（行動研究）", desc: "【忠實】國家政策本位、按表操課（研究-發展-推廣-採用）；【相互調適】教師教學本位、考量班級情境雙向微調（蘭德：啟用→實施→納入）；【課程締造】行動研究本位、師生透過計畫-行動-觀察-反思共同創生。" },
+                    { tag: "變革與抗拒三支箭", title: "CBAM 三關注七層次 × 變革五層次 × 萬用三支箭", desc: "CBAM 重教師心理感受（自我→任務→影響；七層次未使用到更新）；變革五層次：取代→變更→擾亂→更改結構→價值取向改變。抗拒解方三支箭：①PLC 與種子教師、②由下而上民主參與、③充足行政與教學資源。" },
+                    { tag: "後現代與批判教育", title: "Lyotard、Doll 4R × Freire 提問式與 Apple 霸權", desc: "後現代：李歐塔不信任權威「宏大敘事」；多爾（Doll）提課程 4R：豐富性（Richness）、循環性（Recursion）、關聯性（Relations）、嚴密性（Rigor）。批判：弗雷勒批銀行／囤積式教育，倡對話「提問式教育」；艾波指教科書為文化霸權角力場。" }
+                ],
+                boxTitle: "超深度考點提示",
+                mnemonic: "多爾 4R 口訣：「豐（Richness）、循（Recursion）、關（Relations）、嚴（Rigor）」；化解教師抗拒變革申論必寫三支箭：「社群種子、由下而上、資源支持」!",
+                script: "進入模組四超深度實施變革與當代思潮！課程實施三大取向精準對應校本類型：忠實取向是按表操課的國家政策本位，對應研究、發展、推廣、採用的 R-D-D-A 模式；相互調適取向是依班級在地微調的教師教學本位，對應蘭德變革模式的啟用、實施、納入；課程締造取向則是行動研究本位，師生透過計畫、行動、觀察、反思共同創生。變革方面，CBAM 關注本位採用模式重視教師心理，含自我、任務、影響三關注與七層次；課程變革五層次由淺入深是取代、變更、擾亂、更改結構、價值取向改變。遇到教師抗拒革新的申論題，立刻祭出萬用三支箭：建構教師專業學習社群與種子教師、建立由下而上民主參與、挹注充足行政教學資源。最後牢記當代大師：後現代李歐塔反宏大敘事、多爾提 4R 規準（豐富、循環、關聯、嚴密）；批判教育學弗雷勒反對銀行囤積式教育、倡導提問式教育，艾波則揭露教科書並非中立，而是文化霸權與意識形態的角力場。"
+            },
+
+            // ================= 模組 5 =================
+            {
+                id: 13,
+                type: "concept",
+                module: "模組 5",
+                badgeText: "核心架構",
+                title: "課程方案評鑑模式與絕對地雷警示",
+                subtitle: "CIPP（輸入陷阱！）、游離目標、外貌、差距評鑑與 CSEE 後設評鑑",
+                duration: "00:55",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&w=1200&q=80", label: "課程評鑑" },
+                    { url: "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80", label: "評鑑架構" }
+                ],
+                cards: [
+                    { tag: "絕對地雷警示", title: "CIPP 評「課程方案」，評學生探究用「實作＋Rubrics」", desc: "CIPP 等課程評鑑模式的對象是「學校課程計畫／方案」，決不可用來評量「學生個體探究技能」！評量學生探究技能應使用「實作評量（Performance Assessment）＋評分規準（Rubrics）」。" },
+                    { tag: "Scriven & CIPP", title: "形成／總結／游離目標 × CIPP 四大決策環節", desc: "Scriven 分形成性（實施中修訂）、總結性（結束後判續廢）及「游離目標評鑑」（不受預設目標限制，發掘非預期成效）。Stufflebeam CIPP：C背景（需求目標）、I輸入（資源經費人力—非形成性！）、P過程（監控動態）、P成果（最終成效）。" },
+                    { tag: "多元與後設評鑑", title: "外貌、差距、專家鑑賞、彰權益能與 CSEE", desc: "Stake 外貌評鑑（先在、交流、結果三時序）；Provus 差距評鑑（定義→裝配→過程→產出→方案比較）；另有 Eisner 教育鑑賞批評、Fetterman 彰權益能、抗詰取向、Stake 感應模式，及 CSEE 後設評鑑（效用、可行、妥適、精確）。" }
+                ],
+                boxTitle: "本章教檢秒殺口訣",
+                mnemonic: "兩大防踩雷鐵律：①評學生探究技能選「實作評量＋Rubrics」，絕不選 CIPP！②「檢視經費、人力與資源是否齊備」屬 CIPP 的 Input（輸入評鑑），絕非形成性評鑑！",
+                script: "模組五進入課程方案評鑑、多元學習評量與 AI 創用實務。開場先亮起最高級地雷警示：CIPP 等課程評鑑模式的對象是宏觀的「學校課程計畫或方案」，絕對不能用來評量「學生個體探究技能」，評量學生應使用「實作評量搭配評分規準 Rubrics」。接著掌握五大評鑑模式：Scriven 區分實施期間修訂的形成性評鑑、結束後決定續廢的總結性評鑑，以及不受預設目標限制、專注發掘非預期成效的「游離目標評鑑」。Stufflebeam 的 CIPP 分為背景、輸入、過程、成果四環節，特別留意考題陷阱：檢視資源、經費與人力是否齊備屬於「輸入評鑑」，不是形成性評鑑！Stake 外貌評鑑看先在、交流與結果三因素；Provus 差距評鑑分定義、裝配、過程、產出、方案比較五階段。此外還有 Eisner 專家鑑賞批評、Fetterman 彰權益能、抗詰取向、Stake 感應模式，以及檢核效用、可行、妥適、精確四標準的 CSEE 後設評鑑。"
+            },
+            {
+                id: 14,
+                type: "deep",
+                module: "模組 5",
+                badgeText: "深度解析",
+                title: "多元學習評量導向 × 定期評量結果運用矩陣",
+                subtitle: "AoL／AfL／AaL 與 SRL 自我調整、試題誘答分析與自我參照",
+                duration: "00:45",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80", label: "學習評量" },
+                    { url: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80", label: "回饋調整" }
+                ],
+                cards: [
+                    { tag: "評量三角導向", title: "AoL（結果）× AfL（促進）× AaL（即學習＋SRL）", desc: "①學習結果的評量（AoL）：教師主導、總結性打成績；②促進學習的評量（AfL）：師生互動、形成性診斷迷思調整教學；③評量即學習（AaL）：學生主體，藉 Rubrics 自評、同儕互評與錯題本培養後設認知與自我調整學習（SRL：前瞻規劃→監控執行→反思調節）。" },
+                    { tag: "定期評量：教師面", title: "誘答選項分析補救 × 異質分組差異化鷹架", desc: "①進行試題答錯率與誘答選項分析，歸納高頻迷思概念實施補救教學；②依評量表現實施異質分組與差異化鷹架支持。" },
+                    { tag: "定期評量：學生面", title: "認知建錯題本 × 情意「自我參照」防習得無助", desc: "①認知層面引導建立錯題本並調整讀書策略；②情意層面採「自我參照」（對比個人歷次表現訂定進步目標），提升自我效能感，避免習得無助。" }
+                ],
+                boxTitle: "深度辨析與考場陷阱",
+                mnemonic: "評量三角記主角：「AoL 老師打成績，AfL 師生調教學，AaL 學生自己練後設認知與 SRL！」情意輔導必選「自我參照」，避免跟他人比較產生習得無助。",
+                script: "深入解析微觀的多元學習評量導向與結果運用。評量三角包含三大導向：第一「學習結果的評量 AoL」，由教師主導、屬總結性，用於評定學期成績；第二「促進學習的評量 AfL」，強調師生互動與形成性回饋，診斷迷思概念並即時調整教學；第三「評量即學習 AaL」，以學生為主體，透過自評規準、同儕互評與錯題本，培養後設認知監控與「自我調整學習 SRL」，涵蓋前瞻規劃、監控執行與自我反思調節。在定期評量結果運用矩陣上：對教師而言，應進行試題答錯率與誘答選項分析以補救迷思，並依表現實施異質分組與差異化鷹架；對學生而言，認知層面要引導建立錯題本調整策略，情意層面則應採取「自我參照」，對比個人歷次表現訂定進步目標，才能提升自我效能感、避免習得無助。"
+            },
+            {
+                id: 15,
+                type: "master",
+                module: "模組 5",
+                badgeText: "超深度與時代新題",
+                title: "跨領域 PBL 雙師協作 × 生成式 AI 創用教學四階段",
+                subtitle: "PLC 三階段協作 × 數位教學指引 3.0 提示詞、驗證、除錯與倫理評量",
+                duration: "01:00",
+                bgImages: [
+                    { url: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80", label: "AI 創用實務" },
+                    { url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80", label: "數位教學 3.0" }
+                ],
+                cards: [
+                    { tag: "PBL 與雙師協作", title: "跨領域首選 PBL × PLC 雙師三階段", desc: "專題導向學習（PBL）兼顧深究學科知識與合作產出具體作品。PLC 雙師協作三階段：期初雙師共備（對齊目標任務）→期中協同教學與觀課（學科師教概念、實作師帶專題）→期末共評議課（共訂 Rubrics 滾動修訂）。" },
+                    { tag: "AI 創用 1-2 階", title: "輸入端：提示詞工程 × 檢驗端：批判驗證", desc: "①輸入端（提問與消費）：提示詞工程，對應「杜威反省性思維」（界定問題、提假設），精準提問不盲目要答案；②檢驗端（解構與查核）：批判驗證，對應「後設認知監控」，對 AI 幻覺、邏輯謬誤與偏見進行事實查證。" },
+                    { tag: "AI 創用 3-4 階", title: "修正端：人機協作除錯 × 輸出端：歷程與倫理評量", desc: "③修正端：人機協作除錯，對應「鷹架理論與逐步退場」，採 Think-First 策略（先獨立／同儕思考，後 AI 協作）迭代優化；④輸出端：歷程與倫理評量，對應「自我調整學習 SRL」，檢核 Prompt 提問單、修訂理由、反思歷程與引用著作權倫理。" }
+                ],
+                boxTitle: "超深度考點提示",
+                mnemonic: "AI 創用四階配學理必背：「1 輸入提示詞（杜威反省）→ 2 檢驗查幻覺（後設監控）→ 3 修正 Think-First（鷹架退場）→ 4 輸出評歷程（SRL＋著作權）！」",
+                script: "恭喜來到課程設計五大模組的壓軸最新趨勢！跨領域統整首選教學法是「專題導向學習 PBL」，能兼顧深究學科知識與實作興趣；落實於教師專業學習社群 PLC 的雙師協作分為三階段：期初雙師共備對齊目標、期中協同教學與觀課由學科師教概念且實作師帶專題、期末共評議課共訂 Rubrics 並滾動修訂。最後是結合數位教學指引 3.0 的「生成式 AI 創用教學四階段」，務必熟記學生策略與教育學理對應：第一輸入端「提示詞工程」，對應杜威反省性思維，精準界定問題下達指令；第二檢驗端「批判驗證」，對應後設認知監控，針對 AI 幻覺、謬誤與偏見進行事實查證；第三修正端「人機協作除錯」，對應鷹架理論與逐步退場，採取 Think-First 策略先獨立思考再與 AI 協作優化；第四輸出端「歷程與倫理評量」，對應自我調整學習 SRL，檢核 Prompt 提問單、修訂理由與反思歷程，並強調引用標註與著作權倫理！祝您完整掌握課程設計精髓、高分上榜！"
+            }
+        ];
+
+        // =========================================================================
+        // 狀態變數與風格設定
+        // =========================================================================
+        let filterMode = 'concept';
+        let activeSlides = [];
+        let currentIndex = 0;
+        let currentBgVariant = 0;
+        let presenterGender = 'female';
+        let teachingStyle = 'faithful'; // 'faithful' | 'humorous' | 'scholar'
+        const customScripts = {}; // 儲存使用者依「幕次＋風格＋講師」手動修改的逐字稿
+        let speechRate = 1.0;
+        let scriptFontSize = 'md';
+        let isPlaying = false;
+        let isPaused = false;
+        let currentChunkIndex = 0;
+        let currentCharIndex = 0;
+        let pausedSlideIndex = -1;
+        let pausedChunkIndex = 0;
+        let pausedCharIndex = 0;
+        let mouthInterval = null;
+        let blinkInterval = null;
+        let cachedVoices = [];
+        let speechSessionId = 0; // 用於避免手機端連續切換時舊語音回呼干擾
+
+        // 三種風格與男女教授的專屬口吻與聲學參數設定
+        const styleProfiles = {
+            faithful: {
+                name: '忠實呈現',
+                ringClass: 'from-indigo-500 via-purple-500 to-pink-500 shadow-indigo-500/30',
+                labelColor: 'text-sky-300 border-sky-500/40',
+                female: { pitch: 1.12, rateMult: 1.00 },
+                male:   { pitch: 0.92, rateMult: 1.00 }
+            },
+            humorous: {
+                name: '風趣風格',
+                ringClass: 'from-amber-400 via-orange-500 to-pink-500 shadow-amber-500/30',
+                labelColor: 'text-amber-300 border-amber-500/40',
+                female: { pitch: 1.22, rateMult: 1.06 },
+                male:   { pitch: 1.02, rateMult: 1.05 }
+            },
+            scholar: {
+                name: '學者風格',
+                ringClass: 'from-emerald-500 via-teal-500 to-cyan-600 shadow-emerald-500/30',
+                labelColor: 'text-emerald-300 border-emerald-500/40',
+                female: { pitch: 1.00, rateMult: 0.93 },
+                male:   { pitch: 0.82, rateMult: 0.92 }
+            }
+        };
+
+        // 15 幕專屬的風趣與學者風格開場引導語（兼顧男女教授人設差異）
+        const slideStyleHooks = {
+            1:  { hF: "哈囉同學們！108課綱背到頭暈嗎？林教授送你三個字「自動好」，三面九項跟四目標瞬間超有條理！", hM: "各位好，我是陳博士，課程設計第一關先搞定 108 課綱官方關鍵字，這些可是送分題庫啊！", sF: "各位教育先進午安，林教授將從國家課綱的願景與素養哲學切入，系統性梳理 108 課綱的總體架構與發展階段。", sM: "諸位同仁好，陳博士在此以宏觀課程政策視角，精準析論核心素養三面九項與四階段課程發展之內在邏輯。" },
+            2:  { hF: "小心喔！九年一貫叫彈性學習「節數」，108課綱叫「課程」，林教授幫你把國中小跟高中差異一次排雷！", hM: "部定校訂跟跨領域五分之一上限每次考每次混？別急，陳博士幫你畫好對照表，一眼看穿考題陷阱！", sF: "本節將針對國中小與高級中等學校的部定與校訂課程進行結構比較，並嚴密檢核節數比例與名詞沿革。", sM: "接下來請隨陳博士細究各教育階段之課程類型規範，釐清彈性學習課程四大類與高中多元選修之制度分際。" },
+            3:  { hF: "課發會 2/3 出席、1/2 通過，學習歷程「成果6件要認證、多元30勾10免認證」，林教授幫你全部打包！", hM: "高中學習歷程檔案的數字考題最愛挖坑，陳博士教你用「期6年6、傳30勾10」十秒輕鬆得分！", sF: "進入學校課程行政實務，本段依據相關教育法規，解析課發會組成門檻、四大職權與學習歷程檔案之運作規範。", sM: "從校本治理與升學評量雙重視角出發，陳博士將嚴謹闡述課發會審議權限及學習歷程各項目之法定認證原則。" },
+            4:  { hF: "Goodlad 五層次跟 Glatthorn 六分類長超像對吧？林教授教你抓出多出來的「支持」跟「施測」就秒殺！", hM: "課程五定義加兩大層次模型，陳博士幫你用「理正知運經」快速對位，考場絕對不眼花！", sF: "模組二回歸課程學理本源，我們將從五大課程定義出發，對照 Goodlad 與 Glatthorn 兩大經典課程層次模型。", sM: "在課程理論的基礎建構上，陳博士將引領各位檢視課程從理想草案轉化至學生習得內化的多層次歷程。" },
+            5:  { hF: "潛在、懸缺跟空白課程根本是教檢三胞胎！林教授用超好懂的例子，讓你再也不會把艾斯納的空無課程選錯！", hM: "課本故意不寫跟課表刻意留白差在哪？陳博士帶你一秒分辨三大隱微課程，再順手收服擇宜藝術！", sF: "本節深入辨析潛在、懸缺與空白三類隱微課程之本質差異，並全面鳥瞰學科、學生、社會與折衷等理論取向。", sM: "透過課程社會學與哲學取向的交叉檢視，陳博士將闡明非正式課程的深層影響及 Schwab 擇宜藝術之實務智慧。" },
+            6:  { hF: "婦女節講女科學家是貢獻，寫信叫媒體改歧視用語才是社會行動！林教授帶你把 Banks 四模式從淺到深一次打通！", hM: "Banks 多元文化四模式是選擇跟申論雙料常客，陳博士幫你劃清「改結構」與「不改結構」的分水嶺！", sF: "聚焦多元文化課程設計，本段系統剖析 Banks 四模式由淺入深的轉型軌跡，並示範高階申論的跨概念整合。", sM: "在課程正義的學術脈絡下，陳博士將嚴密論述貢獻、附加、轉化至社會行動四層次如何回應懸缺課程與社會重建。" },
+            7:  { hF: "泰勒、史登豪斯、史基貝克、華克，四大天王齊聚一堂！林教授用「情標案釋控」跟「立場慎思設計」讓你笑著背！", hM: "四大經典模式是課程設計心臟地帶，陳博士帶你用一張光譜看透行為主義、開放探究與政治協商的差別！", sF: "模組三進入課程發展模式光譜，本節全面比較目標、歷程、情境與寫實四大經典模式的認識論基礎與運作步驟。", sM: "本講次以典範光譜為經緯，嚴謹對照技術科學、非技術藝術、環境系統及自然協商四類課程發展邏輯。" },
+            8:  { hF: "泰勒的雙重濾網超愛考！林教授提醒你，過濾器是「教育哲學」跟「學習心理學」，千萬別選成社會學喔！", hM: "老師到底是執行工人還是課程集體？陳博士帶你拆解四大模式的師生角色與優缺點，申論評價直接拿高分！", sF: "本節深入剖析 Tyler 目標篩選機制之三大來源與雙重濾網，並進一步評析四大經典模式之師生角色定位與實務利弊。", sM: "延續經典模式之比較，陳博士將精準檢核目標過濾機制，並從權力互動與專業自主面向評述各模式之限制。" },
+            9:  { hF: "UbD 逆向設計最反直覺的就是「先訂評量、再排教學活動」！林教授再加碼概念為本跟設計思考，新課綱考題全包！", hM: "事實、概念、通則三級跳，加上同理定義發想原型測試，陳博士帶你一口氣收服現代素養設計三大神器！", sF: "順應素養導向課程革新，本節深度解析 UbD 逆向設計、Erickson 概念為本課程，以及設計思考五步驟之學理與實務。", sM: "從傳統模式邁向當代理解取向，陳博士將系統闡釋大概念遷移、概念透鏡攀升及以學習者為中心的迭代設計流程。" },
+            10: { hF: "寫成 Scratch 積木是「應用」，打網球調手法是「適應」，林教授把三大領域最常考的真實例題全部整理好了！", hM: "12年國教動詞加名詞、行為目標 ABCD 跟艾斯納表意目標，陳博士幫你把目標敘寫跟三大領域一次搞定！", sF: "模組四聚焦課程設計的微觀技術，本節釐清目標敘寫公式、三大教育目標分類領域，以及教案教學研究分析之雙重內涵。", sM: "本講次精準界定行為目標與表意目標之異同，並以高頻教學實例對照認知、技能與情意三領域之層次判準。" },
+            11: { hF: "唐詩配唐史各教各的是多學科，兩萬元家族輕旅行才是超學科！林教授帶你把課程組織五原則跟統整光譜徹底分清！", hM: "廣域跟融合怎麼分？社會領域是廣域，音樂加體育變唱遊是融合！陳博士用超生動案例讓你十秒不混淆！", sF: "本節系統探討課程組織五大原則、心理與論理排列邏輯，並嚴密辨析多學科、科際整合、超學科及廣域融合之界線狀態。", sM: "針對課程組織的縱橫向結構，陳博士將詳析螺旋式課程原理，並以學科藩籬消解程度建構完整的課程統整光譜。" },
+            12: { hF: "老師抗拒課改怎麼辦？林教授送你萬用三支箭：社群種子、由下而上、給足資源！還有多爾 4R 跟弗雷勒必考重點！", hM: "忠實、調適、締造加上 CBAM 與後現代批判大師，陳博士幫你把實施變革到文化霸權全部串成滿分筆記！", sF: "深入課程實施與變革研究，本段對應三大實施取向與變革模式，並銜接後現代 Doll 4R 及 Freire、Apple 之批判教育觀點。", sM: "本講次從組織變革心理與批判理論雙重視野切入，論證教師賦權策略如何化解革新抗拒，並反思教科書之意識形態角力。" },
+            13: { hF: "警報響起來！CIPP 絕對不能拿來評學生探究技能，檢視資源夠不夠是「輸入評鑑」不是形成性！林教授幫你強力排雷！", hM: "這頁地雷密度最高！陳博士把 Scriven、CIPP、外貌、差距跟 CSEE 後設評鑑全部排好隊，保證考場零失誤！", sF: "模組五首先進入宏觀課程方案評鑑，本節嚴正釐清方案評鑑與學生評量之對象分際，並系統比較六大經典評鑑模式與後設標準。", sM: "以評鑑理論光譜為軸，陳博士將嚴密區辨形成性、游離目標、CIPP 決策環節及外貌差距模式之適用情境與考場盲點。" },
+            14: { hF: "AoL 打成績、AfL 調教學、AaL 讓學生自己學會監控！林教授再教你用「自我參照」保護學生的自信心喔！", hM: "考完段考不是發完考卷就結束啦！陳博士帶你用定期評量運用矩陣，把誘答分析、錯題本跟 SRL 一次講透！", sF: "由宏觀評鑑轉向微觀學習評量，本節詳析評量三角三大導向與 SRL 自我調整機制，並建構定期評量結果之師生雙向運用矩陣。", sM: "本講次深入探討 AoL、AfL 與 AaL 之典範移轉，論證如何透過誘答分析與自我參照回饋，兼顧認知診斷與情意自我效能。" },
+            15: { hF: "最後一幕最潮的 AI 創用教學來啦！林教授教你用 Think-First 搭配杜威、後設監控、鷹架跟 SRL，寫出超前衛滿分申論！", hM: "壓軸大合體！陳博士把 PBL 雙師協作跟數位教學指引 3.0 的 AI 四階段配對好教育學理，考場上直接帥翻閱卷老師！", sF: "作為整套課程的壓軸總結，本節整合跨領域 PBL 雙師協作流程，並以教育學理深度剖析生成式 AI 創用教學之四階段實務。", sM: "最終講次聚焦當代數位轉型與跨科實踐，陳博士將嚴謹對應 AI 創用四歷程與杜威、後設認知、鷹架及 SRL 理論，展現前瞻課程視野。" }
+        };
+
+        // 預先載入並監聽手機/桌面系統語音包
+        function loadSystemVoices() {
+            if ('speechSynthesis' in window) {
+                const voices = window.speechSynthesis.getVoices();
+                if (voices && voices.length > 0) {
+                    cachedVoices = voices;
+                }
+            }
+        }
+
+        // 初始化頁面
+        window.onload = function() {
+            loadSystemVoices();
+            if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+            }
+            applyFilter('concept');
+            setScriptFontSize('md');
+            updatePresenterStyleBadge();
+            startBlinking();
+        };
+
+        // 清除暫停斷點記錄
+        function resetPauseState() {
+            isPaused = false;
+            pausedSlideIndex = -1;
+            pausedChunkIndex = 0;
+            pausedCharIndex = 0;
+            currentChunkIndex = 0;
+            currentCharIndex = 0;
+        }
+
+        // 取得當前幕次、風格與講師對應的完整講稿
+        function getCurrentScript(slide) {
+            if (!slide) return '';
+            const key = `${slide.id}_${teachingStyle}_${presenterGender}`;
+            if (customScripts[key] !== undefined) {
+                return customScripts[key];
+            }
+            if (teachingStyle === 'faithful') {
+                return slide.script;
+            }
+            const hooks = slideStyleHooks[slide.id] || {};
+            if (teachingStyle === 'humorous') {
+                const intro = presenterGender === 'female' ? (hooks.hF || '') : (hooks.hM || '');
+                const outro = presenterGender === 'female'
+                    ? `林教授小叮嚀，這頁的秒殺口訣一定要記好：${slide.mnemonic}`
+                    : `陳博士再補一記神助攻，考場直接背這句：${slide.mnemonic}`;
+                return `${intro}${slide.script}${outro}`;
+            } else {
+                const intro = presenterGender === 'female' ? (hooks.sF || '') : (hooks.sM || '');
+                const outro = presenterGender === 'female'
+                    ? `綜上所述，建議各位在作答與論述時，務必扣緊以下核心辨析：${slide.mnemonic}`
+                    : `總結本節學理要點，請各位特別留意下列考點精髓與概念邊界：${slide.mnemonic}`;
+                return `${intro}${slide.script}${outro}`;
+            }
+        }
+
+        // 更新講師與風格名牌及頭像光環
+        function updatePresenterStyleBadge() {
+            const profile = styleProfiles[teachingStyle];
+            const presenterName = presenterGender === 'female' ? '林教授' : '陳博士';
+            const labelEl = document.getElementById('presenter-style-label');
+            const ringEl = document.getElementById('avatar-ring');
+
+            if (labelEl) {
+                labelEl.textContent = `${presenterName}｜${profile.name}`;
+                labelEl.className = `mt-2 px-2.5 py-0.5 rounded-full bg-slate-900/90 border text-[10px] font-bold shadow-md whitespace-nowrap transition-colors duration-300 ${profile.labelColor}`;
+            }
+            if (ringEl) {
+                ringEl.className = `relative w-16 h-16 sm:w-32 sm:h-32 rounded-full p-0.5 sm:p-1 bg-gradient-to-tr ${profile.ringClass} shadow-2xl presenter-idle transition-all duration-500`;
+            }
+        }
+
+        // 切換講授風格（忠實呈現 / 風趣風格 / 學者風格）
+        function setTeachingStyle(style) {
+            teachingStyle = style;
+            const styleBtnColors = {
+                faithful: 'bg-sky-600 text-white shadow',
+                humorous: 'bg-amber-500 text-slate-950 shadow',
+                scholar:  'bg-emerald-600 text-white shadow'
+            };
+
+            ['faithful', 'humorous', 'scholar'].forEach(s => {
+                const btn = document.getElementById(`style-${s}`);
+                if (btn) {
+                    btn.className = (s === style)
+                        ? `flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center gap-1 ${styleBtnColors[s]}`
+                        : 'flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1';
+                }
+            });
+
+            updatePresenterStyleBadge();
+
+            // 更新右側逐字稿內容為該風格版本
+            const slide = activeSlides[currentIndex];
+            const scriptEditorEl = document.getElementById('script-editor');
+            if (slide && scriptEditorEl) {
+                scriptEditorEl.value = getCurrentScript(slide);
+            }
+
+            // 因不同風格講稿長度不同，切換風格時重設本頁斷點；若正在播放則立即以新風格朗讀
+            if (isPlaying) {
+                stopSpeech(false);
+                speakCurrentScript(true, 0, 0);
+            } else {
+                resetPauseState();
+                updatePlayButtonUI(false, false);
+            }
+        }
+
+        // 調整逐字稿字體大小
+        function setScriptFontSize(size) {
+            scriptFontSize = size;
+            const editorEl = document.getElementById('script-editor');
+            const sizeClasses = {
+                sm: 'text-xs leading-relaxed',
+                md: 'text-sm leading-relaxed',
+                lg: 'text-base leading-relaxed font-medium',
+                xl: 'text-lg leading-normal font-medium'
+            };
+            if (editorEl) {
+                editorEl.className = `w-full lg:flex-1 bg-slate-950/90 border border-slate-700/80 rounded-xl p-3 text-amber-100/95 focus:outline-none focus:border-indigo-500 resize-y lg:resize-none transition-all duration-200 ${sizeClasses[size]}`;
+            }
+
+            ['sm', 'md', 'lg', 'xl'].forEach(s => {
+                const btn = document.getElementById(`font-size-${s}`);
+                if (btn) {
+                    btn.className = (s === size)
+                        ? "px-2.5 py-1 rounded text-xs font-medium bg-indigo-600 text-white transition"
+                        : "px-2.5 py-1 rounded text-xs font-medium text-slate-300 hover:text-white transition";
+                }
+            });
+        }
+
+        // 切換學習階層
+        function setFilterMode(mode) {
+            stopSpeech(false);
+            isPlaying = false;
+            updatePlayButtonUI(false, false);
+            applyFilter(mode);
+        }
+
+        function applyFilter(mode) {
+            filterMode = mode;
+            const tierHeadingEl = document.getElementById('tier-heading');
+
+            if (mode === 'concept') {
+                activeSlides = allSlidesData.filter(s => s.type === 'concept');
+                document.getElementById('total-duration').textContent = "約 04:05";
+                if (tierHeadingEl) {
+                    tierHeadingEl.className = "text-xs font-bold tracking-wider text-sky-300 flex items-center gap-1.5";
+                    tierHeadingEl.innerHTML = `<i class="fa-solid fa-layer-group"></i> 第一層：基礎概念 (<span id="scene-count">${activeSlides.length}</span> 幕)`;
+                }
+            } else if (mode === 'deep') {
+                activeSlides = allSlidesData.filter(s => s.type === 'deep');
+                document.getElementById('total-duration').textContent = "約 04:05";
+                if (tierHeadingEl) {
+                    tierHeadingEl.className = "text-xs font-bold tracking-wider text-amber-300 flex items-center gap-1.5";
+                    tierHeadingEl.innerHTML = `<i class="fa-solid fa-layer-group"></i> 第二層：深度解析 (<span id="scene-count">${activeSlides.length}</span> 幕)`;
+                }
+            } else {
+                activeSlides = allSlidesData.filter(s => s.type === 'master');
+                document.getElementById('total-duration').textContent = "約 04:30";
+                if (tierHeadingEl) {
+                    tierHeadingEl.className = "text-xs font-bold tracking-wider text-rose-300 flex items-center gap-1.5";
+                    tierHeadingEl.innerHTML = `<i class="fa-solid fa-layer-group"></i> 第三層：超深度申論 (<span id="scene-count">${activeSlides.length}</span> 幕)`;
+                }
+            }
+
+            const tierStyles = {
+                concept: "bg-indigo-600 text-white shadow",
+                deep: "bg-amber-600 text-white shadow",
+                master: "bg-rose-600 text-white shadow"
+            };
+
+            ['concept', 'deep', 'master'].forEach(m => {
+                const btn = document.getElementById(`filter-${m}`);
+                if (btn) {
+                    btn.className = (m === mode)
+                        ? `px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${tierStyles[m]}`
+                        : "px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white whitespace-nowrap";
+                }
+            });
+
+            currentIndex = 0;
+            loadSlide(0);
+        }
+
+        // 渲染左側章節清單
+        function renderSceneList() {
+            const listEl = document.getElementById('scene-list');
+            if (!listEl) return;
+            listEl.innerHTML = activeSlides.map((slide, idx) => {
+                const isActive = idx === currentIndex;
+                const isDeep = slide.type === 'deep';
+                const isMaster = slide.type === 'master';
+
+                let activeBoxClass = 'bg-indigo-600/20 border-indigo-500 shadow-md shadow-indigo-500/10';
+                let activeNumClass = 'bg-indigo-500 text-white';
+                let activeModClass = 'text-indigo-300';
+                let tagClass = 'bg-sky-500/20 text-sky-300';
+                let tagLabel = '概念';
+
+                if (isDeep) {
+                    activeBoxClass = 'bg-amber-600/20 border-amber-500 shadow-md shadow-amber-500/10';
+                    activeNumClass = 'bg-amber-500 text-slate-950';
+                    activeModClass = 'text-amber-300';
+                    tagClass = 'bg-amber-500/20 text-amber-300';
+                    tagLabel = '深度';
+                } else if (isMaster) {
+                    activeBoxClass = 'bg-rose-600/20 border-rose-500 shadow-md shadow-rose-500/10';
+                    activeNumClass = 'bg-rose-500 text-white';
+                    activeModClass = 'text-rose-300';
+                    tagClass = 'bg-rose-500/20 text-rose-300';
+                    tagLabel = '超深度';
+                }
+
+                return `
+                    <div onclick="selectSlide(${idx})" class="p-2.5 rounded-xl border transition cursor-pointer flex gap-2.5 items-start ${
+                        isActive ? activeBoxClass : 'bg-slate-800/50 border-slate-700/60 hover:bg-slate-800 hover:border-slate-600'
+                    }">
+                        <div class="w-6 h-6 rounded-lg flex-shrink-0 flex items-center justify-center font-bold text-xs ${
+                            isActive ? activeNumClass : 'bg-slate-700 text-slate-300'
+                        }">
+                            ${idx + 1}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-bold uppercase ${isActive ? activeModClass : 'text-slate-400'}">${slide.module}</span>
+                                    <span class="text-[9px] px-1.5 py-0.2 rounded font-semibold ${tagClass}">${tagLabel}</span>
+                                </div>
+                                <span class="text-[10px] font-mono text-slate-500">${slide.duration}</span>
+                            </div>
+                            <h3 class="text-xs font-bold text-slate-100 truncate mt-0.5">${slide.title}</h3>
+                            <p class="text-[11px] text-slate-400 truncate mt-0.5">${slide.subtitle}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 載入指定簡報頁面
+        function loadSlide(index) {
+            currentIndex = index;
+            const slide = activeSlides[index];
+            const isDeep = slide.type === 'deep';
+            const isMaster = slide.type === 'master';
+
+            const badgeEl = document.getElementById('slide-badge');
+            const depthBadgeEl = document.getElementById('slide-depth-badge');
+            const overlayEl = document.getElementById('slide-gradient-overlay');
+
+            if (isMaster) {
+                badgeEl.textContent = `${slide.module}｜超深度申論`;
+                badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/30";
+                depthBadgeEl.textContent = slide.badgeText;
+                depthBadgeEl.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30";
+                overlayEl.className = "absolute inset-0 bg-gradient-to-br from-slate-950/95 via-slate-900/90 to-rose-950/80";
+            } else if (isDeep) {
+                badgeEl.textContent = `${slide.module}｜深度解析`;
+                badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-amber-500/20 text-amber-300 border border-amber-400/30";
+                depthBadgeEl.textContent = slide.badgeText;
+                depthBadgeEl.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/20 text-orange-300 border border-orange-400/30";
+                overlayEl.className = "absolute inset-0 bg-gradient-to-br from-slate-950/95 via-slate-900/90 to-amber-950/80";
+            } else {
+                badgeEl.textContent = `${slide.module}｜基礎概念`;
+                badgeEl.className = "px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-indigo-500/20 text-indigo-300 border border-indigo-400/30";
+                depthBadgeEl.textContent = slide.badgeText;
+                depthBadgeEl.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30";
+                overlayEl.className = "absolute inset-0 bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-indigo-950/90";
+            }
+
+            document.getElementById('slide-counter-text').textContent = `${index + 1} / ${activeSlides.length}`;
+            document.getElementById('video-progress-bar').style.width = `${((index + 1) / activeSlides.length) * 100}%`;
+
+            // 更新背景圖庫素材
+            const bgObj = slide.bgImages[currentBgVariant % slide.bgImages.length];
+            document.getElementById('slide-bg-layer').style.backgroundImage = `url('${bgObj.url}')`;
+            document.getElementById('bg-theme-indicator').textContent = `圖庫底圖：${bgObj.label}`;
+
+            // 渲染簡報視覺卡片
+            const subtitleColor = isMaster ? 'text-rose-300' : (isDeep ? 'text-amber-300' : 'text-indigo-300');
+            const cardBorder = isMaster ? 'border-rose-500/30' : (isDeep ? 'border-amber-500/30' : 'border-slate-700/80');
+            const tagBadge = isMaster
+                ? 'bg-rose-500/25 text-rose-200 border border-rose-400/30'
+                : (isDeep ? 'bg-amber-500/25 text-amber-200 border border-amber-400/30' : 'bg-indigo-500/30 text-indigo-200 border border-indigo-400/20');
+
+            const container = document.getElementById('slide-content-container');
+            container.innerHTML = `
+                <div class="slide-enter space-y-2 sm:space-y-2.5">
+                    <div>
+                        <h2 class="text-base sm:text-xl font-black text-white tracking-tight leading-snug drop-shadow">${slide.title}</h2>
+                        <p class="text-[11px] sm:text-xs ${subtitleColor} font-medium mt-0.5">${slide.subtitle}</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 pt-0.5">
+                        ${slide.cards.map(card => `
+                            <div class="bg-slate-800/85 backdrop-blur-md border ${cardBorder} rounded-xl p-2.5 shadow-lg">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${tagBadge}">${card.tag}</span>
+                                    <h4 class="text-xs sm:text-sm font-bold text-white">${card.title}</h4>
+                                </div>
+                                <p class="text-[11px] sm:text-xs text-slate-200 leading-relaxed">${card.desc}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // 更新右側講稿編輯器與秒殺口訣
+            const scriptEditorEl = document.getElementById('script-editor');
+            if (scriptEditorEl) scriptEditorEl.value = getCurrentScript(slide);
+
+            const boxIcon = isMaster ? 'fa-crown' : (isDeep ? 'fa-triangle-exclamation' : 'fa-bolt');
+            const mnemonicTitleEl = document.getElementById('mnemonic-title');
+            if (mnemonicTitleEl) {
+                mnemonicTitleEl.innerHTML = `<i class="fa-solid ${boxIcon}"></i> ${slide.boxTitle}`;
+            }
+
+            const mnemonicBoxEl = document.getElementById('mnemonic-box');
+            if (mnemonicBoxEl) {
+                mnemonicBoxEl.textContent = slide.mnemonic;
+            }
+
+            renderSceneList();
+        }
+
+        // 點擊切換簡報
+        function selectSlide(index) {
+            stopSpeech(false);
+            loadSlide(index);
+            if (isPlaying) {
+                speakCurrentScript(true, 0, 0);
+            } else {
+                updatePlayButtonUI(false, false);
+            }
+        }
+
+        function prevSlide() {
+            const prev = (currentIndex - 1 + activeSlides.length) % activeSlides.length;
+            selectSlide(prev);
+        }
+
+        function nextSlide() {
+            const next = (currentIndex + 1) % activeSlides.length;
+            selectSlide(next);
+        }
+
+        // 切換圖庫背景素材
+        function cycleThemeBg() {
+            currentBgVariant++;
+            const slide = activeSlides[currentIndex];
+            const bgObj = slide.bgImages[currentBgVariant % slide.bgImages.length];
+            document.getElementById('slide-bg-layer').style.backgroundImage = `url('${bgObj.url}')`;
+            document.getElementById('bg-theme-indicator').textContent = `圖庫底圖：${bgObj.label}`;
+        }
+
+        // 更新編輯後的講稿
+        function updateCurrentScript(val) {
+            const slide = activeSlides[currentIndex];
+            if (slide) {
+                if (teachingStyle === 'faithful') {
+                    slide.script = val;
+                }
+                const key = `${slide.id}_${teachingStyle}_${presenterGender}`;
+                customScripts[key] = val;
+            }
+            resetPauseState();
+            if (!isPlaying) {
+                updatePlayButtonUI(false, false);
+            }
+        }
+
+        // 切換虛擬講者外觀與音色
+        function setPresenter(gender) {
+            presenterGender = gender;
+            const btnFemale = document.getElementById('btn-female');
+            const btnMale = document.getElementById('btn-male');
+            const hairBack = document.getElementById('hair-back');
+            const hairFront = document.getElementById('hair-front');
+            const tie = document.getElementById('tie-or-collar');
+
+            if (gender === 'female') {
+                btnFemale.className = "flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition bg-indigo-600 text-white flex items-center gap-1.5 shadow whitespace-nowrap";
+                btnMale.className = "flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap";
+                hairBack.setAttribute('opacity', '1');
+                hairFront.setAttribute('d', 'M66,85 C65,45 135,45 134,85 C128,65 112,62 100,68 C88,62 72,65 66,85 Z');
+                tie.setAttribute('fill', '#ec4899');
+            } else {
+                btnMale.className = "flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition bg-indigo-600 text-white flex items-center gap-1.5 shadow whitespace-nowrap";
+                btnFemale.className = "flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap";
+                hairBack.setAttribute('opacity', '0');
+                hairFront.setAttribute('d', 'M66,82 C64,42 136,42 134,82 C130,60 70,60 66,82 Z');
+                tie.setAttribute('fill', '#3b82f6');
+            }
+
+            updatePresenterStyleBadge();
+
+            // 更新右側逐字稿（風趣與學者風格會隨男女教授調整稱呼與口吻）
+            const slide = activeSlides[currentIndex];
+            const scriptEditorEl = document.getElementById('script-editor');
+            if (slide && scriptEditorEl) {
+                scriptEditorEl.value = getCurrentScript(slide);
+            }
+
+            if (isPlaying) {
+                if (teachingStyle === 'faithful') {
+                    const resumeChunk = currentChunkIndex;
+                    const resumeChar = currentCharIndex;
+                    stopSpeech(true);
+                    speakCurrentScript(true, resumeChunk, resumeChar);
+                } else {
+                    stopSpeech(false);
+                    speakCurrentScript(true, 0, 0);
+                }
+            } else if (teachingStyle !== 'faithful') {
+                resetPauseState();
+                updatePlayButtonUI(false, false);
+            }
+        }
+
+        // 調整語速（播放中立即從原斷點套用新語速）
+        function updateRate(val) {
+            speechRate = parseFloat(val);
+            if (isPlaying) {
+                const resumeChunk = currentChunkIndex;
+                const resumeChar = currentCharIndex;
+                stopSpeech(true);
+                speakCurrentScript(true, resumeChunk, resumeChar);
+            }
+        }
+
+        // 試聽本頁（從頭朗讀當前頁，不自動連播）
+        function previewCurrentPage() {
+            isPlaying = false;
+            resetPauseState();
+            updatePlayButtonUI(false, false);
+            speakCurrentScript(false, 0, 0);
+        }
+
+        // 播放 / 暫停完整教學影片（支援從暫停點精準接續播放）
+        function togglePlayAll() {
+            if (isPlaying) {
+                // 記錄精準暫停斷點
+                isPlaying = false;
+                isPaused = true;
+                pausedSlideIndex = currentIndex;
+                pausedChunkIndex = currentChunkIndex;
+                pausedCharIndex = currentCharIndex;
+                stopSpeech(true);
+                updatePlayButtonUI(false, true);
+            } else {
+                isPlaying = true;
+                const canResume = isPaused && pausedSlideIndex === currentIndex;
+                const startChunk = canResume ? pausedChunkIndex : 0;
+                const startChar = canResume ? pausedCharIndex : 0;
+                isPaused = false;
+                updatePlayButtonUI(true, false);
+                speakCurrentScript(true, startChunk, startChar);
+            }
+        }
+
+        function updatePlayButtonUI(playing, paused = false) {
+            const btn = document.getElementById('btn-play-toggle');
+            const icon = document.getElementById('play-icon');
+            const text = document.getElementById('play-text');
+            if (playing) {
+                btn.className = "flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-3 sm:py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-600/30 transition flex items-center gap-2";
+                icon.className = "fa-solid fa-pause";
+                text.textContent = "暫停教學影片";
+            } else if (paused) {
+                btn.className = "flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-3 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/30 transition flex items-center gap-2";
+                icon.className = "fa-solid fa-play";
+                text.textContent = "從暫停點繼續播放";
+            } else {
+                btn.className = "flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-3 sm:py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-600/30 transition flex items-center gap-2";
+                icon.className = "fa-solid fa-play";
+                text.textContent = "播放完整教學影片";
+            }
+        }
+
+        // 選擇最佳繁體中文語音（支援 iOS Safari / Android Chrome / Desktop）
+        function getBestChineseVoice() {
+            const voices = cachedVoices.length > 0 ? cachedVoices : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
+            if (!voices || voices.length === 0) return null;
+
+            const twVoices = voices.filter(v => v.lang && (v.lang.toLowerCase() === 'zh-tw' || v.lang.toLowerCase().includes('tw')));
+            if (twVoices.length > 0) {
+                if (presenterGender === 'female') {
+                    const f = twVoices.find(v => /mei|yating|hsiao|female|女/i.test(v.name));
+                    if (f) return f;
+                } else {
+                    const m = twVoices.find(v => /yun|zhi|male|男/i.test(v.name));
+                    if (m) return m;
+                }
+                return twVoices[0];
+            }
+
+            const anyZh = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+            return anyZh.length > 0 ? anyZh[0] : null;
+        }
+
+        // 將長講稿切分為適合手機瀏覽器穩定朗讀的短句（兼顧暫停斷點精準度與防斷音）
+        function splitScriptIntoChunks(text) {
+            const rawChunks = text.split(/([。！？；，：.!?\n]+)/);
+            const sentences = [];
+            for (let i = 0; i < rawChunks.length; i += 2) {
+                const part = (rawChunks[i] || '').trim();
+                const punct = rawChunks[i + 1] || '';
+                if (part) {
+                    sentences.push(part + punct);
+                }
+            }
+            return sentences.length > 0 ? sentences : [text];
+        }
+
+        // 啟動語音合成與虛擬講者嘴型同步（支援從指定分句與字元斷點接續播放，並套用風格聲學參數）
+        function speakCurrentScript(autoChain = false, startChunk = 0, startChar = 0) {
+            stopSpeech(true);
+            const currentSession = ++speechSessionId;
+            const text = getCurrentScript(activeSlides[currentIndex]);
+            const banner = document.getElementById('audio-status-banner');
+            if (banner) banner.classList.add('hidden');
+
+            startTalkingAnimation();
+
+            if ('speechSynthesis' in window) {
+                try {
+                    if (window.speechSynthesis.paused) {
+                        window.speechSynthesis.resume();
+                    }
+
+                    const chunks = splitScriptIntoChunks(text);
+                    const selectedVoice = getBestChineseVoice();
+                    const voiceProfile = styleProfiles[teachingStyle][presenterGender];
+                    const effectiveRate = Math.min(2.0, Math.max(0.4, +(speechRate * voiceProfile.rateMult).toFixed(2)));
+                    let chunkIndex = Math.max(0, startChunk);
+                    let charOffset = Math.max(0, startChar);
+
+                    function speakNextChunk() {
+                        if (currentSession !== speechSessionId) return;
+
+                        if (chunkIndex >= chunks.length) {
+                            stopTalkingAnimation();
+                            resetPauseState();
+                            const shouldAutoAdvance = document.getElementById('auto-advance').checked;
+                            if (isPlaying && autoChain && shouldAutoAdvance) {
+                                if (currentIndex < activeSlides.length - 1) {
+                                    setTimeout(() => {
+                                        if (isPlaying && currentSession === speechSessionId) {
+                                            loadSlide(currentIndex + 1);
+                                            speakCurrentScript(true, 0, 0);
+                                        }
+                                    }, 850);
+                                } else {
+                                    isPlaying = false;
+                                    updatePlayButtonUI(false, false);
+                                }
+                            } else if (!autoChain) {
+                                isPlaying = false;
+                                updatePlayButtonUI(false, false);
+                            }
+                            return;
+                        }
+
+                        const fullChunk = chunks[chunkIndex];
+                        const safeOffset = Math.min(charOffset, fullChunk.length);
+                        const textToSpeak = fullChunk.slice(safeOffset).trim();
+
+                        // 若本段剩餘文字為空，直接前進至下一分句
+                        if (!textToSpeak) {
+                            chunkIndex++;
+                            charOffset = 0;
+                            currentChunkIndex = chunkIndex;
+                            currentCharIndex = 0;
+                            speakNextChunk();
+                            return;
+                        }
+
+                        const baseOffset = safeOffset;
+                        currentChunkIndex = chunkIndex;
+                        currentCharIndex = baseOffset;
+
+                        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                        utterance.lang = 'zh-TW';
+                        utterance.rate = effectiveRate;
+                        utterance.pitch = voiceProfile.pitch;
+                        utterance.volume = 1.0;
+
+                        if (selectedVoice) {
+                            utterance.voice = selectedVoice;
+                        }
+
+                        // 即時記錄字元朗讀進度，確保按下暫停時能精準續播
+                        utterance.onboundary = function(e) {
+                            if (currentSession !== speechSessionId) return;
+                            if (typeof e.charIndex === 'number') {
+                                currentCharIndex = baseOffset + e.charIndex;
+                            }
+                        };
+
+                        utterance.onend = function() {
+                            if (currentSession !== speechSessionId) return;
+                            chunkIndex++;
+                            charOffset = 0;
+                            currentChunkIndex = chunkIndex;
+                            currentCharIndex = 0;
+                            speakNextChunk();
+                        };
+
+                        utterance.onerror = function(e) {
+                            if (currentSession !== speechSessionId) return;
+                            if (e.error !== 'canceled' && e.error !== 'interrupted') {
+                                if (banner) banner.classList.remove('hidden');
+                                stopTalkingAnimation();
+                            }
+                        };
+
+                        window.speechSynthesis.speak(utterance);
+                    }
+
+                    speakNextChunk();
+                } catch (err) {
+                    if (banner) banner.classList.remove('hidden');
+                    stopTalkingAnimation();
+                }
+            } else {
+                if (banner) banner.classList.remove('hidden');
+                setTimeout(() => {
+                    if (currentSession !== speechSessionId) return;
+                    stopTalkingAnimation();
+                    if (isPlaying && autoChain && document.getElementById('auto-advance').checked && currentIndex < activeSlides.length - 1) {
+                        loadSlide(currentIndex + 1);
+                        speakCurrentScript(true, 0, 0);
+                    } else {
+                        isPlaying = false;
+                        updatePlayButtonUI(false, false);
+                    }
+                }, 5000);
+            }
+        }
+
+        function stopSpeech(preservePosition = false) {
+            speechSessionId++;
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                } catch (e) {}
+            }
+            if (!preservePosition) {
+                resetPauseState();
+            }
+            stopTalkingAnimation();
+        }
+
+        // 虛擬講者嘴型同步動畫
+        function startTalkingAnimation() {
+            const indicator = document.getElementById('speaking-indicator');
+            const mouth = document.getElementById('avatar-mouth');
+            const editorEl = document.getElementById('script-editor');
+            if (indicator) indicator.classList.remove('hidden');
+            if (editorEl) editorEl.classList.add('ring-2', 'ring-amber-400/50', 'border-amber-400/60');
+
+            if (mouthInterval) clearInterval(mouthInterval);
+            mouthInterval = setInterval(() => {
+                if (!mouth) return;
+                const ry = (Math.random() * 5.5 + 1.5).toFixed(1);
+                const rx = (Math.random() * 3 + 6.5).toFixed(1);
+                mouth.setAttribute('ry', ry);
+                mouth.setAttribute('rx', rx);
+            }, 130);
+        }
+
+        function stopTalkingAnimation() {
+            const indicator = document.getElementById('speaking-indicator');
+            const mouth = document.getElementById('avatar-mouth');
+            const editorEl = document.getElementById('script-editor');
+            if (indicator) indicator.classList.add('hidden');
+            if (editorEl) editorEl.classList.remove('ring-2', 'ring-amber-400/50', 'border-amber-400/60');
+
+            if (mouthInterval) {
+                clearInterval(mouthInterval);
+                mouthInterval = null;
+            }
+            if (mouth) {
+                mouth.setAttribute('ry', '2');
+                mouth.setAttribute('rx', '8');
+            }
+        }
+
+        // 虛擬講者自然眨眼動畫
+        function startBlinking() {
+            if (blinkInterval) clearInterval(blinkInterval);
+            blinkInterval = setInterval(() => {
+                const eyes = document.getElementById('avatar-eyes');
+                if (!eyes) return;
+                eyes.style.transformOrigin = '100px 88px';
+                eyes.style.transform = 'scaleY(0.1)';
+                setTimeout(() => {
+                    eyes.style.transform = 'scaleY(1)';
+                }, 140);
+            }, 3800);
+        }
+
+        // 匯出 D-ID 腳本包功能（依目前選擇的講師與風格輸出）
+        function exportVideoPackage() {
+            const presenterName = presenterGender === 'female' ? '林教授（女）' : '陳博士（男）';
+            const styleName = styleProfiles[teachingStyle].name;
+            const headerInfo = `【匯出設定】虛擬講師：${presenterName}｜講授風格：${styleName}\n========================================\n\n`;
+            const content = headerInfo + allSlidesData.map((s, i) => {
+                const level = s.type === 'master' ? '超深度與申論特訓' : (s.type === 'deep' ? '深度解析' : '基礎概念');
+                return `【第 ${i + 1} 幕｜${s.module}（${level}）：${s.title}】\n` +
+                       `副標題：${s.subtitle}\n` +
+                       `簡報重點：\n` + s.cards.map(c => `  - [${c.tag}] ${c.title}：${c.desc}`).join('\n') + `\n` +
+                       `${s.boxTitle}：${s.mnemonic}\n` +
+                       `D-ID 虛擬講者口播稿（${presenterName}／${styleName}）：\n「${getCurrentScript(s)}」\n` +
+                       `----------------------------------------`;
+            }).join('\n\n');
+
+            document.getElementById('export-preview').value = content;
+            document.getElementById('toast-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('toast-modal').classList.add('hidden');
+        }
+
+        function copyExportText() {
+            const textarea = document.getElementById('export-preview');
+            textarea.select();
+            document.execCommand('copy');
+            const btnText = document.getElementById('copy-btn-text');
+            btnText.textContent = "已成功複製到剪貼簿！";
+            setTimeout(() => {
+                btnText.textContent = "一鍵複製全部腳本";
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
