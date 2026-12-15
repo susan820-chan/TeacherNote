@@ -679,6 +679,78 @@
 
       const caseBadges = item.cases
         .map(c => `<span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">${c}</span>`)
+        .join(' ');
+
+      const blurClass = isRecallActive ? 'recall-target recall-blur' : 'recall-target';
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">${item.type}</span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">${item.label}</h3>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${caseBadges}</div>
+        </div>
+        <div class="space-y-3 text-sm leading-relaxed">
+          <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-indigo-100 dark:border-slate-700">
+            <span class="font-bold text-indigo-700 dark:text-indigo-300">① 破題切入：</span>
+            <span class="text-slate-700 dark:text-slate-200 ${blurClass}">${item.hook}</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-indigo-100 dark:border-slate-700">
+            <span class="font-bold text-indigo-700 dark:text-indigo-300">② 中段展開：</span>
+            <span class="text-slate-700 dark:text-slate-200 ${blurClass}">${item.body}</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-indigo-100 dark:border-slate-700">
+            <span class="font-bold text-indigo-700 dark:text-indigo-300">③ 結尾昇華：</span>
+            <span class="text-slate-700 dark:text-slate-200 ${blurClass}">${item.ending}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 5. 主動回憶（背誦遮罩）模式 ====================
+    let isRecallActive = false;
+
+    function initRecallMode() {
+      const toggleBtn = document.getElementById('recallToggleBtn');
+      const btnText = document.getElementById('recallBtnText');
+      if (!toggleBtn) return;
+
+      toggleBtn.addEventListener('click', () => {
+        isRecallActive = !isRecallActive;
+        const targets = document.querySelectorAll('.recall-target');
+
+        targets.forEach(el => {
+          if (isRecallActive) {
+            el.classList.add('recall-blur');
+            el.classList.remove('revealed');
+          } else {
+            el.classList.remove('recall-blur', 'revealed');
+          }
+        });
+
+        if (isRecallActive) {
+          toggleBtn.classList.remove('bg-stone-100', 'hover:bg-stone-200', 'dark:bg-slate-800', 'dark:hover:bg-slate-700', 'text-slate-700', 'dark:text-slate-200');
+          toggleBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700', 'text-white');
+          if (btnText) btnText.textContent = '關閉遮罩';
+          showToast('已開啟「背誦遮罩」，點擊模糊處可偷看');
+        } else {
+          toggleBtn.classList.add('bg-stone-100', 'hover:bg-stone-200', 'dark:bg-slate-800', 'dark:hover:bg-slate-700', 'text-slate-700', 'dark:text-slate-200');
+          toggleBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'text-white');
+          if (btnText) btnText.textContent = '背誦遮罩';
+          showToast('已關閉「背誦遮罩」');
+        }
+      });
+
+      // 點擊單一遮罩文字可切換顯示／隱藏（支援動態渲染內容）
+      document.addEventListener('click', (e) => {
+        const target = e.target.closest('.recall-target.recall-blur');
+        if (target) {
+          target.classList.toggle('revealed');
+        }
+      });
+    }
+
     // ==================== 6. 閱讀模式切換（日間／護眼／夜間） ====================
     function initTheme() {
       const btn = document.getElementById('themeToggleBtn');
