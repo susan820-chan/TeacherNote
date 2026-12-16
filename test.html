@@ -372,7 +372,19 @@
     }
 
     ul.note-list li {
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.35rem;
+    }
+
+    ul.note-list ul.sub-list,
+    ul.note-list ol.sub-list {
+      margin-left: 1.35rem;
+      margin-top: 0.25rem;
+      margin-bottom: 0.25rem;
+    }
+
+    ul.note-list ul.sub-list li,
+    ul.note-list ol.sub-list li {
+      margin-bottom: 0.22rem;
     }
 
     ul.note-list li strong {
@@ -399,6 +411,35 @@
       margin: 0.5rem 0;
       font-family: "JetBrains Mono", "Noto Sans TC", monospace;
       font-size: 0.92rem;
+    }
+
+    /* 乾淨 HTML 直式分數排版（取代原始 LaTeX \dfrac） */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.2rem;
+      font-size: 0.88em;
+      line-height: 1.2;
+    }
+
+    .frac-num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.3rem 0.1rem;
+      text-align: center;
+    }
+
+    .frac-den {
+      padding: 0.1rem 0.3rem 0;
+      text-align: center;
+    }
+
+    /* 根號上橫線樣式（取代原始 LaTeX \sqrt） */
+    .sqrt-over {
+      border-top: 1.5px solid currentColor;
+      padding: 0 2px;
+      display: inline-block;
     }
 
     .box-tip {
@@ -885,9 +926,11 @@
           <li><strong>典型表現測驗（Typical Performance Test）</strong>：評估受試者在日常生活情境中的代表性特質、態度、偏好或性格；<span class="cloze">沒有標準答案或對錯之別</span>，僅需依真實狀態作答（如職業興趣測驗、人格量表、自陳量表）。</li>
           <li><strong>測驗偏差（Test Bias）</strong>：當測驗題目使特定性別、文化或社經背景群體，在實質能力相同的情況下，因題幹涉及與測驗目標無關的環境資源差異而產生作答優劣勢。</li>
           <li><strong>其他測驗分類與三大用途</strong>：
-            (1) <strong>教育目標</strong>：認知（成就）測驗、情意測驗（態度、人格）、動作技能（實作）；
-            (2) <strong>標準化程度</strong>：標準化測驗、教師自編測驗、實驗性測量；
-            (3) <strong>測驗三大用途</strong>：<span class="cloze">教學回饋、行政教學品質控管、輔導學生學習</span>。
+            <ul class="sub-list">
+              <li><strong>(1) 教育目標</strong>：認知（成就）測驗、情意測驗（態度、人格）、動作技能（實作）。</li>
+              <li><strong>(2) 標準化程度</strong>：標準化測驗、教師自編測驗、實驗性測量。</li>
+              <li><strong>(3) 測驗三大用途</strong>：<span class="cloze">教學回饋、行政教學品質控管、輔導學生學習</span>。</li>
+            </ul>
           </li>
         </ul>
 
@@ -930,15 +973,27 @@
 
         <h3 class="sec-title">3. 測驗編製步驟、細目表與題型設計</h3>
         <ul class="note-list">
-          <li><strong>優良成就測驗五大編製步驟</strong>：1. 準備編製計畫 → 2. 設計雙向細目表、選定題型 → 3. 編擬測驗試題 → 4. 試題審查 → 5. 試題與測驗分析、新測驗編輯。</li>
+          <li><strong>優良成就測驗五大編製步驟</strong>：
+            <ol class="sub-list">
+              <li>準備編製計畫</li>
+              <li>設計雙向細目表、選定題型</li>
+              <li>編擬測驗試題</li>
+              <li>試題審查</li>
+              <li>試題與測驗分析、新測驗編輯</li>
+            </ol>
+          </li>
           <li><strong>教學目標三領域層次</strong>：
-            (1) <strong>認知領域（Bloom 雙向細目表橫軸）</strong>：<span class="cloze">記憶 → 理解 → 應用 → 分析 → 評鑑 → 創造</span>（縱軸為教材內容，評出本次範圍）；
-            (2) <strong>情意領域</strong>：<span class="cloze">接受 → 反應 → 評價 → 重組 → 內化</span>；
-            (3) <strong>動作技能領域</strong>：<span class="cloze">感知 → 準備 → 模仿 → 自動化 → 複雜動作 → 創作</span>。
+            <ul class="sub-list">
+              <li><strong>(1) 認知領域（Bloom 雙向細目表橫軸）</strong>：<span class="cloze">記憶 → 理解 → 應用 → 分析 → 評鑑 → 創造</span>（縱軸為教材內容，評出本次範圍）。</li>
+              <li><strong>(2) 情意領域</strong>：<span class="cloze">接受 → 反應 → 評價 → 重組 → 內化</span>。</li>
+              <li><strong>(3) 動作技能領域</strong>：<span class="cloze">感知 → 準備 → 模仿 → 自動化 → 複雜動作 → 創作</span>。</li>
+            </ul>
           </li>
           <li><strong>作答反應題型分類</strong>：
-            (1) <strong>選擇反應式試題（Selected-Response Items）</strong>：不需自己創造答案，從選項中辨認或選出正確／最佳答案，包含<span class="cloze">是非題、選擇題、配合題</span>；
-            (2) <strong>限制反應式試題（Restricted-Response Items）</strong>：屬「建構反應」一種，須自己寫出答案，但作答內容、長度或形式受具體限制，包含<span class="cloze">填充題、簡答題、限制式申論題</span>（如「請列舉出三種……」；一般補充題亦涵蓋簡答與申論）。
+            <ul class="sub-list">
+              <li><strong>(1) 選擇反應式試題（Selected-Response Items）</strong>：不需自己創造答案，從選項中辨認或選出正確／最佳答案，包含<span class="cloze">是非題、選擇題、配合題</span>。</li>
+              <li><strong>(2) 限制反應式試題（Restricted-Response Items）</strong>：屬「建構反應」一種，須自己寫出答案，但作答內容、長度或形式受具體限制，包含<span class="cloze">填充題、簡答題、限制式申論題</span>（如「請列舉出三種……」；一般補充題亦涵蓋簡答與申論）。</li>
+            </ul>
           </li>
         </ul>
 
@@ -1157,8 +1212,15 @@
 
         <ul class="note-list">
           <li><strong>形成性評鑑 vs. 總結性評鑑</strong>：
-            (1) <strong>形成性評鑑目的</strong>：過程監控、即時回饋、診斷修訂、優化課程品質與學習成效；兩項具體做法：① <strong>課堂教學觀察與即時回饋</strong>（入班觀課紀錄、階段性問卷／訪談、議課滾動修正）；② <strong>單元形成性評量與歷程分析</strong>（隨堂測驗／實作／學習歷程檔案、迷思診斷、差異化補救教學）。
-            (2) <strong>總結性評鑑目的</strong>：整體成效評估、目標達成檢核、政策決策依據（續辦／推廣／廢止）。
+            <ul class="sub-list">
+              <li><strong>(1) 形成性評鑑目的</strong>：過程監控、即時回饋、診斷修訂、優化課程品質與學習成效。
+                <ul class="sub-list">
+                  <li><strong>具體做法 ① 課堂教學觀察與即時回饋</strong>：入班觀課紀錄、階段性問卷／訪談、議課滾動修正。</li>
+                  <li><strong>具體做法 ② 單元形成性評量與歷程分析</strong>：隨堂測驗／實作／學習歷程檔案、迷思診斷、差異化補救教學。</li>
+                </ul>
+              </li>
+              <li><strong>(2) 總結性評鑑目的</strong>：整體成效評估、目標達成檢核、政策決策依據（續辦／推廣／廢止）。</li>
+            </ul>
           </li>
         </ul>
 
@@ -1195,16 +1257,25 @@
           </table>
         </div>
 
-        <h3 class="sec-title">3. 多元評量、新興評量模式與差異化教學連結</h3>
+        <h3 class="sec-title">3. 多元評量、新興評量與差異化教學連結</h3>
         <ul class="note-list">
-          <li><strong>實作評量（Performance Assessment）</strong>：「做中評量、用中展現」（口訣：<span class="cloze">情境做、方式多、標準彈</span>），在真實或模擬情境動手操作（海報、角色扮演、辨認測驗、作品集、口頭發表）；彈性規準將質性表現轉化為量化等級描述，多用於形成性歷程，呼應核心素養「溝通互動」。</li>
-          <li><strong>真實評量（Authentic Assessment）</strong>：強調任務具備真實性（Authenticity），扣合現實生活中的複雜疑難情境，解決真實生活問題。</li>
-          <li><strong>檔案評量／學習歷程檔案（Portfolio Assessment）</strong>：「看成長、不比人」（口訣：<span class="cloze">記錄學、看進步、能診斷</span>），有系統長期蒐集作品與自我省思札記，追蹤個別成長、作為補救教學與學習扶助依據，呼應「自主行動」（自我反思、監控）與「社會參與」。</li>
-          <li><strong>動態評量（Dynamic Assessment）</strong>：奠基於維高斯基（L. Vygotsky）的<span class="cloze">近側發展區 (ZPD)</span>，打破傳統測驗不能指導的限制，採取「<span class="cloze">測驗－教學介入（給予鷹架／提示）－再測驗</span>」模式，診斷學習者的潛在發展潛能與學習歷程。</li>
-          <li><strong>評分規準（Rubrics）研製四步驟</strong>：<span class="cloze">收集學生作品樣本分類並寫下理由 → 歸納表現面向 → 撰寫各等級之具體行為描述 → 現場測試並反覆修正</span>。</li>
+          <li><strong>實作評量 (Performance Assessment)</strong>（口訣：<span class="cloze">情境做、方式多、標準彈</span>）：在真實或模擬情境實際動手操作、解決問題並展現技能（海報、角色扮演、辨認測驗、實驗、企劃、口頭發表）；彈性規準將質性表現轉化為量化等級描述；對應差異化教學「用強項達標」，多用於形成性歷程，呼應核心素養溝通互動。</li>
+          <li><strong>真實評量 (Authentic Assessment)</strong>：強調任務具備真實性（Authenticity），扣合現實生活中的複雜疑難情境並解決真實生活問題。</li>
+          <li><strong>檔案評量 (Portfolio Assessment)</strong>（口訣：<span class="cloze">記錄學、看進步、能診斷</span>）：有系統、有目的地長期蒐集學習歷程多樣作品與成果，結合自評省思札記與評分規準，追蹤個別成長（不比人）、作為補救教學與學習扶助依據；對應動態評量、自主行動（自我反思監控）與社會參與。</li>
+          <li><strong>動態評量 (Dynamic Assessment)</strong>：奠基於維高斯基 (L. Vygotsky) 近側發展區 (ZPD)，打破傳統測驗不能指導的限制，採取「<span class="cloze">測驗－教學介入（給予鷹架／提示）－再測驗</span>」模式，診斷潛在發展潛能與學習歷程。</li>
+          <li><strong>評分規準（Rubrics）研製四步驟</strong>：
+            <ol class="sub-list">
+              <li><span class="cloze">收集學生作品樣本分類並寫下理由</span></li>
+              <li><span class="cloze">歸納表現面向</span></li>
+              <li><span class="cloze">撰寫各等級之具體行為描述</span></li>
+              <li><span class="cloze">現場測試並反覆修正</span></li>
+            </ol>
+          </li>
           <li><strong>其他記錄與安置工具</strong>：
-            (1) <strong>軼事紀錄</strong>：紀錄學生在特定事件中的具體行為表現；
-            (2) <strong>學習風格問卷（非考試）</strong>：屬<span class="cloze">安置性評量</span>（三字訣：先了解、再設計），辨識視覺／言辭、行動／思考特質，協助教師一開始就教得合適。
+            <ul class="sub-list">
+              <li><strong>(1) 軼事紀錄</strong>：紀錄學生在特定事件中的具體行為表現。</li>
+              <li><strong>(2) 學習風格問卷（非考試）</strong>：屬<span class="cloze">安置性評量</span>（三字訣：先了解、再設計），辨識視覺／言辭、行動／思考特質，協助教師一開始就教得合適。</li>
+            </ul>
           </li>
         </ul>
 
@@ -1267,11 +1338,16 @@
           </table>
         </div>
 
-        <h3 class="sec-title">2. 古典試題分析指標與猜測校正公式</h3>
+        <h3 class="sec-title">2. 古典試題分析指標、教學敏感度與猜測校正</h3>
         <ul class="note-list">
-          <li><strong>難度（$P$）</strong>：公式 $(P_H + P_L)/2$，以 <span class="cloze">0.4 ～ 0.6</span> 為佳；難度適中約 0.5 時鑑別度最高，極高或極低會限制鑑別度。</li>
-          <li><strong>鑑別度（$D$）</strong>：公式 $P_H - P_L$，<span class="cloze">0.4 以上</span>優良；鑑別度低的題目不一定降低整體效度（如針對特定重要教學目標的檢核題，多數人答對仍具高度效度）。</li>
-          <li><strong>誘答力（Distractor Power）</strong>：須符合兩條件——(1) <span class="cloze">至少有一個低分組選擇任何一個不正確選項</span>；(2) <span class="cloze">選擇不正確選項的低分組人數應高於高分組人數</span>（優良誘答選項能成功吸引低分組）。</li>
+          <li><strong>難度（P）</strong>：公式為 <span class="frac"><span class="frac-num">P<sub>H</sub> ＋ P<sub>L</sub></span><span class="frac-den">2</span></span>，以 <span class="cloze">0.4 ～ 0.6</span> 為佳；難度適中約 0.5 時鑑別度最高，難度極高或極低會限制鑑別度。</li>
+          <li><strong>鑑別度（D）</strong>：公式為 P<sub>H</sub> − P<sub>L</sub>，<span class="cloze">0.4 以上</span>優良；但鑑別度低的題目不一定導致整體測驗效度降低（針對特定重要教學目標的檢核題，即使多數人答對仍具高度效度）。</li>
+          <li><strong>誘答力（Distractor Power）</strong>：須符合兩條件——
+            <ul class="sub-list">
+              <li><strong>(1)</strong> <span class="cloze">至少有一個低分組選擇任何一個不正確選項</span>。</li>
+              <li><strong>(2)</strong> <span class="cloze">選擇不正確選項的低分組人數應高於高分組人數</span>（優良誘答選項能成功吸引低分組）。</li>
+            </ul>
+          </li>
           <li><strong>樣本依賴性</strong>：古典測驗理論下，難度及鑑別度的估計皆屬於<span class="cloze">樣本依賴</span>，並非固定不變。</li>
         </ul>
 
@@ -1292,8 +1368,8 @@
               </tr>
               <tr>
                 <td><strong>比較對象與公式</strong></td>
-                <td>高分組 vs. 低分組（$P_H - P_L$）</td>
-                <td>教學後（精熟） vs. 教學前（非精熟）（$P_{\text{教學後}} - P_{\text{教學前}}$）</td>
+                <td>高分組 vs. 低分組（P<sub>H</sub> − P<sub>L</sub>）</td>
+                <td>教學後（精熟） vs. 教學前（非精熟）（P<sub>教學後</sub> − P<sub>教學前</sub>）</td>
               </tr>
               <tr>
                 <td><strong>核心邏輯</strong></td>
@@ -1302,7 +1378,7 @@
               </tr>
               <tr>
                 <td><strong>理想狀況</strong></td>
-                <td>題目要能難倒低分組，讓高分組答對（$\ge 0.4$）</td>
+                <td>題目要能難倒低分組，讓高分組答對（≥ 0.4）</td>
                 <td>教學後應全員答對、教學前則否（<span class="cloze">0.6 ～ 1</span> 最佳）</td>
               </tr>
             </tbody>
@@ -1310,49 +1386,53 @@
         </div>
 
         <div class="box-formula">
-          <strong>猜測校正公式（$S$ 為以答對題數計算之校正分數，非標準化 $T$ 分數）：</strong><br>
-          • <strong>消極校正（倒扣）：</strong> $S = \text{答對題數} - \dfrac{\text{答錯題數}}{\text{試題選項數} - 1}$<br>
-          • <strong>積極校正（未答補償）：</strong> $S = \text{答對題數} + \dfrac{\text{未答題數}}{\text{試題選項數}}$
+          <strong>猜測校正公式（S 為以答對題數計算之校正分數，非標準化 T 分數）：</strong><br>
+          • <strong>消極校正（倒扣）：</strong> S ＝ 答對題數 −
+          <span class="frac"><span class="frac-num">答錯題數</span><span class="frac-den">試題選項數 − 1</span></span><br>
+          • <strong>積極校正（未答補償）：</strong> S ＝ 答對題數 ＋
+          <span class="frac"><span class="frac-num">未答題數</span><span class="frac-den">試題選項數</span></span>
         </div>
 
         <h3 class="sec-title">3. S-P 表分析（Student-Problem Table，佐藤隆博；區分學習共同體佐藤學）</h3>
         <ul class="note-list">
           <li><strong>S 曲線（學生曲線）</strong>：代表學生得分累積界線；依全班總分<span class="cloze">由高至低</span>排序描繪，曲線越往右代表得分越高／能力越強。</li>
           <li><strong>P 曲線（試題曲線）</strong>：代表試題通過率（難易度）累積界線；依答對人數（通過率）<span class="cloze">由高至低（由易到難）</span>排序描繪。</li>
-          <li><strong>差異係數（$D$）公式</strong>：$D = \dfrac{\text{S 曲線與 P 曲線之間的分離面積}}{\text{隨機情況下 S-P 曲線所圍部分的期望值}}$。</li>
+          <li><strong>差異係數（D）公式</strong>：D ＝
+            <span class="frac"><span class="frac-num">S 曲線與 P 曲線之間的分離面積</span><span class="frac-den">隨機情況下 S-P 曲線所圍部分的期望值</span></span>
+          </li>
         </ul>
 
         <div class="table-wrap">
           <table class="note-table">
             <thead>
               <tr>
-                <th>差異係數 $D$ 數值</th>
+                <th>差異係數 D 數值</th>
                 <th>判讀意義與診斷</th>
-                <th>試題注意係數 $CS_i$ 燈號判讀（異常＝高分錯、低分對）</th>
+                <th>試題注意係數 CS<sub>i</sub> 燈號判讀（異常＝高分錯、低分對）</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>$D = 0$</strong></td>
+                <td><strong>D ＝ 0</strong></td>
                 <td><span class="cloze">完美量尺</span></td>
-                <td rowspan="2"><strong>$&lt; 0.50$（綠燈）</strong>：試題優良，答題模式正常，能測出學生程度</td>
+                <td rowspan="2"><strong>&lt; 0.50（綠燈）</strong>：試題優良，答題模式正常，能測出學生程度</td>
               </tr>
               <tr>
-                <td><strong>$D \approx 0.5$</strong></td>
+                <td><strong>D ≈ 0.5</strong></td>
                 <td>多數正常測驗，具備合理同質性</td>
               </tr>
               <tr>
-                <td><strong>$D &lt; 0.40$</strong></td>
+                <td><strong>D &lt; 0.40</strong></td>
                 <td>含有異質因素，須對試題或教學進行檢討</td>
-                <td><strong>$0.50 \sim 0.60$（黃燈）</strong>：尚可，可能有少數高分群粗心或低分群猜對</td>
+                <td><strong>0.50 ～ 0.60（黃燈）</strong>：尚可，可能有少數高分群粗心或低分群猜對</td>
               </tr>
               <tr>
-                <td><strong>$D &gt; 0.65$</strong></td>
+                <td><strong>D &gt; 0.65</strong></td>
                 <td>測驗含有過多異質成分、太亂</td>
-                <td rowspan="2"><strong>$&gt; 0.60$（紅燈）</strong>：試題不佳需修改（高分錯多、低分對多，可能語病、給錯答案或誘答力出問題）</td>
+                <td rowspan="2"><strong>&gt; 0.60（紅燈）</strong>：試題不佳需修改（高分錯多、低分對多，可能語病、給錯答案或誘答力出問題）</td>
               </tr>
               <tr>
-                <td><strong>$D = 1$</strong></td>
+                <td><strong>D ＝ 1</strong></td>
                 <td>純粹由隨機因素造成，<span class="cloze">測驗無鑑別度</span></td>
               </tr>
             </tbody>
@@ -1365,7 +1445,7 @@
               <tr>
                 <th>試題四分區</th>
                 <th>試題類型與特徵</th>
-                <th>學生注意係數 $CP_j$ 數值與六分區行為診斷（$0\sim 0.5$正常；$0.5\sim 0.75$嚴重；$&gt;0.75$非常嚴重）</th>
+                <th>學生注意係數 CP<sub>j</sub> 數值與六分區行為診斷（0～0.5正常；0.5～0.75嚴重；&gt;0.75非常嚴重）</th>
               </tr>
             </thead>
             <tbody>
@@ -1464,7 +1544,7 @@
 
         <div class="box-tip">
           <strong>🎯 考場易混淆辨析：</strong><br>
-          1. <strong>教學敏感度公式</strong>：常模鑑別度是「高減低 ($P_H - P_L$)」，效標教學敏感度是「<strong>教學後減教學前 ($P_{\text{後}} - P_{\text{前}}$)</strong>」，數值落於 $0.6 \sim 1$ 最佳。<br>
+          1. <strong>教學敏感度公式</strong>：常模鑑別度是「高減低 (P<sub>H</sub> − P<sub>L</sub>)」，效標教學敏感度是「<strong>教學後減教學前 (P<sub>後</sub> − P<sub>前</sub>)</strong>」，數值落於 0.6 ～ 1 最佳。<br>
           2. <strong>誘答力 vs. 猜測度</strong>：誘答力希望「越高越好」，猜測度希望「越低越好」，切勿弄反！
         </div>
       </div>
@@ -1485,8 +1565,8 @@
       <div class="editable-area" data-editable-id="mod4-content">
         <h3 class="sec-title">1. 古典測驗理論（CTT）與測量誤差分析</h3>
         <div class="box-formula">
-          • <strong>古典測驗基本公式：</strong> $X = T + E$（實得分數 ＝ 真實分數 ＋ 誤差分數）<br>
-          • <strong>信度與誤差關係：</strong> $\text{信度係數} + \text{誤差係數} = 1$（優良測驗信度最好 <span class="cloze">&gt; 0.8</span>，心理測驗可容忍至 <span class="cloze">0.7</span>）
+          • <strong>古典測驗基本公式：</strong> X ＝ T ＋ E（實得分數 ＝ 真實分數 ＋ 誤差分數）<br>
+          • <strong>信度與誤差關係：</strong> 信度係數 ＋ 誤差係數 ＝ 1（優良測驗信度最好 <span class="cloze">&gt; 0.8</span>，心理測驗可容忍至 <span class="cloze">0.7</span>）
         </div>
         <ul class="note-list">
           <li><strong>測驗長度與信度原理</strong>：增加同質題目能提高信度，是因為稀釋偶然誤差並使真分數變異增加快於誤差變異。</li>
@@ -1523,17 +1603,30 @@
         <h3 class="sec-title">2. 常模參照與效標參照之信度估計</h3>
         <ul class="note-list">
           <li><strong>常模參照測驗四類信度估計</strong>：
-            (1) <strong>重測信度（穩定係數）</strong>：同一份試卷、同一批學生、不同時間點施測的相關；
-            (2) <strong>複本信度</strong>：平行等值複本施測的相關；
-            (3) <strong>內部一致性信度</strong>（僅有一次測驗數據時評估可靠性，<strong>不適用於速度測驗</strong>）：
-              ① <strong>折半信度</strong>：分為兩半（如奇偶題）求相關，須用<span class="cloze">斯布公式 (Spearman-Brown)</span> 校正：$R = \dfrac{2r}{1+r}$（僅反映「內容取樣」誤差，無法反映「時間取樣」誤差）；
-              ② <strong>庫李信度（KR-20 / KR-21）</strong>：教檢三重點——<strong>1. 二元計分（是非題或選擇題）；2. 題目難度低；3. 用於認知領域，非速度測驗</strong>；
-              ③ <strong>Cronbach $\alpha$</strong>：<span class="cloze">多重計分</span>，特別適用於態度量表；
-            (4) <strong>評分者信度（專家信度）</strong>：評估主觀評分一致性。
+            <ul class="sub-list">
+              <li><strong>(1) 重測信度（穩定係數）</strong>：同一份試卷、同一批學生、不同時間點施測的相關。</li>
+              <li><strong>(2) 複本信度</strong>：平行等值複本施測的相關。</li>
+              <li><strong>(3) 內部一致性信度</strong>（僅有一次測驗數據時評估可靠性，<strong>不適用於速度測驗</strong>）：
+                <ul class="sub-list">
+                  <li><strong>① 折半信度</strong>：分為兩半（如奇偶題）求相關，須用<span class="cloze">斯布公式 (Spearman-Brown)</span> 校正：R ＝ <span class="frac"><span class="frac-num">2r</span><span class="frac-den">1 ＋ r</span></span>（僅反映「內容取樣」誤差，無法反映「時間取樣」誤差）。</li>
+                  <li><strong>② 庫李信度（KR-20 / KR-21）</strong>：教檢三重點——
+                    <ol class="sub-list">
+                      <li><strong>二元計分（是非題或選擇題）</strong>。</li>
+                      <li><strong>題目難度低</strong>。</li>
+                      <li><strong>用於認知領域，非速度測驗</strong>。</li>
+                    </ol>
+                  </li>
+                  <li><strong>③ Cronbach α</strong>：<span class="cloze">多重計分</span>，特別適用於態度量表。</li>
+                </ul>
+              </li>
+              <li><strong>(4) 評分者信度（專家信度）</strong>：評估主觀評分一致性。</li>
+            </ul>
           </li>
           <li><strong>效標參照測驗信度估計</strong>：
-            (1) <strong>百分比一致性</strong>：受試者兩次被分類在相同類別（同為「精熟」或同為「非精熟」）的比例，公式 <span class="cloze">$(A+D)/N$</span>；
-            (2) <strong>科恆 $K$ 係數（Cohen's $\kappa$）</strong>：扣除「純粹因機會而猜對／巧合」造成的一致性。
+            <ul class="sub-list">
+              <li><strong>(1) 百分比一致性</strong>：受試者兩次被分類在相同類別（同為「精熟」或同為「非精熟」）的比例，公式 <span class="cloze">(A ＋ D) ÷ N</span>。</li>
+              <li><strong>(2) 科恆 K 係數（Cohen's κ）</strong>：扣除「純粹因機會而猜對／巧合」造成的一致性。</li>
+            </ul>
           </li>
         </ul>
 
@@ -1588,7 +1681,7 @@
               <tr>
                 <td><strong>測驗難度</strong></td>
                 <td><span class="cloze">適中最好</span></td>
-                <td>$P$ 值接近 $0.50$ 最完美；太難（全 0 分）或太簡單（全 100 分）使變異量變小，信度降低</td>
+                <td>P 值接近 0.50 最完美；太難（全 0 分）或太簡單（全 100 分）使變異量變小，信度降低</td>
               </tr>
               <tr>
                 <td><strong>評分客觀性</strong></td>
@@ -1600,10 +1693,22 @@
         </div>
 
         <div class="box-tip">
-          <strong>📝 考古實戰題（仁愛國中 7 天暑期英語會話班前後測用同一份試卷）：</strong><br>
-          (1) <strong>適用信度</strong>：<span class="cloze">重測信度（穩定係數）</span>——同一份試卷、同一批學生、不同時間點（第 1 天與第 7 天）施測。<br>
-          (2) <strong>2 項測量誤差來源</strong>：① <strong>練習與記憶效應</strong>（間隔僅 7 天易記住前測題目致分數假性提高）；② <strong>受測者身心狀態與環境差異</strong>（第 1 天新鮮感 vs. 第 7 天疲乏或歸心似箭，及天候噪音差異）。<br>
-          (3) <strong>2 種評估效度作法</strong>：① <strong>內容效度</strong>（編製雙向細目表並請英語科專家教師審查）；② <strong>效標關聯效度</strong>（與課堂外師會話互動成績或標準化檢定如 GEPT 求相關）。
+          <strong>📝 考古實戰題（仁愛國中 7 天暑期英語會話班前後測用同一份試卷）：</strong>
+          <ul class="note-list" style="margin-top: 0.35rem; margin-bottom: 0;">
+            <li><strong>(1) 適用信度</strong>：<span class="cloze">重測信度（穩定係數）</span>——同一份試卷、同一批學生、不同時間點（第 1 天與第 7 天）施測。</li>
+            <li><strong>(2) 2 項測量誤差來源</strong>：
+              <ul class="sub-list">
+                <li><strong>① 練習與記憶效應</strong>：間隔僅 7 天易記住前測題目致分數假性提高。</li>
+                <li><strong>② 受測者身心狀態與環境差異</strong>：第 1 天新鮮感 vs. 第 7 天疲乏或歸心似箭，及天候噪音差異。</li>
+              </ul>
+            </li>
+            <li><strong>(3) 2 種評估效度作法</strong>：
+              <ul class="sub-list">
+                <li><strong>① 內容效度</strong>：編製雙向細目表並請英語科專家教師審查。</li>
+                <li><strong>② 效標關聯效度</strong>：與課堂外師會話互動成績或標準化檢定如 GEPT 求相關。</li>
+              </ul>
+            </li>
+          </ul>
         </div>
 
         <h3 class="sec-title">4. 測量標準誤（SEM）與信賴區間計算</h3>
@@ -1641,9 +1746,9 @@
         </div>
 
         <div class="box-formula">
-          <strong>測量標準誤公式：</strong> $SEM = S_x\sqrt{1 - r_{xx}}$（$S_x$ 為測驗總分標準差，$r_{xx}$ 為信度係數）<br>
-          • 當信度 $r_{xx} = 1$（完全可信）時，$SEM = 0$；當信度 $r_{xx} = 0$（完全不可信）時，$SEM = S_x$。<br>
-          • <strong>計算例：</strong> 已知 $S_x = 15$、$r_{xx} = 0.91$，則 $SEM = 15\sqrt{1-0.91} = 15 \times 0.3 = 4.5$。若小明考 100 分，其 <strong>95% 信賴區間</strong>為 $100 \pm 1.96 \times 4.5 \approx 100 \pm 9$（即 <strong>91 ～ 109 分</strong>，防止過度解讀一兩分差距）。
+          <strong>測量標準誤公式：</strong> SEM ＝ S<sub>x</sub> × √<span class="sqrt-over">1 − r<sub>xx</sub></span>（S<sub>x</sub> 為測驗總分標準差，r<sub>xx</sub> 為信度係數）<br>
+          • 當信度 r<sub>xx</sub> ＝ 1（完全可信）時，SEM ＝ 0；當信度 r<sub>xx</sub> ＝ 0（完全不可信）時，SEM ＝ S<sub>x</sub>。<br>
+          • <strong>計算例：</strong> 已知 S<sub>x</sub> ＝ 15、r<sub>xx</sub> ＝ 0.91，則 SEM ＝ 15 × √<span class="sqrt-over">1 − 0.91</span> ＝ 15 × 0.3 ＝ 4.5。若小明考 100 分，其 <strong>95% 信賴區間</strong>為 100 ± 1.96 × 4.5 ≈ 100 ± 9（即 <strong>91 ～ 109 分</strong>，防止過度解讀一兩分差距）。
         </div>
 
         <div class="table-wrap">
@@ -1659,7 +1764,7 @@
               <tr>
                 <td><strong>68% 信賴水準</strong></td>
                 <td><span class="cloze">1.00</span></td>
-                <td>真分數落在 $\pm 1\text{ SEM}$ 內的機率約 68%</td>
+                <td>真分數落在 ±1 SEM 內的機率約 68%</td>
               </tr>
               <tr>
                 <td><strong>95% 信賴水準</strong></td>
@@ -1692,7 +1797,19 @@
       <div class="editable-area" data-editable-id="mod5-content">
         <h3 class="sec-title">1. 效度三大取向與七大類型完整對照</h3>
         <ul class="note-list">
-          <li><strong>效度標準與定義</strong>：優良測驗效度建議在 <span class="cloze">0.8 以上</span>；效度是指測驗能測出其所欲測量特質的程度（準不準）。</li>
+          <li><strong>信度與效度三大核心鐵律</strong>：
+            <ol class="sub-list">
+              <li><span class="cloze">有效度必有信度（信度是效度的必要條件）</span></li>
+              <li><span class="cloze">有信度未必有效度</span></li>
+              <li><span class="cloze">先測信度再測效度</span></li>
+            </ol>
+          </li>
+          <li><strong>射箭譬喻</strong>：
+            <ul class="sub-list">
+              <li><strong>高信度</strong>：箭每次都射在同一個點上（很密集），不管那個點是不是靶心。</li>
+              <li><strong>高效度</strong>：箭每一發都準確射中紅心。</li>
+            </ul>
+          </li>
         </ul>
 
         <div class="table-wrap">
@@ -1743,14 +1860,14 @@
               <tr>
                 <td>6. <strong>聚斂效度</strong><br>(Convergent)</td>
                 <td><span class="cloze">該像的要像</span></td>
-                <td>屬建構效度證據；用不同方法或工具測量「相同」特質，相關係數要高（$r$ 高，常見於 MTMM 矩陣）</td>
+                <td>屬建構效度證據；用不同方法或工具測量「相同」特質，相關係數要高（r 高，常見於 MTMM 矩陣）</td>
                 <td>新編的智力測驗，跟權威的魏氏智力測驗分數很像（高度相關）</td>
               </tr>
               <tr>
                 <td>7. <strong>區別效度</strong><br>(Discriminant)</td>
                 <td><span class="cloze">不該像的不像</span></td>
-                <td>屬建構效度證據；與測量「不同」特質的其他測驗，相關係數要低（$r$ 低），具區辨力</td>
-                <td>數學測驗分數跟閱讀測驗分數相關很低（$r=0.1$，證明未變成考閱讀力）</td>
+                <td>屬建構效度證據；與測量「不同」特質的其他測驗，相關係數要低（r 低），具區辨力</td>
+                <td>數學測驗分數跟閱讀測驗分數相關很低（r ＝ 0.1，證明未變成考閱讀力）</td>
               </tr>
             </tbody>
           </table>
@@ -1807,42 +1924,45 @@
 
         <div class="box-tip">
           <strong>📝 經典考古題解析（余老師題數刪減題）：</strong><br>
-          余老師自編 80 題國語文成就測驗（信度 $0.85$），若依原命題雙向細目表的題數比例將測驗刪減為 45 題，則縮減後測驗的信度與效度有何變化？<br>
+          余老師自編 80 題國語文成就測驗（信度 0.85），若依原命題雙向細目表的題數比例將測驗刪減為 45 題，則縮減後測驗的信度與效度有何變化？<br>
           👉 <strong>答案：<span class="cloze">信度降低，效度不會提高</span></strong>（題數減少使隨機誤差比例上升故信度降低；雖按原比例維持取樣結構，但題數變少不會使效度提高）。
         </div>
 
-        <h3 class="sec-title">3. 標準分數（$Z$ 分數、$T$ 分數）與常態分布比例</h3>
+        <h3 class="sec-title">3. 標準分數（Z 分數、T 分數）與常態分布比例</h3>
         <div class="box-formula">
-          • <strong>$Z$ 分數公式：</strong> $Z = \dfrac{\text{實得分數} - \text{平均分數}}{\text{標準差}} = \dfrac{X - \bar{X}}{S}$（平均數 $= 0$，標準差 $= 1$）<br>
-          • <strong>$T$ 分數公式：</strong> $T = 50 + 10Z$（直線轉換，消除負號與小數點；平均數 $= 50$，標準差 $= 10$）
+          • <strong>Z 分數公式：</strong> Z ＝
+          <span class="frac"><span class="frac-num">實得分數 − 平均分數</span><span class="frac-den">標準差</span></span> ＝
+          <span class="frac"><span class="frac-num">X − X̄</span><span class="frac-den">S</span></span>
+          （平均數 ＝ 0，標準差 ＝ 1）<br>
+          • <strong>T 分數公式：</strong> T ＝ 50 ＋ 10Z（直線轉換，消除負號與小數點；平均數 ＝ 50，標準差 ＝ 10）
         </div>
         <div class="table-wrap">
           <table class="note-table">
             <thead>
               <tr>
                 <th>常態分布標準差區間</th>
-                <th>對應 $Z$ 分數範圍</th>
-                <th>對應 $T$ 分數範圍</th>
+                <th>對應 Z 分數範圍</th>
+                <th>對應 T 分數範圍</th>
                 <th>曲線下面積比例（涵蓋人數比例）</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>平均數 $\pm 1s$</strong></td>
-                <td>$-1 \sim +1$</td>
-                <td>$40 \sim 60$</td>
+                <td><strong>平均數 ± 1s</strong></td>
+                <td>−1 ～ +1</td>
+                <td>40 ～ 60</td>
                 <td>約 <span class="cloze">68.26%</span>（單側約 34.13%）</td>
               </tr>
               <tr>
-                <td><strong>平均數 $\pm 2s$</strong></td>
-                <td>$-2 \sim +2$</td>
-                <td>$30 \sim 70$</td>
+                <td><strong>平均數 ± 2s</strong></td>
+                <td>−2 ～ +2</td>
+                <td>30 ～ 70</td>
                 <td>約 <span class="cloze">95.44%</span>（單側約 47.72%）</td>
               </tr>
               <tr>
-                <td><strong>平均數 $\pm 3s$</strong></td>
-                <td>$-3 \sim +3$</td>
-                <td>$20 \sim 80$</td>
+                <td><strong>平均數 ± 3s</strong></td>
+                <td>−3 ～ +3</td>
+                <td>20 ～ 80</td>
                 <td>約 <span class="cloze">99.72%</span>（單側約 49.86%）</td>
               </tr>
             </tbody>
@@ -1852,7 +1972,7 @@
         <div class="box-tip">
           <strong>🎯 考場易混淆辨析：</strong><br>
           1. <strong>同時效度 vs. 聚斂效度</strong>：題幹強調「以現有權威標準測驗（如魏氏）作為對照」時，答案鎖定<strong>同時效度</strong>；若強調「多特質多方法矩陣（MTMM）中不同工具測同一特質高度相關」，則選<strong>聚斂效度</strong>。<br>
-          2. <strong>校正猜測 $S$ vs. 標準化 $T$ 分數</strong>：猜測校正公式算出的 $S$ 仍屬原始答對題數調整分數，並非直線轉換後的標準分數 $T$。
+          2. <strong>校正猜測 S vs. 標準化 T 分數</strong>：猜測校正公式算出的 S 仍屬原始答對題數調整分數，並非直線轉換後的標準分數 T。
         </div>
       </div>
 
