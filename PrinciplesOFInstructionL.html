@@ -725,6 +725,7 @@
         let mouthInterval = null;
         let blinkInterval = null;
         let cachedVoices = [];
+        let activeUtterance = null; // 防止瀏覽器垃圾回收導致語音中斷
         let speechSessionId = 0; // 用於避免手機端連續切換時舊語音回呼干擾
 
         // 三種風格與男女教授的專屬口吻與聲學參數設定
@@ -754,21 +755,21 @@
 
         // 15 幕專屬的風趣與學者風格開場引導語（兼顧男女教授人設差異）
         const slideStyleHooks = {
-            1:  { hF: "哈囉同學們！林教授帶你破解第一關：你賣東西對方沒買就不算成交，老師教了學生沒學也不算有效教學喔！", hM: "各位好，我是陳博士，第一章開場先記「目起活評」加「價認自」，這兩個口訣幫你先穩拿基本分！", sF: "各位教育先進午安，林教授將從教學本質的認識論切入，系統性梳理教學四要素、Glaser 模式與 Peters 教育三規準。", sM: "諸位同仁好，陳博士在此以嚴謹的教學論視角，釐清教與學的雙向邏輯及有效教學的根本判準。" },
-            2:  { hF: "還在當台上的聖人嗎？快下來當身旁的引導者吧！林教授教你用秧田、馬蹄、叢集一秒搞定教室座位題！", hM: "比馬龍跟戈倫這對反義詞超愛考，陳博士教你記：比馬龍把學生往上捧，戈倫把表現往下壓，超好記吧！", sF: "本節聚焦當代教學典範自教師中心轉向學習者中心的歷程，深入剖析教師六大專業角色、雙維度情境與期望效應。", sM: "接下來請隨陳博士細究教學場域的物理與心理社會雙重結構，並辨析 Schön 反思實踐與期望效應之實務意涵。" },
-            3:  { hF: "觀課後回饋會談誰先講話？千萬別搶著給建議！林教授提醒你，讓授課老師先自我反思才是高情商正解！", hM: "教學效能跟教師效能感只差一個字，考場超愛挖坑！陳博士幫你把 Borich 關鍵行為跟 ALT 一次打包！", sF: "進入教學效能與評鑑指標的深度探討，本段系統論述 Borich 有效教學行為、ALT 學術學習時間及臨床視導三部曲。", sM: "從客觀成效與主觀信念的概念分界出發，陳博士將嚴密解析形成性與總結性評鑑之功能差異與視導實踐。" },
-            4:  { hF: "正給負拿、增變多、懲變少！林教授保證，背完這八字口訣，負增強跟懲罰你一輩子都不會再搞混！", hM: "免除留校罰寫到底是獎勵還是懲罰？陳博士大聲告訴你：拿走討厭的東西讓好行為變多，就是標準負增強！", sF: "第二章首節探討行為學習理論之學理基礎，釐清古典與操作制約之運作機制、增強懲罰四象限及編序教學原則。", sM: "本講次以行為主義刺激反應聯結為經緯，嚴謹界定四象限強化邏輯，並區隔負增強、懲罰與消弱之本質差異。" },
-            5:  { hF: "蓋聶九大事件背到頭暈嗎？林教授幫你切成課前三、課中三、課後三，再對上學生知覺，秒變超清晰流程圖！", hM: "奧蘇貝爾的接受學習才不是死背！陳博士帶你一次收服布魯納螺旋課程、前導組織跟蓋聶九事件！", sF: "深入認知學習理論的核心脈絡，本節對照布魯納發現學習與奧蘇貝爾意義學習，並整合訊息處理論與蓋聶教學事件。", sM: "由認知結構與訊息編碼視角切入，陳博士將系統梳理前導組織類型、後設認知監控及蓋聶學習條件論之教學轉化。" },
-            6:  { hF: "皮亞傑跟維高斯基到底誰先誰後？林教授教你一句話：皮亞傑等發展成熟，維高斯基用 ZPD 拉著你往前衝！", hM: "班杜拉自我效能四來源哪個最強？陳博士直接公布答案：自己成功過一次的「精熟經驗」威力無敵！", sF: "本節展開建構主義雙雄的深度學理對照，剖析個人建構與社會建構對發展與學習先後關係之分歧，並延伸班杜拉理論。", sM: "聚焦同化調適、近側發展區、鷹架撤除與觀察學習四階段，陳博士將引領各位精準掌握當代建構與社會學習核心。" },
-            7:  { hF: "ADDIE 跟 ASSURE 英文縮寫長好像？別慌！林教授送你「人、標、媒、用、參、評」，六個字直接秒殺 ASSURE！", hM: "想要在單堂課帥氣融入數位科技，找 ASSURE 就對了！陳博士帶你對照現代主義線性 SOP 跟微觀媒體設計！", sF: "第三章邁入系統化教學設計領域，本節首先剖析 ADDIE 五階段線性架構與 ASSURE 科技媒體融入六步驟之異同。", sM: "從實證客觀主義的系統設計觀點出發，陳博士將詳細闡述 ADDIE 宏觀流程與 ASSURE 強調學習者參與之微觀應用。" },
-            8:  { hF: "傳統備課先想活動，UbD 偏要倒著來！林教授告訴你，先想好「怎麼算真懂」，才不會變成瞎忙一場喔！", hM: "ARCS 記「注關自滿」，UbD 記「先評量後活動」！陳博士幫你把動機設計跟逆向設計變成考場送分題！", sF: "本節結合 Keller 的 ARCS 動機四要素與 Wiggins 及 McTighe 的 UbD 逆向設計三階段，探討深度理解與學習遷移。", sM: "針對動機激發與課程理解雙重命題，陳博士將系統化解析期望價值論轉化策略及理解六面向之評量設計理據。" },
-            9:  { hF: "星際大戰的 R2D2 跑來教育界啦！林教授帶你揭密兩個 R：遞迴加反省，直接把現代主義的 SOP 推翻重來！", hM: "考題一出現「後現代、非線性、去中心化」，陳博士叫你閉著眼睛也要秒選 Willis 的 R2D2 模式！", sF: "作為第三章的哲學深化，本節剖析 Willis(1995) 之 R2D2 模式如何體現後現代主義與詮釋學對傳統線性設計的反動。", sM: "透過現代主義 ADDIE 與後現代 R2D2 之典範對照，陳博士將嚴密論述遞迴、情境依賴、反省與參與式設計四大特徵。" },
-            10: { hF: "合作學習三兄弟 STAD、Jigsaw、TGT 每次都傻傻分不清？林教授三句話幫你貼好標籤，從此絕不張冠李戴！", hM: "凱勒計畫 PSI 找助教、價值澄清記選珍行！陳博士幫你把第四章四大類教學法一口氣打包帶走！", sF: "第四章統整多元教學方法，本節依序梳理教師本位、合作與社會取向、個別化適性取向及情意實作取向之核心機制。", sM: "本講次以教學方法光譜為軸線，精準對照直接教學、三種合作學習模式、精熟與 PSI 計畫及情意價值澄清之實務流程。" },
-            11: { hF: "結構、引導、開放三種探究差在哪？林教授教你算老師給了幾樣東西：給兩樣是結構，給一樣是引導，都沒給就是開放！", hM: "分得出事實、意見跟業配置入嗎？陳博士帶你用批判思考練就火眼金睛，再順手 KO 概念構圖跟概念獲得！", sF: "深入思考啟發取向之教學實踐，本節嚴謹區辨探究教學三層次、問題解決步驟、批判思考訊息判讀及兩種概念教學法。", sM: "從高階思維培養出發，陳博士將系統析論探究開放度光譜、置入性行銷辨識機制及正反例歸納之概念獲得歷程。" },
-            12: { hF: "在原本的設計圖上狂加細節修飾，這是創造力哪一力？林教授告訴你，這叫「精進力」，就是超實用的加法思維！", hM: "為什麼老師推探究總覺得心好累？陳博士幫你從老師跟學生兩邊把脈診斷，寫申論直接切中要害！", sF: "本節針對探究教學現場困境進行師生雙軌診斷，並深入剖析創造思考四力中「精進力」所代表的加法思維操作。", sM: "聚焦教學實務瓶頸與創造力向度精細辨析，陳博士將示範如何結構化論述探究阻力並精準界定流暢、變通、獨創與精進力。" },
-            13: { hF: "問完問題別急著點人，先默數三到五秒！林教授分享這招「候答魔法」，全班思考品質瞬間大升級！", hM: "學生一吵鬧老師就過去罵，結果他越罵越愛吵？陳博士提醒你，這叫不小心「誤增強」了不當行為喔！", sF: "第五章聚焦課堂教學技術與班級經營，本節系統探討發問層次、兩階段候答技巧、蘇格拉底詰問法及班經三大支柱。", sM: "本講次從微觀課堂互動切入，嚴密解析高階提問與六大詰問切角，並依據增強原理剖析常規建立與獎懲運用策略。" },
-            14: { hF: "同一張考卷到底是形成性還是總結性？林教授揭曉關鍵：全看老師拿它來「救人」還是「算帳打分數」啦！", hM: "把作業通通塞進資料夾才不叫檔案評量！陳博士強調，一定要有「精選作品」加「自我反思」才算合格喔！", sF: "深入學習評量之理論與實務，本節辨析形成性與總結性評量之核心判準，並探討多元評量、Rubric 規準與檔案評量要件。", sM: "針對評量目的與工具轉型，陳博士將對照傳統紙筆測驗與多元實作評量，並界定檔案評量中作品精選與反思歷程之必要性。" },
-            15: { hF: "學生狂用 AI 寫作業，直接禁止有用嗎？沒用啦！林教授教你用 Think-First 加歷程評量，把 AI 變成最強神隊友！", hM: "壓軸超高頻大題來囉！陳博士幫你把 Think-First、提示詞、查證除錯跟歷程評量四招串起來，寫申論保證拿滿分！", sF: "作為全書壓軸高頻命題，本節深入剖析生成式 AI 融入教學之主動引導機制，完整涵蓋 Think-First、提示詞工程、查證與歷程評量。", sM: "因應 AIGC 教育變革，陳博士將嚴密論述何以主動引導優於單純禁止，並系統構建人機協作除錯與思考歷程評量之實踐架構。" }
+            1:  { hF: "哈囉同學們！林教授帶大家從第一章起步，記住「有教未必有學」就像賣東西不等於買東西一樣喔！", hM: "各位好，我是陳博士，今天用最直白的方式幫你拆解教學四大要素跟 Glaser 循環四步驟！", sF: "各位同學午安，林教授將從教學本質與 Peters 教育三規準切入，系統性梳理教學基本概念與歷程模式。", sM: "諸位同仁好，陳博士在此以嚴謹的教學論視角，釐清教師中心與學習者中心典範之根本差異。" },
+            2:  { hF: "老師可不是台上的聖人喔！林教授帶你看看怎麼從秧田座位變身叢集討論，再順手秒殺比馬龍跟戈倫效應！", hM: "角色這麼多背不起來？陳博士教你抓住「身旁引導者」跟「心理安全感」，考場一眼就看出答案！", sF: "本節深入探討當代教師六大多元角色轉型，並從物理動線與心理社會環境雙維度剖析教學情境建構。", sM: "接下來請隨陳博士細究教師期望效應與反思實踐理論，掌握班級場域中正向互動之學理基礎。" },
+            3:  { hF: "Borich 五大關鍵行為加上觀課三部曲，林教授先提醒一個大陷阱：觀課後回饋一定要讓授課老師先講話喔！", hM: "教學效能跟教師效能感只差一個字，考場超愛騙人！陳博士幫你把 ALT 時間跟臨床視導一次搞定！", sF: "進入教學效能與專業評鑑的進階論析，本段聚焦 Borich 有效教學行為指標、ALT 學術學習時間與臨床視導歷程。", sM: "從客觀教學成效與教師專業發展的雙重軸線出發，陳博士將精準區辨形成性與總結性評鑑之核心目的。" },
+            4:  { hF: "第二章行為主義來囉！正給負拿、增變多懲變少，林教授保證你聽完再也不會把負增強跟懲罰搞混！", hM: "準時交作業可以免留校，這到底是增強還是懲罰？陳博士帶你用四象限口訣十秒破題！", sF: "第二章聚焦主要學習理論，本節首先剖析古典制約與操作制約之運作機制，並延伸至編序教學之應用。", sM: "在行為主義學習論的學理脈絡下，陳博士將嚴密區分四象限後果機制與消弱歷程之教學意涵。" },
+            5:  { hF: "布魯納、奧蘇貝爾加上蓋聶九大事件，根本是教檢黃金陣容！林教授幫你把九事件跟學生知覺全部配對好！", hM: "別再以為奧蘇貝爾的接受學習就是死背啦！陳博士帶你一口氣打通前導組織、工作記憶跟蓋聶八大階層！", sF: "本節深入解析認知學習理論核心架構，對照發現學習、意義學習、訊息處理論與蓋聶學習條件論之系統流程。", sM: "透過認知心理學的系統化視角，陳博士將逐一梳理蓋聶九大教學事件對應之內在學習知覺歷程。" },
+            6:  { hF: "皮亞傑跟維高斯基到底誰說發展在前面、誰說學習在前面？林教授幫你整理好，加上班杜拉四來源直接拿滿分！", hM: "個人建構遇上社會建構，還有班杜拉的觀察學習，陳博士用最清晰的對比讓你考場零失誤！", sF: "進入建構主義與社會學習理論之深化比較，本段釐清同化調適、近側發展區鷹架及自我效能四大學理來源。", sM: "從個體認知衝突到社會文化中介，陳博士將精準析論皮亞傑、維高斯基與班杜拉於教學實務之啟示。" },
+            7:  { hF: "第三章教學設計模式登場！ADDIE 是大工程，ASSURE 則是單堂課融入科技的好幫手，林教授教你用「人標媒用參評」秒記！", hM: "五階段跟六步驟每次考都眼花？陳博士幫你抓準 ASSURE 的 R 就是要求學習者參與，一秒分辨！", sF: "第三章探討教學設計模式，本節首先解析現代主義系統化設計代表 ADDIE 五階段與科技整合取向之 ASSURE 模式。", sM: "本講次以系統化教學設計為經緯，對照鉅觀課程開發與微觀媒體課堂規劃之實務流程與重點。" },
+            8:  { hF: "想讓學生專心上課又有成就感，就靠 ARCS；想避免為活動而活動，就靠 UbD 逆向設計！林教授帶你完整掌握！", hM: "UbD 為什麼叫逆向？因為它先想怎麼評量才排活動！陳博士順便把理解六面向一次打包給你！", sF: "本節整合 Keller 之 ARCS 動機設計四要素與 Wiggins 及 McTighe 所提 UbD 重理解課程設計三階段架構。", sM: "聚焦學習動機激發與深度理解遷移，陳博士將系統化闡述逆向設計邏輯及理解六面向之評量價值。" },
+            9:  { hF: "聽到 R2D2 先別想到星際大戰喔！林教授帶你認識超愛考的後現代設計模式，看它怎麼反轉傳統 SOP！", hM: "現代主義 ADDIE 對決後現代 R2D2，陳博士幫你抓住「遞迴」與「反省」兩個 R，申論題直接寫出深度！", sF: "本段深入剖析 Willis 所提出之 R2D2 建構取向教學設計模式，對照現代主義與後現代主義之認識論轉向。", sM: "從實證客觀主義邁向建構詮釋學，陳博士將嚴密論述非線性遞迴、情境依賴、反省與參與式設計四大特徵。" },
+            10: { hF: "第四章多元教學法超豐富！STAD 看進步分、Jigsaw 跑專家組、TGT 玩競賽，林教授幫你全部排整齊！", hM: "直接教學、合作學習、凱勒計畫加價值澄清，陳博士一次幫你把各派教法的必考關鍵字全部點亮！", sF: "第四章統整多元教學方法，本節涵蓋教師本位、合作與社會取向、個別化適性取向及情意實作教學策略。", sM: "本講次系統化比較直接教學、合作學習三模式、精熟與凱勒 PSI 計畫及價值澄清三階段之運作原理。" },
+            11: { hF: "探究三層次開放度怎麼分？事實、意見跟置入性行銷又差在哪？林教授帶你當思辨偵探一次看懂！", hM: "概念構圖跟概念獲得常考雙胞胎！陳博士提醒你：看到正例反例歸納屬性，直接秒選概念獲得！", sF: "深入思考啟發取向教學法，本節辨析結構、引導與開放三層次探究，並探討問題解決、批判思考與概念教學。", sM: "聚焦高層次認知思維培養，陳博士將精準區隔探究開放光譜、訊息真偽判讀及概念表徵之教學策略。" },
+            12: { hF: "在原本設計上加細節、修得更完美，這叫「精進力」喔！林教授順便教你申論探究困境要從師生兩端一起寫！", hM: "腦力激盪四力最常考精進力的加法思維，陳博士幫你把探究教學的師生雙軌困境也一起備齊！", sF: "本節針對探究教學實施困境進行師生雙軌診斷，並深度剖析創造思考流暢、變通、獨創與精進四向度。", sM: "從教學現場實務瓶頸切入，陳博士將系統化呈現雙軌診斷架構與創造力精進向度之加法思維意涵。" },
+            13: { hF: "第五章來到教室實戰技術！提問完記得停頓 3 到 5 秒，林教授帶你練好候答技巧跟蘇格拉底六連問！", hM: "班級經營千萬別只在學生吵鬧時才理他，小心誤增強喔！陳博士帶你掌握發問、候答與班經三支柱！", sF: "第五章聚焦教學技術與班級經營，本節系統探討發問問題層次、兩階段候答技巧、蘇格拉底詰問法及常規建立。", sM: "本講次結合有效提問與正向班級經營原理，詳述高層次思辨引導與增強機制於實務現場之精準應用。" },
+            14: { hF: "同一份考卷到底是形成性還是總結性？林教授告訴你全看「時機跟目的」，還有檔案評量絕對不能少了反思喔！", hM: "傳統紙筆測驗跟多元評量怎麼對照？陳博士幫你抓住 Rubric 評分規準與檔案評量兩大靈魂！", sF: "本節釐清形成性評量與總結性評量之功能界定，並深入比較傳統紙筆測驗與多元實作、檔案評量之特色。", sM: "從評量目的與歷程價值出發，陳博士將嚴密闡述多元評量設計原則與檔案評量自我反思之核心意涵。" },
+            15: { hF: "最後一幕是超夯的生成式 AI 融入教學！林教授提醒你：千萬別只會禁止，快把 Think-First 跟歷程評量學起來！", hM: "學生用 AI 寫報告怎麼辦？陳博士送你申論滿分三支箭：先思考、查證除錯、加重思考歷程評量！", sF: "壓軸講次聚焦生成式 AI 融入教學之高頻考點，系統論述主動引導機制、提示詞工程、事實查證與歷程評量。", sM: "因應 AIGC 時代之教學轉型，陳博士將深入剖析 Think-First 策略與人機協作批判驗證之評量設計框架。" }
         };
 
         // 預先載入並監聽手機/桌面系統語音包
@@ -1215,7 +1216,6 @@
         // 播放 / 暫停完整教學影片（支援從暫停點精準接續播放）
         function togglePlayAll() {
             if (isPlaying) {
-                // 記錄精準暫停斷點
                 isPlaying = false;
                 isPaused = true;
                 pausedSlideIndex = currentIndex;
@@ -1253,36 +1253,79 @@
             }
         }
 
+        // 選擇最佳繁體中文語音（支援 iOS Safari / Android Chrome / Desktop）
+        function getBestChineseVoice() {
+            const voices = cachedVoices.length > 0 ? cachedVoices : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []);
+            if (!voices || voices.length === 0) return null;
+
+            const twVoices = voices.filter(v => v.lang && (v.lang.toLowerCase() === 'zh-tw' || v.lang.toLowerCase().includes('tw')));
+            if (twVoices.length > 0) {
+                if (presenterGender === 'female') {
+                    const f = twVoices.find(v => /mei|yating|hsiao|female|女/i.test(v.name));
+                    if (f) return f;
+                } else {
+                    const m = twVoices.find(v => /yun|zhi|male|男/i.test(v.name));
+                    if (m) return m;
+                }
+                return twVoices[0];
+            }
+
+            const anyZh = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+            return anyZh.length > 0 ? anyZh[0] : null;
+        }
+
         // 將符號轉為語音引擎可清晰發音的文字，確保一字不漏絕不吞字
         function normalizeForSpeech(str) {
             return str
-                .replace(/→/g, '，接著是')
+                .replace(/Gagné/g, 'Gagne')
+                .replace(/Schön/g, 'Schon')
+                .replace(/&/g, ' and ')
+                .replace(/(\d+)\.(\d+)/g, '$1點$2')
+                .replace(/(^|[\s：:，、→])(\d+)\.\s*(?!\d)/g, '$1第$2，')
+                .replace(/→/g, '，接著')
                 .replace(/≠/g, '不等於')
                 .replace(/±/g, '加減')
                 .replace(/vs\./gi, '對照')
                 .replace(/＝/g, '等於')
                 .replace(/＋/g, '加')
+                .replace(/—/g, '與')
                 .replace(/[／\/]/g, '與')
-                .replace(/[「」『』（）()\[\]]/g, '，');
+                .replace(/[「」『』（）()\[\]]/g, '，')
+                .replace(/，+([。！？；：])/g, '$1')
+                .replace(/，+/g, '，')
+                .replace(/^，+/, '')
+                .replace(/，+$/, '')
+                .trim();
         }
 
-        // 將長講稿切分為適合手機與桌面瀏覽器穩定朗讀的短句（避免吞字與 Chrome 長句斷音）
+        // 將長講稿切分為適合手機與桌面瀏覽器穩定朗讀的短句（不以英文句點切分，避免 1.、2.2、vs. 被截斷）
         function splitScriptIntoChunks(text) {
-            const rawChunks = text.split(/([。！？；，：!?\n]+)/);
+            const rawChunks = text.split(/([。！？；\n]+)/);
             const sentences = [];
             for (let i = 0; i < rawChunks.length; i += 2) {
                 const part = (rawChunks[i] || '').trim();
                 const punct = rawChunks[i + 1] || '';
-                if (part) {
-                    const combined = part + punct;
-                    // 若單一無標點長句超過 65 字，進一步切分防止語音引擎截斷
-                    if (combined.length > 65) {
-                        for (let j = 0; j < combined.length; j += 60) {
-                            sentences.push(combined.slice(j, j + 60));
+                const combined = part + punct;
+                if (!part) continue;
+                // 若單句超過 45 字，優先在箭頭或中文停頓處切分，避免瀏覽器 TTS 長句中斷或吞字
+                if (combined.length > 45) {
+                    const subParts = combined.split(/(→)|([，、,：:]+)/).filter(Boolean);
+                    let buffer = '';
+                    for (let j = 0; j < subParts.length; j++) {
+                        const seg = subParts[j];
+                        if (seg === '→' && buffer.trim().length >= 12) {
+                            sentences.push(buffer.trim());
+                            buffer = '→';
+                        } else if ((buffer + seg).length > 42 && buffer.trim() && !/^[，、,：:]+$/.test(seg)) {
+                            sentences.push(buffer.trim());
+                            buffer = seg;
+                        } else {
+                            buffer += seg;
                         }
-                    } else {
-                        sentences.push(combined);
                     }
+                    if (buffer.trim()) sentences.push(buffer.trim());
+                } else {
+                    sentences.push(combined);
                 }
             }
             return sentences.length > 0 ? sentences : [text];
@@ -1315,6 +1358,7 @@
                         if (currentSession !== speechSessionId) return;
 
                         if (chunkIndex >= chunks.length) {
+                            activeUtterance = null;
                             stopTalkingAnimation();
                             resetPauseState();
                             const shouldAutoAdvance = document.getElementById('auto-advance').checked;
@@ -1339,7 +1383,8 @@
 
                         const fullChunk = chunks[chunkIndex];
                         const safeOffset = Math.min(charOffset, fullChunk.length);
-                        const textToSpeak = fullChunk.slice(safeOffset).trim();
+                        const rawSlice = fullChunk.slice(safeOffset).trim();
+                        const textToSpeak = normalizeForSpeech(rawSlice);
 
                         // 若本段剩餘文字為空，直接前進至下一分句
                         if (!textToSpeak) {
@@ -1355,8 +1400,8 @@
                         currentChunkIndex = chunkIndex;
                         currentCharIndex = baseOffset;
 
-                        const spokenText = normalizeForSpeech(textToSpeak);
-                        const utterance = new SpeechSynthesisUtterance(spokenText);
+                        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                        activeUtterance = utterance; // 保留參考避免瀏覽器提早回收物件
                         utterance.lang = 'zh-TW';
                         utterance.rate = effectiveRate;
                         utterance.pitch = voiceProfile.pitch;
@@ -1376,18 +1421,26 @@
 
                         utterance.onend = function() {
                             if (currentSession !== speechSessionId) return;
+                            activeUtterance = null;
                             chunkIndex++;
                             charOffset = 0;
                             currentChunkIndex = chunkIndex;
                             currentCharIndex = 0;
-                            speakNextChunk();
+                            setTimeout(() => {
+                                if (currentSession === speechSessionId) {
+                                    speakNextChunk();
+                                }
+                            }, 50);
                         };
 
                         utterance.onerror = function(e) {
                             if (currentSession !== speechSessionId) return;
+                            activeUtterance = null;
                             if (e.error !== 'canceled' && e.error !== 'interrupted') {
                                 if (banner) banner.classList.remove('hidden');
                                 stopTalkingAnimation();
+                                isPlaying = false;
+                                updatePlayButtonUI(false, false);
                             }
                         };
 
@@ -1398,6 +1451,8 @@
                 } catch (err) {
                     if (banner) banner.classList.remove('hidden');
                     stopTalkingAnimation();
+                    isPlaying = false;
+                    updatePlayButtonUI(false, false);
                 }
             } else {
                 if (banner) banner.classList.remove('hidden');
@@ -1417,6 +1472,7 @@
 
         function stopSpeech(preservePosition = false) {
             speechSessionId++;
+            activeUtterance = null;
             if ('speechSynthesis' in window) {
                 try {
                     window.speechSynthesis.cancel();
@@ -1481,7 +1537,7 @@
         function exportVideoPackage() {
             const presenterName = presenterGender === 'female' ? '林教授（女）' : '陳博士（男）';
             const styleName = styleProfiles[teachingStyle].name;
-            const headerInfo = `【匯出設定】教學原理與實務全五章｜虛擬講師：${presenterName}｜講授風格：${styleName}\n========================================\n\n`;
+            const headerInfo = `【匯出設定】虛擬講師：${presenterName}｜講授風格：${styleName}\n========================================\n\n`;
             const content = headerInfo + allSlidesData.map((s, i) => {
                 const level = s.type === 'master' ? '超深度與申論特訓' : (s.type === 'deep' ? '深度解析' : '基礎概念');
                 return `【第 ${i + 1} 幕｜${s.module}（${level}）：${s.title}】\n` +
