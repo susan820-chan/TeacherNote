@@ -76,8 +76,10 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-                <!-- 語速調整 -->
+                <!-- 語速調整（最低支援至 0.5x） -->
                 <select id="speech-rate" onchange="updateRate(this.value)" aria-label="語速調整" class="bg-slate-800 border border-slate-700 text-xs text-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-indigo-500">
+                    <option value="0.5">0.5x 最慢</option>
+                    <option value="0.6">0.6x 特慢</option>
                     <option value="0.7">0.7x 極慢</option>
                     <option value="0.8">0.8x 超慢</option>
                     <option value="0.9">0.9x 慢速</option>
@@ -96,7 +98,7 @@
         </div>
 
         <!-- 第二排：最上方核心控制帶（手機可橫向滑動或自動換行，絕不超出螢幕） -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1.5 border-t border-slate-800/90">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 pt-1.5 border-t border-slate-800/90">
             <!-- 三階層選擇器 -->
             <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
                 <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1 flex-shrink-0">
@@ -115,18 +117,39 @@
                 </div>
             </div>
 
-            <!-- 虛擬講者選擇器 -->
-            <div class="flex items-center justify-between sm:justify-end gap-1.5">
-                <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1 flex-shrink-0">
-                    <i class="fa-solid fa-chalkboard-user text-pink-400"></i> 講師：
-                </span>
-                <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700 gap-1 flex-1 sm:flex-initial">
-                    <button onclick="setPresenter('female')" id="btn-female" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition bg-indigo-600 text-white flex items-center gap-1.5 shadow whitespace-nowrap">
-                        <i class="fa-solid fa-user-tie"></i> 林教授（女）
-                    </button>
-                    <button onclick="setPresenter('male')" id="btn-male" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="fa-solid fa-user-graduate"></i> 陳博士（男）
-                    </button>
+            <!-- 講師與風格控制群組 -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <!-- 虛擬講者選擇器 -->
+                <div class="flex items-center justify-between sm:justify-end gap-1.5">
+                    <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1 flex-shrink-0">
+                        <i class="fa-solid fa-chalkboard-user text-pink-400"></i> 講師：
+                    </span>
+                    <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700 gap-1 flex-1 sm:flex-initial">
+                        <button onclick="setPresenter('female')" id="btn-female" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition bg-indigo-600 text-white flex items-center gap-1.5 shadow whitespace-nowrap">
+                            <i class="fa-solid fa-user-tie"></i> 林教授（女）
+                        </button>
+                        <button onclick="setPresenter('male')" id="btn-male" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-user-graduate"></i> 陳博士（男）
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 講授風格選擇器 -->
+                <div class="flex items-center justify-between sm:justify-end gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+                    <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1 flex-shrink-0">
+                        <i class="fa-solid fa-masks-theater text-amber-400"></i> 風格：
+                    </span>
+                    <div class="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700 gap-1 flex-1 sm:flex-initial">
+                        <button onclick="setTeachingStyle('faithful')" id="style-faithful" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition bg-sky-600 text-white shadow whitespace-nowrap flex items-center gap-1">
+                            <i class="fa-solid fa-book-open"></i> 忠實呈現
+                        </button>
+                        <button onclick="setTeachingStyle('humorous')" id="style-humorous" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1">
+                            <i class="fa-solid fa-face-laugh-wink"></i> 風趣風格
+                        </button>
+                        <button onclick="setTeachingStyle('scholar')" id="style-scholar" class="flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1">
+                            <i class="fa-solid fa-building-columns"></i> 學者風格
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -163,14 +186,14 @@
 
                 <!-- 簡報核心內容區 (手機端全寬排版，避免被右下角頭像壓住文字) -->
                 <div class="relative z-10 flex-1 px-3.5 py-2.5 sm:px-7 sm:py-4 flex items-start sm:items-center">
-                    <div id="slide-content-container" class="w-full sm:w-[73%] pb-14 sm:pb-0 sm:pr-2 space-y-2.5">
+                    <div id="slide-content-container" class="w-full sm:w-[73%] pb-16 sm:pb-0 sm:pr-2 space-y-2.5">
                         <!-- 動態注入簡報視覺卡片 -->
                     </div>
                 </div>
 
                 <!-- D-ID 風格 AI 虛擬講師浮動視窗 (手機版精緻不擋字，桌面版完整大頭像) -->
                 <div class="absolute bottom-3 right-3 sm:bottom-6 sm:right-5 z-20 flex flex-col items-center pointer-events-none">
-                    <div class="relative w-16 h-16 sm:w-32 sm:h-32 rounded-full p-0.5 sm:p-1 bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 shadow-2xl shadow-indigo-500/30 presenter-idle">
+                    <div id="avatar-ring" class="relative w-16 h-16 sm:w-32 sm:h-32 rounded-full p-0.5 sm:p-1 bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 shadow-2xl shadow-indigo-500/30 presenter-idle transition-all duration-500">
                         <div class="w-full h-full rounded-full bg-slate-800 overflow-hidden relative flex items-end justify-center border border-slate-900 sm:border-2">
                             <!-- 動態 SVG 虛擬講者 (支援嘴型開合與眨眼) -->
                             <svg id="avatar-svg" viewBox="0 0 200 200" class="w-full h-full">
@@ -222,6 +245,10 @@
                             <span class="text-[9px] sm:text-[10px] font-bold text-indigo-200 ml-0.5">講解中</span>
                         </div>
                     </div>
+                    <!-- 講師與風格名牌 -->
+                    <div id="presenter-style-label" class="mt-2 px-2.5 py-0.5 rounded-full bg-slate-900/90 border border-sky-500/40 text-[10px] font-bold text-sky-300 shadow-md whitespace-nowrap transition-colors duration-300">
+                        林教授｜忠實呈現
+                    </div>
                 </div>
 
                 <!-- 進度條 -->
@@ -265,7 +292,7 @@
             <!-- 手機語音狀態提示橫幅（若瀏覽器受限或無中文語音包時顯示） -->
             <div id="audio-status-banner" class="hidden bg-amber-950/80 border border-amber-500/40 text-amber-200 text-xs rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                 <span id="audio-status-text"><i class="fa-solid fa-volume-xmark mr-1.5 text-amber-400"></i>請確認手機未開啟靜音模式，或點擊右側重試發音。</span>
-                <button onclick="speakCurrentScript()" class="px-2.5 py-1 bg-amber-600 text-white rounded-lg font-bold flex-shrink-0">重新發聲</button>
+                <button onclick="speakCurrentScript(false, 0, 0)" class="px-2.5 py-1 bg-amber-600 text-white rounded-lg font-bold flex-shrink-0">重新發聲</button>
             </div>
         </section>
 
@@ -275,7 +302,7 @@
                 <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                     <i class="fa-solid fa-microphone-lines text-pink-400"></i> AI 虛擬講者逐字稿
                 </h2>
-                <button onclick="speakCurrentScript()" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-xs text-indigo-300 font-bold flex items-center gap-1">
+                <button onclick="previewCurrentPage()" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-xs text-indigo-300 font-bold flex items-center gap-1">
                     <i class="fa-solid fa-volume-high"></i> 試聽本頁
                 </button>
             </div>
@@ -595,17 +622,17 @@
                 subtitle: "打通分析哲學概念釐清、羅爾斯差異原則與台灣品德教學模式",
                 duration: "00:55",
                 bgImages: [
-                    { url: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80", label: "師道專業" },
-                    { url: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80", label: "品德思辨" }
+                    { url: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80", label: "教師專業" },
+                    { url: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80", label: "倫理實踐" }
                 ],
                 cards: [
-                    { tag: "分析哲學細節", title: "教師三種權威 & 謝夫勒「告訴 vs. 教學」", desc: "教師三權威：行政權威（制度賦予）、學術權威（專業知能）、道德權威（人格典範）。謝夫勒指出單向傳遞訊息叫「告訴（Telling）」，唯有促成學生理解並遵守合理道德方法的才叫「教學」，且教「事實」與教「規範」邏輯不同。" },
-                    { tag: "正義與能力取向", title: "羅爾斯正義論 × 沈恩/納斯邦「能力取向」", desc: "羅爾斯重視公平與「差異原則」（照顧最弱勢者）；能力取向（Capability Approach）強調不只給資源，更要看個體「能做什麼、成為什麼」的實質自由（涵蓋生命、健康、情感、理性實踐、人際關係）。" },
-                    { tag: "台灣品德實踐", title: "創新品德教育 6E 方法與四大道德教學模式", desc: "品德 6E：典範學習、啟發思辨、體驗反思、環境形塑、勸勉激勵、正向期許。四大模式：角色扮演、價值澄清、價值分析、道德兩難（柯爾伯格）。" }
+                    { tag: "分析哲學細節", title: "教師三種權威 × 謝夫勒「告訴 vs. 教學」與事實／規範之別", desc: "教師三權威：行政權威、學術權威、道德權威。謝夫勒指出教學須促成學生理解並遵守合理道德方法，不同於單向「告訴（Telling）」；且教「事實（證據真偽）」與教「規範（道德說理與實踐）」邏輯截然不同。" },
+                    { tag: "社會正義與能力", title: "羅爾斯正義論（公平與差異原則）× 能力取向", desc: "羅爾斯提出無知之幕下的公平與差異原則；盧梭社會契約論探討共同利益、囚徒困境與公民不服從；「能力取向」強調不只看資源，更要看能做什麼、成為什麼的實質機會與自由（生命、健康、情感、理性實踐、人際關係）。" },
+                    { tag: "台灣品德實務", title: "品德教育 6E 教學法 × 道德教學模式與班級經營", desc: "6E 方法：典範學習、啟發思辨、體驗反思、環境形塑、勸勉激勵、正向期許。道德模式：角色扮演、價值澄清、價值分析、道德兩難。班級經營：生活實踐、共同討論班規、平等同理對話與觀念取替。" }
                 ],
                 boxTitle: "超深度考點提示",
-                mnemonic: "考題常問：「學生在旁偷看老師做實驗而學會了，算不算教學？」依謝夫勒「教學意向」原則，老師若無教導意圖，這只能算「學習」，不算「教學」！",
-                script: "進入模組四的超深度解析！分析哲學最愛考概念的精準邊界：謝夫勒區分了單向灌輸的『告訴』與啟發理性的『教學』，更指出教『事實』跟教『規範』在哲學邏輯上完全不同。在社會正義方面，除了正義四分法，近年常考『能力取向』，提醒教育不能只看給了多少經費資源，更要確保孩子擁有實踐理性與發展人際關係的實質機會。最後在班級品德實踐上，台灣推動的『品德教育 6E』——典範學習、啟發思辨、體驗反思、環境形塑、勸勉激勵與正向期許，是設計素養教案的最佳骨架！"
+                mnemonic: "台灣品德教育 6E 口訣：「典範、啟發、體驗、環境、勸勉、期許」；謝夫勒考點：若無教學意向，即使旁人學會了也只能稱「學習」，絕非「教學」！",
+                script: "進入模組四的超深度特訓！在分析哲學中，教師具備行政、學術與道德三種權威；而謝夫勒特別區分了單向灌輸的『告訴』與啟發理性的『教學』，更指出教『事實』跟教『規範』在哲學邏輯上完全不同。在社會倫理層面，羅爾斯正義論提出公平與差異原則；『能力取向』則提醒我們不能只看分配到多少資源，更要看個人能否實現生命、健康、情感、理性實踐與人際關係的實質自由。最後在班級經營上，請熟記台灣品德教育 6E 方法：典範學習、啟發思辨、體驗反思、環境形塑、勸勉激勵與正向期許，並結合價值澄清與道德兩難討論！"
             },
 
             // ================= 模組 5 =================
@@ -614,63 +641,63 @@
                 type: "concept",
                 module: "模組 5",
                 badgeText: "核心架構",
-                title: "存在主義、現象學、詮釋學與文化教育",
-                subtitle: "抗拒標準化、回到事物本身、視域融合與教育之愛",
-                duration: "00:35",
+                title: "存在主義、現象學、詮釋學與文化教育學",
+                subtitle: "主體抉擇、存而不論、視域融合與教育之愛",
+                duration: "00:40",
                 bgImages: [
-                    { url: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80", label: "存在沉思" },
-                    { url: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&q=80", label: "人文靜思" }
+                    { url: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80", label: "存在思索" },
+                    { url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80", label: "生命視野" }
                 ],
                 cards: [
-                    { tag: "存在主義", title: "沙特、尼采與存在抉擇", desc: "沙特主張「存在先於本質」，反對扼殺個性的普遍標準；尼采提出精神三變：駱駝（服從）→獅子（反抗）→嬰兒（創造重生）。" },
-                    { tag: "現象與詮釋", title: "胡賽爾「存而不論」× 高達美「視域融合」", desc: "現象學主張懸置成見、回到本質；詮釋學認為人帶著「前見」在歷史效果中透過語言對話達成視域融合。" },
-                    { tag: "文化教育學", title: "斯普朗格（Spranger）：教育之愛與同感", desc: "主張教育目的在啟發生命、傳遞價值與創造文化，教師應具「同感作用」與開顯性的教育之愛，實現全人教育。" }
+                    { tag: "存在主義", title: "沙特「存在先於本質」× 尼采精神三變", desc: "反對普遍標準扼殺個性，重視主體選擇與負責任；尼采精神三變：駱駝（忍辱負重與服從）→ 獅子（批判反抗與爭取自由）→ 嬰兒（創造、神聖肯定與重生）。" },
+                    { tag: "現象與詮釋", title: "胡賽爾「存而不論」× 高達美「視域融合」", desc: "現象學主張懸置偏見、回到事物本質；詮釋學強調在歷史效果與語言對話循環中達成理解。" },
+                    { tag: "文化教育學", title: "斯普朗格（Spranger）：教育之愛與文化傳遞", desc: "新康德主義代表，主張教育是透過「開顯性的教育之愛」與同感作用，傳遞文化價值並啟發全人精神生命。" }
                 ],
                 boxTitle: "本章教檢秒殺口訣",
-                mnemonic: "高達美詮釋學六大術語口訣：「我們帶著偏見(1)置身歷史效果(2)中，透過語言(6)媒介，在詮釋學循環(4)與對話(5)中達成視域融合(3)」。",
-                script: "模組五探討極具人文深度的當代歐陸哲學。存在主義的沙特提出「存在先於本質」，強調人必須透過自由選擇與承擔責任來創造自我意義；尼采則以精神三變期許人從順從的駱駝、經過批判反抗的獅子，蛻變為創造重生的嬰兒。胡賽爾的現象學提醒我們「存而不論」、回歸生活世界；高達美的詮釋學則強調人帶著偏見置身歷史效果中，透過語言媒介在詮釋學循環與對話中達成「視域融合」。最後，德國文化教育學派斯普朗格主張以「教育之愛」與同感作用，傳遞文化價值並喚醒學生的精神生命。"
+                mnemonic: "高達美六大術語口訣：「我們帶著偏見(1)置身於歷史效果(2)中，透過語言(6)作為媒介，在詮釋學循環(4)與對話(5)過程中與他者交流，最終達成視域融合(3)」。",
+                script: "模組五帶您認識當代歐陸哲學。存在主義的沙特提出「存在先於本質」，尼采則描繪精神從忍辱負重的駱駝、批判反抗的獅子，蛻變為神聖創造的嬰兒；胡賽爾現象學教導我們「存而不論」、懸置成見回到生活世界；高達美詮釋學強調帶著偏見與歷史效果，透過語言、詮釋學循環與對話達成「視域融合」；德國文化教育學派斯普朗格則倡導以具備開顯性的「教育之愛」啟發學生精神生命。"
             },
             {
                 id: 14,
                 type: "deep",
                 module: "模組 5",
                 badgeText: "深度解析",
-                title: "吾與汝師生對話 × 現象學班級輔導 × 人格六型",
-                subtitle: "深入掌握布伯、葛妮、海德格與斯普朗格價值類型",
+                title: "布伯「吾與汝」× 葛妮《教師即陌生人》× 現象學輔導",
+                subtitle: "建立互為主體師生對話與斯普朗格六大人格類型",
                 duration: "00:50",
                 bgImages: [
-                    { url: "https://images.unsplash.com/photo-1516534775068-ba3e7458af70?auto=format&fit=crop&w=1200&q=80", label: "真誠對話" },
-                    { url: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=1200&q=80", label: "生命陪伴" }
+                    { url: "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=1200&q=80", label: "真誠相遇" },
+                    { url: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80", label: "主體對話" }
                 ],
                 cards: [
-                    { tag: "存在主義師生觀", title: "布伯「吾與汝」× 葛妮「教師即陌生人」", desc: "反對冷漠客體化的「吾與它」官僚師生關係！布伯倡導平等靈魂交流；葛妮期許教師保持「陌生人」的新鮮批判視角，釋放學生想像力；海德格則強調共同探究與「讓學」。" },
-                    { tag: "現象學班經實踐", title: "現象學心理輔導三步驟", desc: "面對班級衝突時：①打破標籤（不以搗蛋鬼定義學生）；②共情理解（進入學生生活世界）；③延遲審判（懸置成見，釐清學生意義系統後再處理）。" },
-                    { tag: "生涯輔導必考", title: "斯普朗格六大人格類型（對應 RIASEC）", desc: "理論型（真/研究型科學家）、經濟型（利/企業型業務管理）、審美型（美/藝術型設計師）、社會型（愛/社會型教師社工）、權力型（權/企業型政治家高管）、宗教型（聖/S·A·I哲學家靈性導師）。" }
+                    { tag: "師生關係深究", title: "馬丁・布伯「吾與汝（I-Thou）」對話哲學", desc: "反對將學生視為可操控數據或工具的「吾與它（I-It）」客體化關係，倡導師生平等、真誠相遇的「吾與汝」互為主體交流。" },
+                    { tag: "高頻陷阱題", title: "葛妮《教師即陌生人》：不是冷漠疏離！", desc: "融合存在主義與現象學，教師應像「歸鄉者」或「陌生人」般，對日常習以為常的校園規範保持新鮮批判視角並釋放想像力，進入學生生命脈絡（切勿誤選為客觀冷漠！）。" },
+                    { tag: "班級輔導與人格", title: "現象學輔導三步驟 & 斯普朗格六大人格", desc: "現象學輔導：①打破標籤、②共情理解、③延遲審判（懸置成見）。斯普朗格六型：理論（真）、經濟（利）、審美（美）、社會（愛，如教師）、權力（權）、宗教（聖）。" }
                 ],
                 boxTitle: "深度辨析與考場陷阱",
-                mnemonic: "考題陷阱：葛妮《教師即陌生人》絕不是叫老師對學生保持「客觀冷漠的距離」，而是要跳脫習以為常的體制僵化，用新鮮眼光與真誠對話走進學生生命！",
-                script: "深入解析模組五的申論與應用！存在主義的師生關係常考馬丁布伯的「吾與汝」互為主體對話，以及葛妮的《教師即陌生人》——注意考題陷阱，葛妮不是要老師冷漠疏離，而是要打破官僚體制的理所當然，以新鮮批判視角釋放想像力。在班級經營上，胡賽爾現象學教導我們意向性、生活世界、互為主體與回到本質四大核心，實踐上包含「打破標籤、共情理解、延遲審判」。而在生涯輔導上，斯普朗格將人格分為追求真理的理論型、追求實用的經濟型、追求美感的審美型、追求利他奉獻的社會型、追求支配領導的權力型，以及追求神聖意義的宗教型，其中教師正屬於「社會型」！"
+                mnemonic: "對比記法：斯普朗格文化教育學重視「文化傳統的延續」；批判教育學則偏向「傳統權威的挑戰」，兩者常在選擇題並列比較！",
+                script: "深入解析模組五的教學與輔導應用！馬丁布伯強調師生是「吾與汝」的互為主體關係；而葛妮的《教師即陌生人》是教檢超級大陷阱，它絕不是叫老師對學生保持冷漠距離，而是要像歸鄉者一樣用新鮮批判視角審視理所當然的體制並釋放想像力。在班級管理上，現象學心理輔導教我們三步驟：打破標籤、共情理解、延遲審判。此外，斯普朗格將人格依追求價值分為理論、經濟、審美、社會、權力與宗教六型，其中追求利他之愛的「社會型」正對應教師與輔導員！"
             },
             {
                 id: 15,
                 type: "master",
                 module: "模組 5",
                 badgeText: "超深度與申論拆解",
-                title: "存在主義申論滿分模板 × 小寧職涯焦慮跨學派對決",
-                subtitle: "海德格《存在與時間》教育觀對比，以及「存在主義 vs. 實用主義」實戰作答",
+                title: "存在主義申論標準答法 × 海德格《存在與時間》× 職涯抉擇題",
+                subtitle: "現象學四核心方法與「小寧職涯焦慮（存在 vs. 實用）」實戰",
                 duration: "00:55",
                 bgImages: [
-                    { url: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80", label: "申論寫作" },
-                    { url: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80", label: "人文典藏" }
+                    { url: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80", label: "生命抉擇" },
+                    { url: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=80", label: "申論實戰" }
                 ],
                 cards: [
-                    { tag: "申論標準架構", title: "存在主義的「課程觀」與「教學觀」寫法", desc: "【課程觀】①重視人文與藝術（文學哲學描繪痛苦死亡與抉擇，喚醒存在意識）；②重視情意與生命教育。【教學觀】①教師為「喚醒者」，實施非指導性教學；②善用「蘇格拉底詰問法」打破標準答案。" },
-                    { tag: "海德格深度對比", title: "傳統計算思維 vs. 海德格「沉思與讓學」", desc: "傳統教育把知識當囤積與技能訓練，採計算邏輯思維；海德格《存在與時間》追求存在意義的領悟與「本真性」，師生共同探究與「讓學（Letting learn）」，採沉思與揭示思維。" },
-                    { tag: "經典申論實戰", title: "小寧的職涯焦慮：存在主義 vs. 實用主義", desc: "【存在主義】追求不自欺的「本真性」與自由抉擇，擺脫對穩定教職的社會盲從，優先選「符合個人理念的工作」並自負全責；【實用主義】視選擇為解決問題的工具，評估哪條路能立即投入「做中學」並驗證實質效用。" }
+                    { tag: "存在主義申論模板", title: "師生關係、兩項課程觀與兩項教學觀", desc: "①師生：布伯吾與汝互為主體；②課程：重視「人文藝術課程」（描繪情感痛苦與抉擇）與「情意生命教育課程」；③教學：教師為「喚醒者」行非指導性教學，善用「蘇格拉底詰問法」打破標準答案。" },
+                    { tag: "海德格教育觀", title: "《存在與時間》：從知識囤積轉向「讓學」", desc: "反對傳統以「知識累積、囤積式教導、計算邏輯思維」為中心；主張教育目標是「存在意義的領悟與本真性」，師生共同探究與「讓學（Letting learn）」，採沉思與揭示思維。" },
+                    { tag: "經典綜合申論", title: "小寧職涯焦慮：存在主義 vs. 實用主義", desc: "【存在主義】「存在先於本質」與本真性（Authenticity），擺脫社會對穩定的盲從，優先選符合教育理念的工作並自負全責；【實用主義】「工具主義」與做中學，評估哪條路徑最能作為實踐理念與解決問題的有效工具。" }
                 ],
                 boxTitle: "超深度考點提示",
-                mnemonic: "斯普朗格（德國文化教育學，新康德主義）重視「文化傳統的延續」與「專業化前先奠定均衡全人教育」；這與批判教育學「挑戰傳統權威」形成強烈對比！",
-                script: "來到模組五的超深度申論特訓！如果教檢申論題問『存在主義的課程與教學觀』，請直接寫出兩大重點：課程上首重文學、藝術與生命教育，因為它們能觸及痛苦、死亡與抉擇，喚醒存在意識；教學上教師是『喚醒者』，用蘇格拉底詰問法打破標準答案。而面對經典的『小寧職涯焦慮題』，存在主義會鼓勵她拒絕社會框架的自欺，勇敢選擇符合內心教育理念的道路並承擔焦慮；實用主義則會引導她評估哪條路徑最能投入現場『做中學』、發揮最大實踐效用！"
+                mnemonic: "胡賽爾現象學四大核心：意向性、生活世界、互為主體、回到本質；四研究方法：存而不論（懸置）、還原原貌、以不同觀點想像、綜合性理解！",
+                script: "來到模組五超深度申論特訓！第一，考出存在主義的課程與教學觀時，請直接寫出：課程重視人文藝術與情意生命教育，教學則由教師擔任喚醒者，運用非指導性教學與蘇格拉底詰問法打破標準答案。第二，海德格在《存在與時間》中批判傳統囤積式教導與計算邏輯，主張師生應共同探究與『讓學』，邁向沉思與本真性領悟。第三，面對『小寧畢業職涯焦慮』申論題，存在主義會勸她追求不自欺的本真性、勇敢選擇符合教育理念的路並負全責；實用主義則會從工具主義與做中學出發，評估哪個職位最能成為驗證與修正理念的實踐場域！"
             },
 
             // ================= 模組 6 =================
@@ -679,79 +706,134 @@
                 type: "concept",
                 module: "模組 6",
                 badgeText: "核心架構",
-                title: "批判教育學與後現代主義總覽",
-                subtitle: "教育即政治、意識覺醒階段與解構宏大敘事",
-                duration: "00:35",
+                title: "批判教育學與後現代主義思潮",
+                subtitle: "揭露文化霸權、社會再製與解構宏大敘事",
+                duration: "00:40",
                 bgImages: [
-                    { url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80", label: "解構視野" },
-                    { url: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80", label: "多元網絡" }
+                    { url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80", label: "多元解構" },
+                    { url: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80", label: "權力網絡" }
                 ],
                 cards: [
-                    { tag: "批判教育學核心", title: "教育絕非中立，而是文化政治學", desc: "核心在於「自我啟蒙與反思」，看透社會結構的宰制（虛假意識），揭露符應原則與楊格所說的壓迫五張臉孔。" },
-                    { tag: "弗雷勒覺醒階段", title: "半放逐意識 → 素樸轉移 → 批判意識", desc: "從聽天由命的宿命論，經過情緒化爭辯，最終能系統分析結構壓迫並透過對話實踐（Praxis）改變現狀。" },
-                    { tag: "後現代主義立場", title: "質疑普遍真理 × 重視多元與在地性", desc: "李歐塔反對「後設敘事（宏大敘事）」，倡導小型敘事；德希達提出「延異」，認為文本意義多元開放、沒有單一標準答案。" }
+                    { tag: "批判教育學", title: "教育絕非中立！自我啟蒙與結構反思", desc: "鮑爾斯與金提斯提「符應原則」；弗雷勒提出意識覺醒三階段，引導受壓迫者從聽天由命的「半放逐意識」、理解淺薄且易受情緒煽動的「素樸轉移意識」，邁向能問題呈現、深度對話與實踐行動的「批判意識」。" },
+                    { tag: "後現代主義", title: "李歐塔批判「後設敘事」× 德希達「延異」", desc: "反對單一普遍真理與工業 SOP 標準化；李歐塔倡小型在地敘事；德希達主張文本意義多元開放、不斷推遲變異。" },
+                    { tag: "後現代課程", title: "多爾（W. Doll）後現代課程觀 4R", desc: "豐富（Rich）、循環（Recursive）、關聯（Relational）、嚴密（Rigorous），取代線性泰勒法則。" }
                 ],
                 boxTitle: "本章教檢秒殺口訣",
-                mnemonic: "多爾（W. Doll）後現代課程觀 4R：「豐富（Rich）、循環（Recursive）、關聯（Relational）、嚴密（Rigorous）」。",
-                script: "最後來到模組六：批判教育學與後現代主義。批判教育學認為教育絕非價值中立，核心在於「自我啟蒙」，看穿社會結構對個人的宰制，而非單純批判別人。弗雷勒提出意識覺醒三階段，引導受壓迫者從聽天由命的「半放逐意識」、經過理解仍淺薄且易受情緒煽動的「素樸轉移意識」，最終邁向能系統分析結構壓迫並訴諸對話實踐的「批判意識」。而後現代主義如李歐塔與德希達，則反對當權者建構的宏大敘事與單一標準答案，主張去中心化、重視邊緣弱勢與在地多元文化。"
+                mnemonic: "多爾後現代課程 4R 口訣：「豐富（Rich）、循環（Recursive）、關聯（Relational）、嚴密（Rigorous）」。",
+                script: "最後來到模組六：批判教育學與後現代主義。批判教育學強調教育就是文化政治學，核心在於看透虛假意識與社會階級再製。弗雷勒提出意識覺醒三階段，引導受壓迫者從聽天由命的「半放逐意識」，經過理解仍淺薄且易受情緒煽動的「素樸轉移意識」，最終邁向能進行深度對話與結構反思行動的「批判意識」。而後現代主義如李歐塔反對為當權者服務的宏大敘事，德希達提出「延異」解構唯一標準答案，多爾則提出豐富、循環、關聯、嚴密的後現代課程 4R 指標。"
             },
             {
                 id: 17,
                 type: "deep",
                 module: "模組 6",
                 badgeText: "深度解析",
-                title: "提問式教育 × 文化霸權 × 傅柯教室空間規訓",
-                subtitle: "四大巨頭深度比較與「秧田式 vs. 分組蜂巢式」座位實戰破題",
-                duration: "00:50",
+                title: "屯積式 vs. 提問式 × 葛蘭西霸權 × 傅柯教室空間規訓",
+                subtitle: "必考申論全拆解：傳統秧田式座位 vs. 分組蜂巢式座位",
+                duration: "00:55",
                 bgImages: [
-                    { url: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80", label: "民主教室" },
-                    { url: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1200&q=80", label: "空間解構" }
+                    { url: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1200&q=80", label: "教室空間" },
+                    { url: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80", label: "分組對話" }
                 ],
                 cards: [
-                    { tag: "申論必考一", title: "弗雷勒：囤積式教育 vs. 提問式教育", desc: "囤積式把學生當銀行帳戶單向灌輸，維持階級壓迫；提問式奠基於平等「對話」，師生轉為互為主體的共同探究者，達到增能賦權（Empowerment）。" },
-                    { tag: "巨頭深度對比", title: "吉魯 & 麥克拉倫 × 葛蘭西「文化霸權」", desc: "吉魯倡「轉化型知識分子」兼顧批判與希望語言；麥克拉倫重邊界跨越與階級解放；葛蘭西揭示學校常把統治階級意志包裝成理所當然的「常識」。" },
-                    { tag: "傅柯空間規訓", title: "傳統秧田式 vs. 分組蜂巢式座位分析", desc: "【秧田式】前後講桌形成「雙重全景監視」，學生內化規訓、秩序佳但壓抑主體性；【分組蜂巢式】去中心化並轉為「同儕相互凝視」，降低威權焦慮，最適合英語口說與合作學習！" }
+                    { tag: "弗雷勒申論", title: "囤積式（銀行式）vs. 提問式教育", desc: "囤積式把學生當空帳戶單向灌輸；提問式透過平等對話將現實轉為問題，使師生互為主體、增能賦權（Empowerment）。" },
+                    { tag: "霸權與規訓", title: "葛蘭西「文化霸權」& 傅柯《規訓與懲罰》", desc: "霸權透過學校媒體把統治意志包裝成「常識」讓人自願服從；傅柯指出知識與權力共構，規訓三手段：層級監督、規範化裁判、檢查／考試。" },
+                    { tag: "空間規訓破題", title: "傳統秧田式座位 vs. 分組蜂巢式座位", desc: "秧田式（前講桌後導師席）形成「雙重全景監視」，高強度自我審查卻抑制主體性；分組蜂巢式打破單向凝視轉為「同儕相互凝視」，降低威權焦慮、利於口語表達與鷹架支持！" }
                 ],
                 boxTitle: "深度辨析與考場陷阱",
-                mnemonic: "傅柯《規訓與懲罰》權力三手段：「層級監督、規範化裁判、檢查/考試」；哈伯瑪斯理想溝通四效度：「可理解性、正確性、真實性、真誠性」。",
-                script: "深入解析模組六的三大必考申論！第一，弗雷勒批判單向灌輸的「囤積式教育」，提倡平等對話的「提問式教育」，讓學生從被動客體成為行動主體。第二，吉魯期許教師成為「轉化型知識分子」，帶領學生識破葛蘭西所說的「文化霸權」——也就是那些被包裝成常識的權力偏見。第三，傅柯的「全景敞視主義」完美解釋了教室座位安排：傳統秧田式配合前後講桌，形成雙重全景監視，雖能維持紀律卻抑制思考；而分組蜂巢式則打破權威凝視，轉為同儕互相學習，最適合議題討論與口語表達！"
+                mnemonic: "哈伯瑪斯「溝通行動理論」理想溝通四效度宣稱：可理解性、正確性、真實性、真誠性，常與民主班會或師生對話考題結合！",
+                script: "深入解析模組六三大高頻申論考點！第一，弗雷勒批判傳統把學生當存款帳戶的「囤積式教育」，提倡平等對話與問題呈現的「提問式教育」。第二，葛蘭西指出統治階級透過學校把特定意識形態包裝成理所當然的「常識」，形成文化霸權；傅柯則在《規訓與懲罰》揭露全景敞視主義與層級監督、規範化裁判、考試檢查三大規訓手段。第三，當教檢考出教室座位安排時，傳統秧田式前後設桌是雙重全景監視，雖能快速維持秩序卻壓抑自主；分組蜂巢式則打破威權凝視，轉為低焦慮的同儕互動與學習鷹架！"
             },
             {
                 id: 18,
                 type: "master",
                 module: "模組 6",
-                badgeText: "超深度與大師終極對決",
-                title: "吉魯 vs. 麥克拉倫細膩區辨 × 後現代五大巨頭與壓迫五臉孔",
-                subtitle: "打通鮑爾斯與金提斯符應原則、李歐塔知識商品化與傅柯微觀權力",
-                duration: "01:00",
+                badgeText: "超深度與巨頭對決",
+                title: "吉魯 vs. 麥克拉倫對決 × 壓迫五張臉孔 × 李歐塔數位師道",
+                subtitle: "精準辨析轉化型知識分子雙巨頭、霸權四核心與後現代資訊化教學",
+                duration: "00:55",
                 bgImages: [
-                    { url: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80", label: "批判思辨" },
-                    { url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80", label: "後現代圖景" }
+                    { url: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80", label: "數位轉型" },
+                    { url: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80", label: "終極統整" }
                 ],
                 cards: [
-                    { tag: "批判雙雄精準比對", title: "吉魯（民主公共領域）vs. 麥克拉倫（階級解放）", desc: "【同】皆視教育具政治性、倡增能賦權。【異】吉魯最早提出「轉化型知識分子」，兼重『批判的語言』與『希望的語言』，偏民主公民素養；麥克拉倫《校園生活》則具強烈馬克思主義戰鬥性，稱教師為『邊界跨越者』，直指階級與種族物質壓迫。" },
-                    { tag: "高頻術語全掃描", title: "符應原則 × 壓迫的五張臉孔 × 霸權四核心", desc: "鮑爾斯與金提斯提出「符應原則」；楊格提出壓迫五張臉孔：「暴力、剝削、無能、邊緣化、文化帝國主義」；葛蘭西霸權四核心：「霸權、常識、實踐（Praxis）、增能（Empowerment）」。" },
-                    { tag: "後現代資訊時代", title: "李歐塔《後現代處境》：科技打破教師單向權威", desc: "李歐塔批判現代師生淪為「消費者與服務提供者」，並預言資訊科技使知識商品化與網路化，打破教師壟斷知識的權威，教師必須轉型為引導學生檢索、整合訊息以解決問題的領航員！" }
+                    { tag: "雙巨頭深度比較", title: "吉魯（Giroux）vs. 麥克拉倫（McLaren）", desc: "同：皆認同教育具政治性、須為學生增能賦權。異：吉魯正式提出「轉化型知識分子」，發展批判與希望的語言，偏重「民主政治與公民素養」；麥克拉倫《校園生活》強調教師為「邊界跨越者」，具戰鬥性馬克思視角，偏重「社會解放與對抗資本階級」。" },
+                    { tag: "壓迫與霸權術語", title: "楊格「壓迫五張臉孔」× 葛蘭西「霸權四核心」", desc: "壓迫五張臉孔：暴力、剝削、無能、邊緣化、文化帝國主義。葛蘭西四核心：霸權（Hegemony）、常識（Common Sense）、實踐（Praxis）、增能（Empowerment）。" },
+                    { tag: "AI與資訊時代預言", title: "李歐塔《後現代處境》：知識商品化與教師轉型", desc: "李歐塔早已預言資訊科技使知識商品化與資料庫化，打破教師單向權威；未來教師不再是知識壟斷者，而是引導學生運用科技網路檢索、批判整合訊息以解決問題的領航員！" }
                 ],
                 boxTitle: "超深度考點提示",
-                mnemonic: "考題常把傅柯（微觀權力論、知識與權力不可分）與教育社會學的「艾波（Apple，意識形態與課程）」放在一起比較，兩者都重視校園日常中的權力運作！",
-                script: "歡迎來到整套課程的壓軸——模組六超深度解析！在批判教育學中，吉魯與麥克拉倫常被拿來細部比較：吉魯語調較具建設性，強調在『批判的語言』之外還要建立『希望的語言』，把教室打造成民主公共領域；而麥克拉倫在《校園生活》中則充滿馬克思主義戰鬥色彩，要求教師成為『邊界跨越者』對抗資本主義壓迫。此外，鮑爾斯與金提斯提出複製勞資階層的『符應原則』，楊格歸納出壓迫的五張臉孔：『暴力、剝削、無能、邊緣化、文化帝國主義』，葛蘭西則提出『霸權、常識、實踐與增能』四個核心概念。最後面對 AI 與網路時代，李歐塔在《後現代處境》早就精準預言：資訊科技會打破教師單向知識權威，老師必須引導學生整合數位資訊來解決真實問題！恭喜您完整掌握教育哲學六大模組的所有概念與超深度考點！"
+                mnemonic: "異同速記：「轉化型知識分子」吉魯先提出（偏民主公民素養）；麥克拉倫深化《校園生活》邊界跨越者（偏馬克思階級鬥爭與社會解放）！",
+                script: "恭喜來到教育哲學六大模組的壓軸總結！在批判教育學雙巨頭中，吉魯率先提出教師是結合思辯與實踐的『轉化型知識分子』，發展批判與希望的語言、偏重民主公民素養；麥克拉倫則在《校園生活》中強調教師是『邊界跨越者』，以戰鬥性的馬克思視角推動社會解放。同時請牢記楊格壓迫的五張臉孔：暴力、剝削、無能、邊緣化與文化帝國主義，以及葛蘭西的霸權、常識、實踐、增能四核心。最後，李歐塔在《後現代處境》預言資訊科技打破了教師單向知識壟斷，在 AI 時代，教師必須轉型為引導學生檢索與整合資訊的思辨引路人！祝您金榜題名！"
             }
         ];
 
-        // 狀態變數
+        // 狀態變數與風格設定
         let filterMode = 'concept';
         let activeSlides = [];
         let currentIndex = 0;
         let currentBgVariant = 0;
         let presenterGender = 'female';
+        let teachingStyle = 'faithful'; // 'faithful' | 'humorous' | 'scholar'
+        const customScripts = {}; // 儲存使用者依「幕次＋風格＋講師」手動修改的逐字稿
         let speechRate = 1.0;
         let scriptFontSize = 'md';
         let isPlaying = false;
+        let isPaused = false;
+        let currentChunkIndex = 0;
+        let currentCharIndex = 0;
+        let pausedSlideIndex = -1;
+        let pausedChunkIndex = 0;
+        let pausedCharIndex = 0;
         let mouthInterval = null;
         let blinkInterval = null;
         let cachedVoices = [];
         let speechSessionId = 0; // 用於避免手機端連續切換時舊語音回呼干擾
+
+        // 三種風格與男女教授的專屬口吻與聲學參數設定
+        const styleProfiles = {
+            faithful: {
+                name: '忠實呈現',
+                ringClass: 'from-indigo-500 via-purple-500 to-pink-500 shadow-indigo-500/30',
+                labelColor: 'text-sky-300 border-sky-500/40',
+                female: { pitch: 1.12, rateMult: 1.00 },
+                male:   { pitch: 0.92, rateMult: 1.00 }
+            },
+            humorous: {
+                name: '風趣風格',
+                ringClass: 'from-amber-400 via-orange-500 to-pink-500 shadow-amber-500/30',
+                labelColor: 'text-amber-300 border-amber-500/40',
+                female: { pitch: 1.22, rateMult: 1.06 },
+                male:   { pitch: 1.02, rateMult: 1.05 }
+            },
+            scholar: {
+                name: '學者風格',
+                ringClass: 'from-emerald-500 via-teal-500 to-cyan-600 shadow-emerald-500/30',
+                labelColor: 'text-emerald-300 border-emerald-500/40',
+                female: { pitch: 1.00, rateMult: 0.93 },
+                male:   { pitch: 0.82, rateMult: 0.92 }
+            }
+        };
+
+        // 教育哲學 18 幕專屬的風趣與學者風格開場引導語（兼顧男女教授人設差異）
+        const slideStyleHooks = {
+            1:  { hF: "哈囉同學們！林教授帶大家用「養土」跟「吹氣」一秒分清楚理性主義跟經驗主義，保證再也不會搞混！", hM: "各位好，我是陳博士，今天用最白話的方式拆解知識論四大派別，讓你進考場看到關鍵字直接反射選對！", sF: "各位研究生午安，林教授將從形上學與認識論的哲學根基切入，系統性梳理知識論四大派別的邏輯檢驗標準。", sM: "諸位同仁好，陳博士在此以嚴謹的哲學史脈絡，釐清先驗理性演繹與後天經驗歸納的認識論分歧。" },
+            2:  { hF: "大腦不是肌肉，但以前人真的以為苦讀可以「練肌肉」喔！林教授帶你用知識論抓出 AI 教案的胡說八道！", hM: "培根四偶像跟 AI 幻覺竟然能連在一起考？陳博士帶你用兩道關卡秒殺 114 年教檢最新綜合題！", sF: "本節我們將深入探討心靈論從實體說到赫爾巴特狀態說的演變，並將古典知識論應用於當代生成式 AI 教案的雙重檢核。", sM: "接下來請隨陳博士細究觀念類化機制與培根偶像批判，論證演繹一致性與實證檢驗在數位教學中的方法論價值。" },
+            3:  { hF: "柏拉圖其實是個超級精英控，跟現代民主自治完全相反喔！林教授幫你把萊因五段跟心靈五派通通排好隊！", hM: "小心考題把柏拉圖跟民主學校湊作堆！陳博士一次幫你打通唯實論反體罰傳統跟心靈五大學派！", sF: "進入模組一的進階論辯，本段對照柏拉圖《理想國》的精英統治與唯實論的科學紀律觀，並完整梳理心靈論五大學派譜系。", sM: "從政治哲學與心理學史的雙重維度出發，陳博士將嚴密剖析從《世界圖解》到萊因五段教學法的理論演進。" },
+            4:  { hF: "教育不是把小孩當成縮小版大人！林教授用「先活命、養小孩、管社會、最後才玩樂」讓你笑著背完史賓賽！", hM: "盧梭喊發現兒童、福祿貝爾發明恩物、尼爾開夏山學校，陳博士帶你輕鬆打包自然與愛之教育先驅！", sF: "模組二聚焦自然主義與兒童中心思潮，檢視盧梭消極教育、史賓賽生活預備說排序以及愛與民主教育先驅的歷史貢獻。", sM: "在教育思想史的兒童觀轉折中，陳博士將引領各位剖析自然後果論與平民自由教育運動的哲學意涵。" },
+            5:  { hF: "皮亞傑說邏輯是思想的道德，聽起來很玄對吧？林教授帶你用李老師的校園照片課，五步驟秒懂杜威解題！", hM: "道德感不是天生的，還要等大腦發育跟上！陳博士帶你把皮亞傑平行論跟杜威反省思維五步驟一次KO！", sF: "本節深入剖析皮亞傑認知與道德發展的平行結構，並結合教學實例解析杜威反省性思維五步驟與四項教學原則。", sM: "從建構主義與工具主義的學理視角切入，陳博士將闡明去中心化認知成熟度與疑難情境探究歷程的內在關聯。" },
+            6:  { hF: "盧梭、史賓賽跟皮亞傑都愛講自然後果，但三人骨子裡完全不同喔！林教授幫你貼標籤，考場絕對不認錯人！", hM: "別忘了還有嚴禁體罰的巴斯道泛愛學校！陳博士十秒幫你拆解三巨頭的學生觀差異跟盧梭的雙面性！", sF: "在學理精細辨析上，本節對照浪漫自然主義、進化科學主義與認知建構主義的學生觀差異，並補充巴斯道泛愛教育譜系。", sM: "概念精準度是申論致勝關鍵，陳博士將釐清盧梭《愛彌兒》與《社會契約論》的理論張力及三巨頭之方法論分際。" },
+            7:  { hF: "永恆讀經典、精粹背課本、進步做中學、重建改社會！林教授用十六字口訣讓你十秒掌握四大教育哲學！", hM: "當代四大派別加上鮑爾斯生態文化教育，陳博士幫你分成傳統保守與進步改革兩大陣營，保證一眼看穿！", sF: "模組三總覽當代四大教育哲學思潮，對照傳統經典與精華傳承陣營，以及兒童中心與社會改造陣營的核心主張。", sM: "本講次以當代教育哲學光譜為經緯，系統闡述永恆、精粹、進步、重建主義及生態文化公地理論之價值取向。" },
+            8:  { hF: "家長挑學校就像消費者逛百貨公司？林教授帶你用「教育券、公辦民營、越區與自學」秒殺學校選擇權申論！", hM: "克伯區計劃法四步驟加上新自由主義三大政策，陳博士已經幫你整理成申論萬用得分模板囉！", sF: "深入申論實務與教育政策分析，本節探討進步主義對我國教改之啟示、克伯區方案學習法及新自由主義學校選擇權政策。", sM: "透過哲學思潮與教育政策的對話，陳博士將剖析市場競爭機制如何重塑公立學校治理與家長教育選擇權。" },
+            9:  { hF: "永恆主義超討厭二手教科書，堅持要讀原典！林教授帶你破解永恆跟精粹的細微差別，還有重建主義三步驟！", hM: "學校選擇權雖然聽起來很自由，但小心階級隔離陷阱！陳博士帶你寫出正反並陳的滿分申論結尾！", sF: "本節進一步區辨永恆主義博雅經典與精粹主義基本能力之哲學根基，並剖析社會重建三步驟與市場化政策之雙面效應。", sM: "由學理根基延伸至法制評析，陳博士將嚴密對照傳統兩派之課程觀，並審視實驗教育與委外辦學之公平性張力。" },
+            10: { hF: "教育是手段還是目的？林教授送你一句口訣秒分工具性與非工具性價值，再帶你認識最符合教育的感化性懲罰！", hM: "皮特斯三規準、謝夫勒教學意向加上三大倫理學，陳博士用最清晰的架構幫你打通分析哲學與倫理學！", sF: "模組四進入分析哲學與規範倫理學，首先探討皮特斯教育三規準、謝夫勒教學意向，並對照懲罰四類型與三大倫理學派。", sM: "本節從語言分析哲學出發，釐清教育概念的邏輯規準，並系統比較德行論、義務論與效益論之道德判準。" },
+            11: { hF: "老師為了鼓勵學生說善意謊言，康德會生氣但邊沁會拍手喔！林教授也提醒你修復式正義的「二次傷害」大陷阱！", hM: "大小蛋糕分給哥妹是需求的正義！陳博士用超有畫面感的例子，幫你把關懷倫理跟正義四分法一次記牢！", sF: "本段深入剖析修復式正義的輔導風險、善意謊言的義務論與效益論交鋒，並統整諾丁斯關懷四要素與正義四分法。", sM: "聚焦校園倫理兩難與社會正義實踐，陳博士將辨析吉利根關懷發展階段、修復式對話界線及多元正義分配原則。" },
+            12: { hF: "學生在旁邊偷看老師做實驗學會了，算不算教學？謝夫勒說不算喔！林教授帶你把教師三權威跟品德6E全收錄！", hM: "教事實跟教規範在邏輯上完全不同！陳博士帶你打通分析哲學概念邊界、能力取向跟台灣品德教育6E！", sF: "本講次深入解析謝夫勒「告訴與教學」及事實與規範之邏輯差異，並延伸至能力取向正義觀與台灣品德教育6E模式。", sM: "以前瞻且細膩的概念分析為本，陳博士將闡明教師三種權威之正當性基礎與實質自由能力取向之教育意涵。" },
+            13: { hF: "駱駝變獅子再變嬰兒？這不是動物園，是尼采的精神三變啦！林教授用一句口訣讓你秒背高達美六大術語！", hM: "存在先於本質、存而不論、視域融合加上斯普朗格教育之愛，陳博士帶你輕鬆駕馭最浪漫的歐陸哲學！", sF: "模組五探討當代歐陸人文哲學，涵蓋存在主義主體抉擇、胡賽爾現象學懸置、高達美視域融合與斯普朗格文化教育學。", sM: "本節從存在主義、現象學與詮釋學的哲學傳統切入，論述生命意義建構、生活世界還原與文化價值啟發之要旨。" },
+            14: { hF: "《教師即陌生人》可不是叫老師對學生擺臭臉冷漠喔！林教授帶你抓出這個經典陷阱，還有斯普朗格六大人格！", hM: "遇到班級亂局先別急著罵人，現象學教你打破標籤跟延遲審判！陳博士順便幫你把六人格對照霍蘭德！", sF: "本段深入解析布伯「吾與汝」對話、葛妮《教師即陌生人》批判視角、現象學班級輔導三步驟及斯普朗格六大人格類型。", sM: "聚焦師生互為主體性與生涯輔導應用，陳博士將釐清現象學意義決定系統與文化價值類型學之對應架構。" },
+            15: { hF: "小寧畢業後到底要選穩定教職還是追尋教育理念？林教授用存在主義跟實用主義幫你寫出滿分職涯申論題！", hM: "海德格說教學要「讓學」，蘇格拉底詰問法要打破標準答案！陳博士帶你完整掌握存在主義申論標準模板！", sF: "進入模組五申論特訓，本節建立存在主義課程與教學觀作答架構，對照海德格沉思讓學觀，並演練跨學派職涯抉擇題。", sM: "透過存在主義本真性抉擇與實用主義工具效用之雙重視角，陳博士將示範高階情境申論題的結構化論證。" },
+            16: { hF: "教育從來不是中立的！林教授幫你把弗雷勒意識覺醒三階段中間的「素樸轉移意識」補好補滿，再記住多爾課程4R！", hM: "把學生當銀行帳戶存知識？弗雷勒第一個反對！陳博士帶你用白話秒懂批判教育學跟後現代解構思潮！", sF: "模組六進入批判教育學與後現代主義，檢視意識覺醒三階段、宏大敘事批判、延異理論及多爾後現代課程4R指標。", sM: "本講次以意識形態批判與後結構解構為核心，析論教育之文化政治本質與去中心化多元知識觀。" },
+            17: { hF: "傳統秧田式座位跟分組蜂巢式座位，竟然藏著傅柯的「全景監視」秘密！林教授帶你把教室空間變申論神隊友！", hM: "吉魯轉化型知識分子、葛蘭西文化霸權加上傅柯規訓三手段，陳博士帶你一口氣KO批判教育學三大巨頭！", sF: "深入模組六核心申論，本節對照囤積式與提問式教育、剖析文化霸權與傅柯規訓手段，並應用於教室空間座位分析。", sM: "從權力與知識共構的批判視角出發，陳博士將闡明理想溝通效度、微觀凝視機制與民主合作空間之教學理據。" },
+            18: { hF: "恭喜衝到最後一幕！林教授帶你把吉魯跟麥克拉倫分清楚，再用李歐塔預言破解 AI 時代老師的新角色！", hM: "壓迫五張臉孔、霸權四核心加上李歐塔知識商品化，陳博士陪你完成教育哲學六大模組的最終大統整！", sF: "作為整套課程的壓軸總結，本節精細區辨吉魯與麥克拉倫之批判路徑，統整霸權與壓迫術語，並以李歐塔展望資訊時代師道。", sM: "最終講次進行高階理論綜整，串聯階級符應、微觀權力與後現代知識資訊化轉型，建構完整的教育哲學思辨體系。" }
+        };
 
         // 預先載入並監聽手機/桌面系統語音包
         function loadSystemVoices() {
@@ -771,8 +853,98 @@
             }
             applyFilter('concept');
             setScriptFontSize('md');
+            updatePresenterStyleBadge();
             startBlinking();
         };
+
+        // 清除暫停斷點記錄
+        function resetPauseState() {
+            isPaused = false;
+            pausedSlideIndex = -1;
+            pausedChunkIndex = 0;
+            pausedCharIndex = 0;
+            currentChunkIndex = 0;
+            currentCharIndex = 0;
+        }
+
+        // 取得當前幕次、風格與講師對應的完整講稿
+        function getCurrentScript(slide) {
+            if (!slide) return '';
+            const key = `${slide.id}_${teachingStyle}_${presenterGender}`;
+            if (customScripts[key] !== undefined) {
+                return customScripts[key];
+            }
+            if (teachingStyle === 'faithful') {
+                return slide.script;
+            }
+            const hooks = slideStyleHooks[slide.id] || {};
+            if (teachingStyle === 'humorous') {
+                const intro = presenterGender === 'female' ? (hooks.hF || '') : (hooks.hM || '');
+                const outro = presenterGender === 'female'
+                    ? `林教授小叮嚀，這頁的秒殺口訣一定要記好：${slide.mnemonic}`
+                    : `陳博士再補一記神助攻，考場直接背這句：${slide.mnemonic}`;
+                return `${intro}${slide.script}${outro}`;
+            } else {
+                const intro = presenterGender === 'female' ? (hooks.sF || '') : (hooks.sM || '');
+                const outro = presenterGender === 'female'
+                    ? `綜上所述，建議各位在作答與論述時，務必扣緊以下核心辨析：${slide.mnemonic}`
+                    : `總結本節學理要點，請各位特別留意下列考點精髓與概念邊界：${slide.mnemonic}`;
+                return `${intro}${slide.script}${outro}`;
+            }
+        }
+
+        // 更新講師與風格名牌及頭像光環
+        function updatePresenterStyleBadge() {
+            const profile = styleProfiles[teachingStyle];
+            const presenterName = presenterGender === 'female' ? '林教授' : '陳博士';
+            const labelEl = document.getElementById('presenter-style-label');
+            const ringEl = document.getElementById('avatar-ring');
+
+            if (labelEl) {
+                labelEl.textContent = `${presenterName}｜${profile.name}`;
+                labelEl.className = `mt-2 px-2.5 py-0.5 rounded-full bg-slate-900/90 border text-[10px] font-bold shadow-md whitespace-nowrap transition-colors duration-300 ${profile.labelColor}`;
+            }
+            if (ringEl) {
+                ringEl.className = `relative w-16 h-16 sm:w-32 sm:h-32 rounded-full p-0.5 sm:p-1 bg-gradient-to-tr ${profile.ringClass} shadow-2xl presenter-idle transition-all duration-500`;
+            }
+        }
+
+        // 切換講授風格（忠實呈現 / 風趣風格 / 學者風格）
+        function setTeachingStyle(style) {
+            teachingStyle = style;
+            const styleBtnColors = {
+                faithful: 'bg-sky-600 text-white shadow',
+                humorous: 'bg-amber-500 text-slate-950 shadow',
+                scholar:  'bg-emerald-600 text-white shadow'
+            };
+
+            ['faithful', 'humorous', 'scholar'].forEach(s => {
+                const btn = document.getElementById(`style-${s}`);
+                if (btn) {
+                    btn.className = (s === style)
+                        ? `flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center gap-1 ${styleBtnColors[s]}`
+                        : 'flex-1 sm:flex-initial justify-center px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white whitespace-nowrap flex items-center gap-1';
+                }
+            });
+
+            updatePresenterStyleBadge();
+
+            // 更新右側逐字稿內容為該風格版本
+            const slide = activeSlides[currentIndex];
+            const scriptEditorEl = document.getElementById('script-editor');
+            if (slide && scriptEditorEl) {
+                scriptEditorEl.value = getCurrentScript(slide);
+            }
+
+            // 因不同風格講稿長度不同，切換風格時重設本頁斷點；若正在播放則立即以新風格朗讀
+            if (isPlaying) {
+                stopSpeech(false);
+                speakCurrentScript(true, 0, 0);
+            } else {
+                resetPauseState();
+                updatePlayButtonUI(false, false);
+            }
+        }
 
         // 調整逐字稿字體大小
         function setScriptFontSize(size) {
@@ -800,9 +972,9 @@
 
         // 切換學習階層
         function setFilterMode(mode) {
-            stopSpeech();
+            stopSpeech(false);
             isPlaying = false;
-            updatePlayButtonUI(false);
+            updatePlayButtonUI(false, false);
             applyFilter(mode);
         }
 
@@ -843,8 +1015,8 @@
                 const btn = document.getElementById(`filter-${m}`);
                 if (btn) {
                     btn.className = (m === mode)
-                        ? `px-2.5 py-1 rounded-lg text-xs font-bold transition ${tierStyles[m]}`
-                        : "px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white";
+                        ? `px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap ${tierStyles[m]}`
+                        : "px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white whitespace-nowrap";
                 }
             });
 
@@ -975,7 +1147,7 @@
 
             // 更新右側講稿編輯器與秒殺口訣
             const scriptEditorEl = document.getElementById('script-editor');
-            if (scriptEditorEl) scriptEditorEl.value = slide.script;
+            if (scriptEditorEl) scriptEditorEl.value = getCurrentScript(slide);
 
             const boxIcon = isMaster ? 'fa-crown' : (isDeep ? 'fa-triangle-exclamation' : 'fa-bolt');
             const mnemonicTitleEl = document.getElementById('mnemonic-title');
@@ -993,10 +1165,12 @@
 
         // 點擊切換簡報
         function selectSlide(index) {
-            stopSpeech();
+            stopSpeech(false);
             loadSlide(index);
             if (isPlaying) {
-                speakCurrentScript(true);
+                speakCurrentScript(true, 0, 0);
+            } else {
+                updatePlayButtonUI(false, false);
             }
         }
 
@@ -1021,7 +1195,18 @@
 
         // 更新編輯後的講稿
         function updateCurrentScript(val) {
-            activeSlides[currentIndex].script = val;
+            const slide = activeSlides[currentIndex];
+            if (slide) {
+                if (teachingStyle === 'faithful') {
+                    slide.script = val;
+                }
+                const key = `${slide.id}_${teachingStyle}_${presenterGender}`;
+                customScripts[key] = val;
+            }
+            resetPauseState();
+            if (!isPlaying) {
+                updatePlayButtonUI(false, false);
+            }
         }
 
         // 切換虛擬講者外觀與音色
@@ -1047,34 +1232,73 @@
                 tie.setAttribute('fill', '#3b82f6');
             }
 
+            updatePresenterStyleBadge();
+
+            // 更新右側逐字稿（風趣與學者風格會隨男女教授調整稱呼與口吻）
+            const slide = activeSlides[currentIndex];
+            const scriptEditorEl = document.getElementById('script-editor');
+            if (slide && scriptEditorEl) {
+                scriptEditorEl.value = getCurrentScript(slide);
+            }
+
             if (isPlaying) {
-                stopSpeech();
-                speakCurrentScript(true);
+                if (teachingStyle === 'faithful') {
+                    const resumeChunk = currentChunkIndex;
+                    const resumeChar = currentCharIndex;
+                    stopSpeech(true);
+                    speakCurrentScript(true, resumeChunk, resumeChar);
+                } else {
+                    stopSpeech(false);
+                    speakCurrentScript(true, 0, 0);
+                }
+            } else if (teachingStyle !== 'faithful') {
+                resetPauseState();
+                updatePlayButtonUI(false, false);
             }
         }
 
+        // 調整語速（播放中立即從原斷點套用新語速）
         function updateRate(val) {
             speechRate = parseFloat(val);
             if (isPlaying) {
-                stopSpeech();
-                speakCurrentScript(true);
+                const resumeChunk = currentChunkIndex;
+                const resumeChar = currentCharIndex;
+                stopSpeech(true);
+                speakCurrentScript(true, resumeChunk, resumeChar);
             }
         }
 
-        // 播放 / 暫停完整教學影片
+        // 試聽本頁（從頭朗讀當前頁，不自動連播）
+        function previewCurrentPage() {
+            isPlaying = false;
+            resetPauseState();
+            updatePlayButtonUI(false, false);
+            speakCurrentScript(false, 0, 0);
+        }
+
+        // 播放 / 暫停完整教學影片（支援從暫停點精準接續播放）
         function togglePlayAll() {
             if (isPlaying) {
+                // 記錄精準暫停斷點
                 isPlaying = false;
-                stopSpeech();
-                updatePlayButtonUI(false);
+                isPaused = true;
+                pausedSlideIndex = currentIndex;
+                pausedChunkIndex = currentChunkIndex;
+                pausedCharIndex = currentCharIndex;
+                stopSpeech(true);
+                updatePlayButtonUI(false, true);
             } else {
                 isPlaying = true;
-                updatePlayButtonUI(true);
-                speakCurrentScript(true);
+                const canResume = isPaused && pausedSlideIndex === currentIndex;
+                const startChunk = canResume ? pausedChunkIndex : 0;
+                const startChar = canResume ? pausedCharIndex : 0;
+                isPaused = false;
+                updatePlayButtonUI(true, false);
+                speakCurrentScript(true, startChunk, startChar);
             }
         }
 
-        function updatePlayButtonUI(playing) {
+        function updatePlayButtonUI(playing, paused = false) {
             const btn = document.getElementById('btn-play-toggle');
             const icon = document.getElementById('play-icon');
             const text = document.getElementById('play-text');
@@ -1082,6 +1306,10 @@
                 btn.className = "flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-3 sm:py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-rose-600/30 transition flex items-center gap-2";
                 icon.className = "fa-solid fa-pause";
                 text.textContent = "暫停教學影片";
+            } else if (paused) {
+                btn.className = "flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-3 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/30 transition flex items-center gap-2";
+                icon.className = "fa-solid fa-play";
+                text.textContent = "從暫停點繼續播放";
             } else {
                 btn.className = "flex-1 sm:flex-initial justify-center px-3.5 sm:px-4 py-3 sm:py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-600/30 transition flex items-center gap-2";
                 icon.className = "fa-solid fa-play";
@@ -1110,9 +1338,9 @@
             return anyZh.length > 0 ? anyZh[0] : null;
         }
 
-        // 將長講稿切分為適合手機瀏覽器穩定朗讀的短句（避免 iOS/Android 超過 15 秒自動斷音）
+        // 將長講稿切分為適合手機瀏覽器穩定朗讀的短句（兼顧暫停斷點精準度與防斷音）
         function splitScriptIntoChunks(text) {
-            const rawChunks = text.split(/([。！？；.!?\n]+)/);
+            const rawChunks = text.split(/([。！？；，：.!?\n]+)/);
             const sentences = [];
             for (let i = 0; i < rawChunks.length; i += 2) {
                 const part = (rawChunks[i] || '').trim();
@@ -1124,11 +1352,11 @@
             return sentences.length > 0 ? sentences : [text];
         }
 
-        // 啟動語音合成與虛擬講者嘴型同步（支援手機短句接力播放與防中斷）
-        function speakCurrentScript(autoChain = false) {
-            stopSpeech();
+        // 啟動語音合成與虛擬講者嘴型同步（支援從指定分句與字元斷點接續播放，並套用風格聲學參數）
+        function speakCurrentScript(autoChain = false, startChunk = 0, startChar = 0) {
+            stopSpeech(true);
             const currentSession = ++speechSessionId;
-            const text = activeSlides[currentIndex].script;
+            const text = getCurrentScript(activeSlides[currentIndex]);
             const banner = document.getElementById('audio-status-banner');
             if (banner) banner.classList.add('hidden');
 
@@ -1142,46 +1370,79 @@
 
                     const chunks = splitScriptIntoChunks(text);
                     const selectedVoice = getBestChineseVoice();
-                    let chunkIndex = 0;
+                    const voiceProfile = styleProfiles[teachingStyle][presenterGender];
+                    const effectiveRate = Math.min(2.0, Math.max(0.4, +(speechRate * voiceProfile.rateMult).toFixed(2)));
+                    let chunkIndex = Math.max(0, startChunk);
+                    let charOffset = Math.max(0, startChar);
 
                     function speakNextChunk() {
                         if (currentSession !== speechSessionId) return;
 
                         if (chunkIndex >= chunks.length) {
                             stopTalkingAnimation();
+                            resetPauseState();
                             const shouldAutoAdvance = document.getElementById('auto-advance').checked;
                             if (isPlaying && autoChain && shouldAutoAdvance) {
                                 if (currentIndex < activeSlides.length - 1) {
                                     setTimeout(() => {
                                         if (isPlaying && currentSession === speechSessionId) {
                                             loadSlide(currentIndex + 1);
-                                            speakCurrentScript(true);
+                                            speakCurrentScript(true, 0, 0);
                                         }
                                     }, 850);
                                 } else {
                                     isPlaying = false;
-                                    updatePlayButtonUI(false);
+                                    updatePlayButtonUI(false, false);
                                 }
                             } else if (!autoChain) {
                                 isPlaying = false;
-                                updatePlayButtonUI(false);
+                                updatePlayButtonUI(false, false);
                             }
                             return;
                         }
 
-                        const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+                        const fullChunk = chunks[chunkIndex];
+                        const safeOffset = Math.min(charOffset, fullChunk.length);
+                        const textToSpeak = fullChunk.slice(safeOffset).trim();
+
+                        // 若本段剩餘文字為空，直接前進至下一分句
+                        if (!textToSpeak) {
+                            chunkIndex++;
+                            charOffset = 0;
+                            currentChunkIndex = chunkIndex;
+                            currentCharIndex = 0;
+                            speakNextChunk();
+                            return;
+                        }
+
+                        const baseOffset = safeOffset;
+                        currentChunkIndex = chunkIndex;
+                        currentCharIndex = baseOffset;
+
+                        const utterance = new SpeechSynthesisUtterance(textToSpeak);
                         utterance.lang = 'zh-TW';
-                        utterance.rate = speechRate;
-                        utterance.pitch = presenterGender === 'female' ? 1.12 : 0.92;
+                        utterance.rate = effectiveRate;
+                        utterance.pitch = voiceProfile.pitch;
                         utterance.volume = 1.0;
 
                         if (selectedVoice) {
                             utterance.voice = selectedVoice;
                         }
 
+                        // 即時記錄字元朗讀進度，確保按下暫停時能精準續播
+                        utterance.onboundary = function(e) {
+                            if (currentSession !== speechSessionId) return;
+                            if (typeof e.charIndex === 'number') {
+                                currentCharIndex = baseOffset + e.charIndex;
+                            }
+                        };
+
                         utterance.onend = function() {
                             if (currentSession !== speechSessionId) return;
                             chunkIndex++;
+                            charOffset = 0;
+                            currentChunkIndex = chunkIndex;
+                            currentCharIndex = 0;
                             speakNextChunk();
                         };
 
@@ -1208,21 +1469,24 @@
                     stopTalkingAnimation();
                     if (isPlaying && autoChain && document.getElementById('auto-advance').checked && currentIndex < activeSlides.length - 1) {
                         loadSlide(currentIndex + 1);
-                        speakCurrentScript(true);
+                        speakCurrentScript(true, 0, 0);
                     } else {
                         isPlaying = false;
-                        updatePlayButtonUI(false);
+                        updatePlayButtonUI(false, false);
                     }
                 }, 5000);
             }
         }
 
-        function stopSpeech() {
+        function stopSpeech(preservePosition = false) {
             speechSessionId++;
             if ('speechSynthesis' in window) {
                 try {
                     window.speechSynthesis.cancel();
                 } catch (e) {}
+            }
+            if (!preservePosition) {
+                resetPauseState();
             }
             stopTalkingAnimation();
         }
@@ -1276,15 +1540,18 @@
             }, 3800);
         }
 
-        // 匯出 D-ID 腳本包功能
+        // 匯出 D-ID 腳本包功能（依目前選擇的講師與風格輸出）
         function exportVideoPackage() {
-            const content = allSlidesData.map((s, i) => {
+            const presenterName = presenterGender === 'female' ? '林教授（女）' : '陳博士（男）';
+            const styleName = styleProfiles[teachingStyle].name;
+            const headerInfo = `【匯出設定】虛擬講師：${presenterName}｜講授風格：${styleName}\n========================================\n\n`;
+            const content = headerInfo + allSlidesData.map((s, i) => {
                 const level = s.type === 'master' ? '超深度與申論特訓' : (s.type === 'deep' ? '深度解析' : '基礎概念');
                 return `【第 ${i + 1} 幕｜${s.module}（${level}）：${s.title}】\n` +
                        `副標題：${s.subtitle}\n` +
                        `簡報重點：\n` + s.cards.map(c => `  - [${c.tag}] ${c.title}：${c.desc}`).join('\n') + `\n` +
                        `${s.boxTitle}：${s.mnemonic}\n` +
-                       `D-ID 虛擬講者口播稿：\n「${s.script}」\n` +
+                       `D-ID 虛擬講者口播稿（${presenterName}／${styleName}）：\n「${getCurrentScript(s)}」\n` +
                        `----------------------------------------`;
             }).join('\n\n');
 
